@@ -1,0 +1,300 @@
+\section{A uniform interval of invariant tori}\label{sec:circles}
+
+Two effects weaken the normal dynamics of a bifurcating circle.
+Its radial expansion or contraction vanishes with its radius, and
+the cubic coefficient may itself tend to zero with $\eps$. We
+construct an invariant graph with estimates that allow for both
+effects. The dependence of the period of $W$ on $I$ then determines
+how the rotation number varies near the bifurcation.
+
+To prove local uniqueness we bound the extrema of $I$ on the section
+of any candidate torus in Section~\ref{sec:count}. This completes
+the proof of Theorem~\ref{thm:main}. In Section~\ref{sec:cancel}
+we use the same bounds when the two contributions to $L$ cancel.
+
+\subsection{An invariant graph estimate}
+Use the maximum norm on two normal coordinates and the associated
+operator norms. Angles in this section are taken modulo $2\pi$.
+
+\begin{lemma}\label{lem:graph}
+Consider a smooth map on $\|u\|\le1$ over the circle,
+\begin{equation}\label{eq:box}
+  (\theta,u)\longmapsto
+  (\theta+\theta_0+f_1(\theta,u),\ D_0 u+g_1(\theta,u)).
+\end{equation}
+Suppose $D_0$ is positive diagonal with entries in $[1/2,2]$ and
+blocks $D_s,D_u$ satisfying
+\[
+ \|D_s\|,\ \|D_u^{-1}\|\le1-\nu,\qquad 0<\nu<1/2 ,
+\]
+where either block can be absent. There is an absolute $c_0>0$
+such that if $\|f_1\|_{C^3}+\|g_1\|_{C^3}\le c_0\nu$, the map has
+a $C^2$ invariant graph with orientation-preserving internal map.
+Every full orbit contained in the box lies on this graph.
+Its contracting and expanding normal dimensions are those of
+$D_s$ and $D_u$.
+\end{lemma}
+
+\begin{proof}
+We construct the graph and then check its normal dynamics.
+Write $b_0=\|f_1\|_{C^3}+\|g_1\|_{C^3}$.
+
+\bhead{Step 1. Graph transform}
+For a function $h$ with supremum norm and Lipschitz constant at most
+one, set
+\[
+ \Theta_h(\theta)=\theta+\theta_0+f_1(\theta,h(\theta)),\qquad
+ g_h(\theta)=g_1(\theta,h(\theta)).
+\]
+The degree-one map $\Theta_h$ is increasing and bi-Lipschitz. Both
+Lipschitz bounds are at most $1+O(b_0)$. We solve the invariance
+equation forward in the stable block and backward in the unstable
+block. An invariant graph is then a fixed point of
+\begin{equation}\label{eq:graph}
+ \begin{split}
+ (\mathcal T h)_s&=(D_s h_s+g_{h,s})\circ\Theta_h^{-1},\\
+ (\mathcal T h)_u&=D_u^{-1}(h_u\circ\Theta_h-g_{h,u}).
+ \end{split}
+\end{equation}
+Both the supremum norm and the Lipschitz constant of $\mathcal T h$
+are at most $1-\nu+O(b_0)$. To compare two graphs $h,k$, observe
+that $\Theta_h$ and $\Theta_k$ differ by $O(b_0)\|h-k\|_\infty$
+in supremum norm. The same bound holds for their inverses and for
+$g_h,g_k$. Hence the contraction factor in supremum norm in
+\eqref{eq:graph} is at most $1-\nu+O(b_0)$. All constants here are
+absolute. For sufficiently small $c_0$ the transform maps the closed
+Lipschitz ball into itself and has a unique fixed point there.
+
+Suppose also that $h$ is $C^3$ with its second and third derivatives
+bounded by one. The derivatives of orders two and three of $\Theta_h$,
+its inverse and $g_h$ are all $O(b_0)$, by the chain rule and the
+lower bound on $\Theta_h'$. In differentiating \eqref{eq:graph} to
+order $j=2,3$, each term with a higher derivative of the inner map
+is therefore $O(b_0)$. Thus
+\[
+ \|(\mathcal T h)^{(j)}\|_\infty
+ \le (1-\nu)(1+O(b_0))^j+O(b_0)\le1
+\]
+after decreasing $c_0$. Starting from zero, the iterates are thus
+bounded in $C^3$ and have a subsequence converging in $C^2$. Its
+limit is the unique fixed graph by convergence in the supremum norm.
+
+\bhead{Step 2. Normal dynamics}
+For an orbit in the box let $\xi=u-h(\theta)$ and denote the next
+deviation by $\xi'$. Invariance gives
+$\xi'=D_0\xi+O(b_0)\|\xi\|$. On a full orbit we can estimate the
+stable block forward and the unstable block backward. Taking the
+supremum over all iterates in both estimates gives
+$\sup\|\xi\|\le(1-\nu+O(b_0))\sup\|\xi\|$. The supremum is finite,
+so $\xi=0$ throughout the orbit.
+
+In coordinates $u-h(\theta)$ the normal derivative on the graph is
+$D_0+\partial_u g_1-h'(\Theta_h)\partial_u f_1=D_0+O(b_0)$.
+With a single block, either this matrix or its inverse is uniformly
+contracting. In the mixed case the forward map takes the cone
+$|u_s|\le |u_u|$ strictly inside itself and expands by at least
+$1+\nu-O(b_0)$. The inverse has the corresponding property for
+$|u_u|\le |u_s|$. In the forward cone, for example, we differentiate
+the quotient $u_s/u_u$ to bound the derivative of the slope map
+by $\|D_s\|\,\|D_u^{-1}\|+O(b_0)$. Thus slopes contract. Successive
+images from the past determine an invariant expanding line, and
+inverse images from the future determine an invariant contracting
+line. The normal rates dominate the bounds $1+O(b_0)$ for the
+tangent map and its inverse.
+\end{proof}
+
+\subsection{Balancing the two normal displacements}
+We now use the exact radial derivative in \eqref{eq:exactL} to
+estimate the parameter interval in terms of the cubic at each $\eps$.
+This estimate will also apply to the higher-order test in
+Section~\ref{sec:transfer}.
+
+\begin{proposition}\label{prop:small-cubic}
+At a simple type II crossing with $a>0$, put $\tau=|\ell(\eps)|$.
+There are constants $c_2,\eps_0>0$ such that for
+\begin{equation}\label{eq:small-wedge}
+ 0<\eps<\eps_0,\qquad
+ 0<|\mu-\mub(\eps)|<c_2\eps\tau^2,\qquad
+ \rho\ell(\eps)(\mu-\mub(\eps))<0
+\end{equation}
+there is a bifurcating invariant $C^2$ circle on the section.
+Its contracting normal dimension is the number of negative entries
+in $(\ell(\eps),\beta)$, and the remaining normal directions expand.
+\end{proposition}
+
+\begin{proof}
+We first find a circle for the equivariant part of the map. To
+restore the remaining terms, we estimate their size relative to
+the weaker of the two normal rates.
+
+\bhead{Step 1. Squared radius}
+By \eqref{eq:Cv} we can solve $C_*(s,v,\delta)=0$ for $v=V_*(s,\delta)$
+near zero, with $V_*(0,\delta)=0$. We use smooth extensions from
+$s=I\ge0$ for implicit functions at zero. By \eqref{eq:exactL},
+\begin{equation}\label{eq:radius}
+ \partial_s V_*(s,\delta)=
+ -\frac{2|\kappa(\delta)|^2\ell(\delta^2)}{\rho+O(\delta^2)}
+ + O(s).
+\end{equation}
+If $\tau=0$ the stated interval is empty. For $\tau>0$, choose
+$k>0$ small and fixed. Since $\tau$ is bounded, on $0\le s\le k\tau$
+the derivative has magnitude comparable to $\tau$ and sign
+$-\operatorname{sgn}(\rho\ell)$. Thus $V_*$ is strictly monotone
+there and $|V_*(k\tau,\delta)|$ is bounded below by a fixed positive
+multiple of $\tau^2$. Its range covers the prescribed side of
+$0<|v|<c_2\tau^2$ for some fixed $c_2>0$. The unique solution
+$s_*\in(0,k\tau]$ of $V_*(s_*,\delta)=v$ satisfies
+\begin{equation}\label{eq:s-bound}
+ 0<s_*\le k\tau,\qquad s_*\asymp |v|/\tau,\qquad
+ Z_*=\psi(s_*,v,\delta)=O(s_*).
+\end{equation}
+Thus $(s_*,Z_*)$ is fixed by \eqref{eq:base}.
+
+\bhead{Step 2. Normal eigenvalues}
+The derivative of the displacement in \eqref{eq:base} at this fixed
+point, divided by $\delta^2$, is
+\begin{equation}\label{eq:normalmatrix}
+ M_*=
+ \begin{pmatrix}
+ s_*\partial_I C_1 & s_*\partial_Z C_1\\
+ \partial_I B_1 & \partial_Z B_1
+ \end{pmatrix},\qquad
+ \det M_*=s_*\partial_Z B_1\,\partial_I C_* .
+\end{equation}
+At $(\delta,s_*)=(0,0)$ the eigenvalues are $\beta$ and zero,
+so they remain real and distinct nearby. We can choose a matrix
+$M_0$ of eigenvectors of $M_*$ with $M_0$ and $M_0^{-1}$ uniformly
+bounded. One eigenvalue stays close to $\beta$, as does
+$\partial_Z B_1$. Dividing the determinant in \eqref{eq:normalmatrix}
+by this eigenvalue, we see that the other eigenvalue has the sign
+of $\partial_I C_*$ and magnitude comparable to $s_*|\partial_I C_*|$.
+At the solution $\partial_I C_*=-\partial_v C_*\,\partial_s V_*$,
+which has the sign of $\ell$ and magnitude comparable to $\tau$ by
+\eqref{eq:radius}. The smaller eigenvalue in modulus is therefore
+of order $s_*\tau$. In the eigenbasis, $\Id+\delta^2 M_*$
+satisfies the diagonal bounds of Lemma~\ref{lem:graph} with
+$\nu=c_1\delta^2s_*\tau$ for some fixed $c_1>0$.
+
+\bhead{Step 3. Control of the angle and the normal errors}
+The angle of rotation in the equivariant part of \eqref{eq:eqmap}
+can already depend on $I$ at order $\delta$. To keep its variation
+small compared with $\nu$, we work in a narrow box about the squared
+radius in \eqref{eq:s-bound}. We set
+\begin{equation}\label{eq:thick}
+ \binom{I-s_*}{Z-Z_*}=h_0 M_0 u,\qquad
+ h_0=\delta^2 s_*^2,\qquad \|u\|\le1,\qquad
+ w=\sqrt I\,e^{\ii\theta}.
+\end{equation}
+The following estimates are in $C^3$ in $(\theta,u)$.
+In this box $I\asymp s_*$ and $Z=O(s_*)$.
+The variation of $\arg A$ from its value at the centre of the box
+is $O(\delta h_0)$ by \eqref{eq:CA}. Taylor's formula in
+\eqref{eq:base} bounds the nonlinear part in $u$ by $O(\delta^2 h_0)$.
+
+Before changing the output coordinates, the term
+$\delta^6\mathcal R$ in \eqref{eq:eqmap} is $O(\delta^6 s_*^5)$
+in the same norms. Indeed, its spatial derivatives of orders
+$j=0,1,2,3$ are $O(\delta^6 s_*^{(10-j)/2})$ including the prefactor.
+Each differentiation of the input $(w,Z)$ through order three
+gives a factor $O(\sqrt{s_*})$, since $h_0/s_*$ is bounded.
+
+To estimate the angular error we take the argument of the ratio
+of the complex output to $wA$. Here $|wA|\asymp\sqrt{s_*}$. For the normal error we divide by $h_0$ in passing
+to $u$. Thus the perturbations in \eqref{eq:box} satisfy
+\begin{equation}\label{eq:errors}
+ \begin{aligned}
+ \|f_1\|_{C^3}&=O(\delta h_0+\delta^6 s_*^{9/2}),\\
+ \|g_1\|_{C^3}&=O(\delta^2 h_0+\delta^6 s_*^5/h_0).
+ \end{aligned}
+\end{equation}
+With $h_0=\delta^2 s_*^2$, the sum of these bounds divided by $\nu$
+is $O(\delta s_*/\tau)=O(\delta)$ uniformly by \eqref{eq:s-bound}.
+We may therefore apply Lemma~\ref{lem:graph} to the exact return,
+including the case of opposite normal stabilities. Away from $s_*=0$
+the contraction is locally uniform, so the invariant graph depends
+continuously on the parameters. On the resulting circle,
+$I=s_*+O(\delta^2 s_*^2)$ and $Z=O(s_*)$ by \eqref{eq:thick}.
+Hence at fixed $\delta$ the circle shrinks to the fixed point as
+$v\to0$. The normal signs follow from \eqref{eq:normalmatrix}.
+\end{proof}
+
+\subsection{Rotation on the circle and suspension}\label{sec:suspension}
+The dynamics on the circle of Proposition~\ref{prop:small-cubic}
+depend on the rotation number. To see how it varies, we first
+compute the change in frequency of the underlying centre.
+
+\bhead{Frequency of the centre}
+We claim that
+\begin{equation}\label{eq:twist}
+ \Omega'(0)=-1/(6\sqrt a).
+\end{equation}
+Along the field $W$ in \eqref{eq:WN}, $R$ satisfies $\ddot R+aR=R\dot R$.
+Write $\theta=\arg w$ in \eqref{eq:w}, $u=R/\sqrt a$,
+$b=2\sqrt{I/a}$ and $\omega_0=\Omega(I)/\sqrt a$. Using primes for
+$\theta$ derivatives we have
+\[
+ \omega_0^2 u''+u=\omega_0 u u',\qquad
+ u=b\cos\theta+b^2 u_2(\theta)+O(b^3),\qquad
+ \omega_0=1+\sigma_2 b^2+O(b^4).
+\]
+The expansions are smooth by \eqref{eq:w}. At order two we have
+$u_2''+u_2=-\sin(2\theta)/2$, so $u_2=\sin(2\theta)/6$ up to first
+harmonics. At order three the $\cos\theta$ coefficient of
+$(u_2\cos\theta)'$ is $1/12$. On the left the unknown periodic
+term of order three contributes nothing to this harmonic, leaving
+only $-2\sigma_2$. Thus $\sigma_2=-1/24$, proving \eqref{eq:twist}.
+
+\bhead{Rotation number}
+Let $\mathfrak r$ be the rotation number in turns of the map on
+the circle. We choose the lift whose angular increment in radians
+is close to $\arg\lambda$, where $\lambda$ is the critical multiplier
+at the same $\eps$. Then
+\begin{equation}\label{eq:rotation}
+ 2\pi\mathfrak r=\arg\lambda
+       -\frac{\delta s_*}{6\sqrt a}+O\bigl(\delta s_*(s_*+\delta)\bigr).
+\end{equation}
+Indeed $\arg A=\delta\Omega(I)+O(\delta^2)$ smoothly. Its values
+at $(s_*,Z_*,v)$ and $(0,0,0)$ differ by
+$\delta(\Omega(s_*)-\Omega(0))+O(\delta^2s_*)$, since
+$|v|+|Z_*|=O(s_*)$. By \eqref{eq:errors} the expansion in
+\eqref{eq:rotation} thus holds pointwise for the angular increment
+and hence for its asymptotic mean.
+
+To see continuity of this mean, let $F$ be an increasing lift of
+degree one. The maximum and minimum of $F^n(\theta)-\theta$ differ
+by at most $2\pi$. The maximum is subadditive in $n$ and the minimum
+superadditive. After division by $n$ they converge to the same mean
+$2\pi\mathfrak r$, each with error at most $2\pi/n$. Since the
+finite iterates depend continuously on $F$ in the uniform norm,
+so does the mean. The graph of Proposition~\ref{prop:small-cubic}
+varies continuously, and \eqref{eq:rotation} gives a continuous
+limit at $s_*=0$.
+After decreasing the constants in \eqref{eq:small-wedge}, the
+rotation number is strictly below its limiting value. Fix $\eps$
+for which \eqref{eq:small-wedge} is nonempty. On every open
+subinterval of \eqref{eq:small-wedge} with endpoint $\mub(\eps)$,
+continuity now gives both rational and irrational rotation numbers.
+In the rational case there is a periodic orbit. In the irrational
+case every orbit is dense on the circle by Denjoy's theorem for
+$C^2$ orientation-preserving circle diffeomorphisms
+\cite[Theorems~14.13, 15.1]{Milnor}.
+
+\bhead{Suspension}
+We have worked on a local section of the flow. Following the $C^2$
+circle up to its first return gives an embedded surface by uniqueness
+of the flow. This surface is the suspension of the circle map with
+the positive smooth return time restricted to the circle.
+The map preserves orientation by Lemma~\ref{lem:graph}. To obtain an
+isotopy to the identity, we interpolate between $\theta$ and an
+increasing lift $F(\theta)$, taking the interpolation constant near
+both ends of the suspension coordinate. Thus the surface is a
+two-torus. Periodicity and density of orbits pass to the suspension.
+
+On the normal quotient the derivative of the return agrees with
+that of the flow over a turn. Indeed, the return-time derivative
+contributes only a vector tangent to the flow. Since the return
+time on the circle is bounded above and bounded away from zero,
+the asserted transverse stabilities follow.
+For $L\ne0$, $\tau$ is bounded away from zero and $\ell$ has the sign
+of $L$ by \eqref{eq:asym-l}. Hence \eqref{eq:small-wedge} contains
+the interval \eqref{eq:wedge} for a fixed small $c>0$.

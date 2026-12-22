@@ -1,0 +1,208 @@
+\section{A criterion on the fast cycles}\label{sec:data}
+
+Most of the bifurcation test takes place at $\eps=0$ in
+\eqref{eq:system}. We use the fast return to identify the fold.
+On the resulting family of cycles, derivatives of the integrated
+slow drift determine the sign of the nonzero eigenvalue and, in the
+oscillatory case, the limiting cubic. To locate the bifurcation to
+first order we also need variations of the full return.
+
+\subsection{Coordinates and integrated drift}
+Fix a reference fast cycle at $s=0$, $\mu=0$, of finite positive period
+$T_0$. A local section in the fast plane, extended over the slow variables,
+has a scalar coordinate $r$ with reference point $r=0$. Write the
+layer return as $r\mapsto r+D(r,s,\mu)$, with $D_s$ the row of slow
+partial derivatives of $D$. Assume
+\begin{equation}\label{eq:fold}
+ D=D_r=0,\qquad D_{rr}\ne0,\qquad D_s\ne0
+ \quad\text{at }(0,0,0).
+\end{equation}
+The surface $\mc_\mu$ of cycles modulo phase is given by $D=0$.
+To locate the fold we first solve $D_r=0$ for $r$, using $D_{rr}\ne0$.
+Since $D_r=0$ there, the slow derivative of the resulting displacement
+is just $D_s$. We can therefore solve $D=0$ for one slow coordinate.
+The fold projects to a smooth curve in the slow plane.
+
+For a cycle $\Gamma$ in this surface let $T$ be its period and set
+\begin{equation}\label{eq:intrinsic}
+ x=\log(1+D_r)=\int_0^T \tr D_X f(\Gamma(t),s,\mu,0)\,\dd t,
+ \qquad
+ B=\int_0^T g(\Gamma(t),s,\mu,0)\,\dd t .
+\end{equation}
+The fast variational flow has one tangent multiplier equal to one.
+Its determinant over a period is therefore $1+D_r$, which gives
+the formula for $x$. Both $x$ and $B$ are independent of the section
+and the initial phase. We assume $B=0$ at the reference cycle.
+
+We use $x$ to distinguish the two sheets, with $x<0$ on the attracting
+sheet. Choose a defining function $y=y(s,\mu)$ for the projected fold
+and a coordinate $z=z(s,\mu)$ along it, both zero at the reference
+point. At the fold the tangent in the $r$ direction has zero slow
+projection, but $\partial_r x=D_{rr}\ne0$. Thus $(x,z)$ are local
+coordinates on $\mc_\mu$ and we may write
+\begin{equation}\label{eq:surface}
+ y=m(x,z,\mu),\qquad
+ m(0,z,\mu)=m_x(0,z,\mu)=0,\qquad m_{xx}(0,0,0)=-1 .
+\end{equation}
+At fixed $z$ the projected curve has quadratic contact with $y=0$
+by $D_{rr}\ne0$ and $D_s\ne0$. We have rescaled $y$ by a constant
+to normalize $m_{xx}$.
+
+Write $(U,V)^T=D_s(y,z)B$ as a function of $(x,z,\mu)$ on $\mc_\mu$.
+We assume $U_x(0)\ne0$. To arrange that $V_x(0)=0$, we replace
+$z$ by $z-V_x(0)y/U_x(0)$. Since $m_x(0)=m_z(0)=0$, this change
+preserves \eqref{eq:surface} and the tangent vector along which
+we differentiate with respect to $x$ at the reference point.
+In these coordinates we write
+\begin{equation}\label{eq:drifts}
+ \begin{aligned}
+ U&=-a x+e z+p\mu+\gamma x^2+
+ O\bigl(|x|^3+|x|\,|(z,\mu)|+|(z,\mu)|^2\bigr),\\
+ V&=\phantom{-a x+{}}\beta z+q\mu+\eta x^2+
+ O\bigl(|x|^3+|x|\,|(z,\mu)|+|(z,\mu)|^2\bigr).
+ \end{aligned}
+\end{equation}
+Here $U$ and $V$ are integrals over one turn. If we start with time
+averages, we multiply each average by the period of the corresponding cycle.
+
+\subsection{The type II condition}
+On $\mc_\mu$ the slow equations in slow time are
+$m_x \dot x=(U-m_z V)/T$, $\dot z=V/T$.
+Multiplication by $Tm_x$ gives the regular equations
+\begin{equation}\label{eq:desing}
+ x'=U-m_z V,\qquad z'=m_x V .
+\end{equation}
+We have $Tm_x>0$ on the attracting sheet. With this orientation
+the nonzero eigenvalue at the reference point is $-a$.
+
+\begin{definition}\label{def:II}
+A \emph{simple type II crossing} satisfies \eqref{eq:fold},
+$B(0)=0$ and, in \eqref{eq:drifts},
+\begin{equation}\label{eq:II}
+ a e\beta\ne0,\qquad \rho=\frac{p-e q/\beta}{a}\ne0 .
+\end{equation}
+We call the sign $a>0$ oscillatory.
+\end{definition}
+
+On the folded branch $x=U=0$, so $z=-p\mu/e+O(\mu^2)$.
+On the ordinary branch we solve $U=V=0$ to obtain
+\begin{equation}\label{eq:ordinary}
+ x=\rho\mu+O(\mu^2),\qquad z=-q\mu/\beta+O(\mu^2).
+\end{equation}
+For the extended system \eqref{eq:desing}, $\mu'=0$, the linear part
+of the centre graph is $x=(e z+p\mu)/a$. On this graph
+\begin{equation}\label{eq:TC}
+ z'=-\frac{1}{a}(e z+p\mu)(\beta z+q\mu)+O(|(z,\mu)|^3).
+\end{equation}
+At fixed $\mu$ the centre direction is transverse to $x=0$ precisely
+when $e\ne0$. For $a e\ne0$ the quadratic coefficient in
+\eqref{eq:TC} is nonzero exactly when $\beta\ne0$. The slopes
+$-p/e$ and $-q/\beta$ are then distinct exactly when $\rho\ne0$.
+Thus \eqref{eq:II} gives an exchange of stability on the centre
+graph. The three zero integrals in \eqref{eq:intrinsic} alone
+do not imply this exchange.
+
+In the oscillatory case the limiting cubic of the return will be
+\begin{equation}\label{eq:L}
+ \boxed{\displaystyle L=\frac{1}{2a}
+ \left(\gamma-\frac{2e\eta}{\beta}\right).}
+\end{equation}
+In a second normalized slow chart, $\tilde y=k(y,z,\mu)y$ with
+$k(0)=1$ by \eqref{eq:surface}. Since $a\ne0$, $\tilde V_x(0)=0$
+implies $\tilde z_y(0)=0$. On $\mc_\mu$ at $z=\mu=0$, $y=O(x^2)$,
+so $\tilde z(x,0,0)=O(x^4)$. Writing $l=\tilde z_z(0)\ne0$, we
+obtain $\tilde e=e/l$, $\tilde\eta=l\eta$, with $a,\beta,\gamma$
+unchanged. Thus $L$ is intrinsic, as is the derivative $\rho$ of
+$x$ along the ordinary branch. Formula \eqref{eq:L} requires no
+extension of the drifts off $\mc_\mu$.
+
+\subsection{Bifurcation in the original equations}
+Let $P_{\mu,\eps}$ be the first return on the three-dimensional
+section. The weak multiplier $\lambda_3$ is characterized by smooth
+extendibility of $(\lambda_3-1)/\eps$ in $(\mu,\eps)$ through the
+origin.
+
+Following \cite{KS}, we use $\Rea(\bar\lambda c_3)$ for the cubic
+of $w\mapsto\lambda w+c_3 w|w|^2+O(|w|^4)$ in a complex centre
+coordinate at criticality. In any smooth section chart $(x,y,z)$
+extending $x$ in \eqref{eq:intrinsic}, we normalize the right
+eigenvector to have first component one. The leading deviation in
+$x$ is then $w+\bar w$.
+
+\begin{theorem}\label{thm:main}
+Suppose that \eqref{eq:system} has a simple type II crossing.
+There is a smooth local branch $u_*(\mu,\eps)$ of section points,
+unique among nearby fixed points for $\eps>0$, limiting to
+\eqref{eq:ordinary} at $\eps=0$. Set
+\begin{equation}\label{eq:S}
+ S(\mu,\eps)=\log\det DP_{\mu,\eps}(u_*(\mu,\eps)).
+\end{equation}
+If $a<0$, the three multipliers are real. In a fixed tube about the
+reference cycle, the periodic orbit through $u_*$ is the only
+nonempty compact invariant set for all nearby $\mu$ and sufficiently
+small $\eps>0$.
+
+If $a>0$, the following conclusions hold for every sufficiently small
+$\eps>0$. A simple conjugate pair crosses the unit circle at a unique
+nearby parameter
+\begin{equation}\label{eq:shift}
+ \mub(\eps)=\frac{\beta-S_\eps(0,0)}{\rho}\eps+O(\eps^2).
+\end{equation}
+The periodic orbit there is $O(\eps)$ from the reference cycle, with
+period $T_0+O(\eps)$. Writing the pair at the crossing as
+$\lambda,\bar\lambda$, $\Imag\lambda>0$, and the third multiplier as
+$\lambda_3$, we have
+\begin{equation}\label{eq:spec}
+ \arg\lambda=\sqrt{a\eps}+O(\eps^{3/2}),\qquad
+ \lambda_3=1+\beta\eps+O(\eps^2),\qquad
+ \partial_\mu\log |\lambda|=\rho/2+O(\eps).
+\end{equation}
+The first Lyapunov coefficient of the return satisfies
+\begin{equation}\label{eq:asym-l}
+ \ell(\eps)=L+O(\eps).
+\end{equation}
+
+If also $L\ne0$, this is a nondegenerate Neimark--Sacker bifurcation.
+There are constants $c,\eps_0>0$ such that the original flow has a
+bifurcating invariant $C^2$ two-torus whenever
+\begin{equation}\label{eq:wedge}
+ 0<\eps<\eps_0,\qquad
+ 0<|\mu-\mub(\eps)|<c\eps,\qquad
+ \rho L(\mu-\mub(\eps))<0 .
+\end{equation}
+Its section shrinks to $u_*$ as $\mu\to\mub(\eps)$ for fixed $\eps$.
+The number of contracting normal directions is the number of negative
+entries in $(L,\beta)$. The other normal directions expand.
+For each such $\eps$, arbitrarily close to $\mub(\eps)$ on this
+side there are parameter values with every orbit dense on the torus
+and other values with a periodic orbit on it.
+
+For $a>0$ and $L\ne0$ this description is locally exhaustive on the following
+scale. Write $u_*=(x_*,y_*,z_*)$. Count embedded invariant $C^1$
+two-tori in a fixed small flow tube whose entire section lies in
+\begin{equation}\label{eq:countbox}
+ |x-x_*|<r_0\sqrt\eps,\qquad
+ |(y-y_*,z-z_*)|<r_0\eps .
+\end{equation}
+For some $r_0>0$, on decreasing $c,\eps_0$ if necessary, there is
+exactly one such torus in \eqref{eq:wedge} and none for
+$0<\eps<\eps_0$, $|\mu-\mub|<c\eps$, $\rho L(\mu-\mub)\ge0$.
+\end{theorem}
+
+The condition $L\ne0$ in \eqref{eq:L} is generic relative to the
+singular data of Definition~\ref{def:II} with $a>0$. For density,
+add $\kappa y$ to the $y$ component of the slow field inside the
+factor $\eps$. The extra drift per turn is $\kappa Tm$ on the
+cycle surface. Its first derivatives in \eqref{eq:drifts} vanish,
+and its contribution to $\gamma$ is $-\kappa T_0/2$. Since $\eta$
+is unchanged, we can obtain $L\ne0$ by an arbitrarily small smooth
+perturbation on a tube. The same perturbation works locally in the
+analytic category. Openness follows from smooth dependence of the
+cycles in their surface coordinates.
+
+The first-order shift $\mu_1$ in \eqref{eq:shift} depends on the
+choice of transverse parameter. Replacing $\mu$ by $\mu+k\eps$
+preserves the layer data and gives $\mu_*^{\rm new}=\mub-k\eps$.
+In particular the shift is $O(\eps^2)$ for $k=\mu_1$. Once the
+parameter is fixed, we can compute $S_\eps(0,0)$ from the variational
+equations on the reference turn alone, as in \eqref{eq:Seps}.

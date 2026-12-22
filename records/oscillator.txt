@@ -1,0 +1,16 @@
+ eps         mu/eps        angle/sqrt    (weak-1)/eps  modulus slope  ell_x
+      0.04  -1.028736431   0.959830996  -1.204902490  -1.131347913  -0.259614996
+      0.01  -1.073223120   0.990916154  -1.047293110  -1.029244790  -0.254086315
+    0.0025  -1.082838125   0.997798489  -1.011558557  -1.007101569  -0.251097554
+  0.000625  -1.085148238   0.999454056  -1.002873003  -1.001762651  -0.250278717
+0.00015625  -1.085719978   0.999863792  -1.000717210  -1.000439872  -0.250069944
+3.90625e-05  -1.085862553   0.999965965  -1.000179238  -1.000109919  -0.250017502
+prediction  -1.085910046   1.000000000  -1.000000000  -1.000000000  -0.250000000
+max fixed_residual = 2.559e-15
+max unit_residual = 2.220e-15
+max symmetry_residual = 2.665e-15
+max refinement difference in mu_over_eps = 6.404e-12
+max refinement difference in angle_over_sqrt_eps = 4.257e-12
+max refinement difference in weak_minus_one_over_eps = 2.274e-11
+max refinement difference in dlogmod_dmu = 3.684e-11
+max refinement difference in ell_x = 1.093e-11

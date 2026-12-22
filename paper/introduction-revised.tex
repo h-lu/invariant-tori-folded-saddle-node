@@ -1,0 +1,244 @@
+\section{Introduction}
+
+A fast oscillation with a slowly varying periodic envelope has two
+natural phases. One records the position within a fast cycle, the
+other the position within a cycle of the envelope. When do the two
+phases parametrize an invariant torus? Vo \cite[\S3.5]{Vo} raised
+this question near a fold of fast periodic orbits.
+
+We study smooth autonomous equations in fast time
+\begin{equation}\label{eq:system}
+  \dot X=f(X,s,\mu,\eps),\qquad
+  \dot s=\eps g(X,s,\mu,\eps),\qquad X,s\in\R^2 .
+\end{equation}
+The two fast variables $X$ describe the oscillation. During one
+oscillation the two slow variables $s$ change by $O(\eps)$. We fix
+$\eps>0$ small and vary the real parameter $\mu$.
+
+\subsection*{What folds, and what crosses the fold?}
+At $\eps=0$ each value of $s$ specifies a planar fast system.
+In Figure~\ref{fig:fold}(a,b), for instance, $s=(y,z)$ and the fast
+cycles are circles of radius $1+r$ with $y=-r^2$. Each point
+$(r,y,z)$ of this surface represents a whole cycle. The projection
+onto the slow plane folds along $y=0$. For fixed $z$ and small
+$y<0$ the inner circle attracts and the outer circle repels. At
+$y=0$ they coalesce in a cycle of finite period. For $y>0$ there
+is no nearby cycle.
+
+For a fast cycle $\Gamma$ of period $T$, write $e^x$ for its
+transverse multiplier. Its logarithm $x$ is the integral of the fast
+divergence over one period \eqref{eq:intrinsic}. Thus $x<0$ on the
+attracting sheet, $x>0$ on the repelling sheet and $x=0$ at the fold.
+The integrated slow drift on $\Gamma$ is
+\[
+  B=\int_0^T g(\Gamma(t),s,\mu,0)\,\dd t .
+\]
+Away from the fold the leading velocity of $s$ in slow time
+$\tau=\eps t$ is $B/T$ \cite{RVW}. In the example, let $B=(B_1,B_2)$.
+Differentiating $y=-r^2$ along the slow flow gives
+$-2r\,\dd r/\dd\tau=B_1/T$, so the equation for $r$ is singular at
+the fold. We multiply the slow vector field by $-2rT$ to obtain
+the regular equations $r'=B_1$, $z'=-2rB_2$. The factor is positive
+for $r<0$. Thus the \emph{desingularized slow flow} agrees in
+orientation with slow time on the attracting sheet.
+
+The two equations for an equilibrium now have two kinds of solutions.
+An \emph{ordinary} equilibrium satisfies $B=0$. At a \emph{folded}
+singularity the drift is tangent to the projected fold, so here
+$r=B_1=0$ suffices. In Figure~\ref{fig:fold}(c) the ordinary branch
+meets the folded branch as it crosses the fold at $\mu=0$.
+At a \emph{folded saddle-node of type~II} the two branches exchange
+stability in a transcritical bifurcation on the centre manifold.
+The centre direction is transverse to the fold \cite[\S3.5]{Vo}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{figures/cycle-fold.pdf}
+\caption{Type~II in \eqref{eq:bad} at $\eps=0$ (schematic).
+The disk and square mark the same two cycles in (a) and (b).}\label{fig:fold}
+\end{figure}
+
+\subsection*{Vo's conjecture}
+After averaging over the fast phase, one retains a radial variable
+measuring displacement across the cycle and the two slow variables.
+Theodore Vo calls the type~II crossing in this setting a \emph{toral
+FSN~II} \cite[\S3.5, pp.~13--14]{Vo}. He argued that a nearby Hopf
+bifurcation of the averaged equations would give rise to a periodic
+modulation of the amplitude. The bifurcation is singular in the sense
+that its frequency in fast time tends to zero with $\eps$.
+
+Does this modulation persist when the fast phase is restored?
+In \emph{Generic Torus Canards}, Vo \cite[\S9.3, p.~45]{Vo}
+reported numerical evidence and conjectured that
+``a toral FSN II would persist in the fully perturbed
+problem as a singular torus bifurcation, at an $O(\eps)$-distance from
+the toral FSN II.''
+Here we measure distance in the transverse parameter $\mu$ from the
+singular value $0$.
+
+In the original system \eqref{eq:system} with $\eps>0$, a periodic
+orbit making one turn near the reference cycle meets a local
+three-dimensional section at a fixed point $u_*$ of the first
+return map $P$. Its three return multipliers are the eigenvalues of
+$DP(u_*)$. At a nondegenerate Neimark--Sacker bifurcation \cite{KS}
+a conjugate pair crosses the unit circle and a small invariant circle
+$C$ bifurcates from $u_*$. Since $P$ maps $C$ onto itself and preserves
+its orientation, the surface swept out by $C$ in one turn closes to a
+torus (Figure~\ref{fig:lift}). This is the bifurcation we seek.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{figures/circle-lift.pdf}
+\caption{The torus swept out by $C$ (schematic). The dashed
+curve is the periodic orbit through $u_*$.}\label{fig:lift}
+\end{figure}
+
+\subsection*{The two cases at a simple type~II crossing}
+The desingularized slow flow has eigenvalues $0$ and $-a$ at the
+crossing, in the normalization of \eqref{eq:desing}.
+Vo's saddle-node classification \cite[Definition~3.3]{Vo} permits
+either sign of $-a$. We assume a nondegenerate fold and a simple
+transcritical exchange as in Definition~\ref{def:II}.
+
+\emph{Real multipliers ($a<0$).}
+For all nearby $\mu$ and sufficiently small $\eps>0$, the periodic
+orbit has three real multipliers. It is the only nonempty compact
+invariant set in a fixed tube (Theorem~\ref{thm:main}).
+The example in Figure~\ref{fig:fold} has this sign. It satisfies
+the transcritical condition as well as Vo's three integral conditions
+$x=B_1=B_2=0$ \cite[\S3.5]{Vo}. Thus Proposition~\ref{prop:bad}
+disproves the broad reading of the conjecture in which the type~II
+geometry alone suffices. The example also illustrates a pitfall in
+averaging. At the reference speed one finds a Hopf bifurcation in
+\eqref{eq:falsemean}. Weighting each phase by the time spent there
+on neighbouring cycles reverses the sign of the radial derivative
+of the first slow drift \eqref{eq:correct}.
+
+\emph{The oscillatory case ($a>0$).}
+What if the folded node on one side of the exchange is attracting?
+Both of its eigenvalues are then negative, so the counterexample does
+not apply. For every sufficiently small $\eps>0$,
+Theorem~\ref{thm:main} gives a unique nearby crossing of the unit
+circle by a conjugate pair at
+\[
+   \mu=\mub(\eps)=\mu_1\eps+O(\eps^2).
+\]
+The first-order shift $\mu_1$ in \eqref{eq:shift} can vanish.
+A different coefficient determines our test for nondegeneracy.
+Let $L$ be the limit of the cubic coefficient in the radial change
+per return. To compute $L$ from \eqref{eq:L} we need only first
+and second derivatives of the integrated drift on the surface of
+fast cycles.
+
+If $L\ne0$, the original periodic orbit undergoes a nondegenerate
+torus bifurcation. This condition is open and dense among simple
+oscillatory crossings. Let $\rho=\dd x/\dd\mu$ along the ordinary
+branch at $\mu=0$. There is a constant $c>0$, independent of $\eps$,
+such that for every sufficiently small $\eps>0$ the flow has an
+invariant $C^2$ two-torus throughout the interval
+\[
+  0<|\mu-\mub(\eps)|<c\eps,\qquad
+  \rho L(\mu-\mub(\eps))<0 .
+\]
+For the local count we consider embedded invariant $C^1$ two-tori
+in a small tube whose entire section lies in the box \eqref{eq:countbox}.
+Its widths are proportional to $\sqrt\eps$ in the fast direction and
+to $\eps$ in the slow directions. For $|\mu-\mub|<c\eps$ the count is
+one on the indicated side and zero at the crossing and on the other side.
+Figure~\ref{fig:shift} illustrates the case $\mu_1<0$, $\rho L>0$
+of Section~\ref{sec:example}, with $c$ small enough that
+$\mub+c\eps<0$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{figures/parameter-shift.pdf}
+\caption{Shift and local torus count in \eqref{eq:model} at fixed
+small $\eps>0$ (schematic). The estimate ends at the open circles.}\label{fig:shift}
+\end{figure}
+
+\subsection*{What the averaged Hopf bifurcation predicts}
+To compare an averaged flow with the return, we measure time in
+turns and use the same slow coordinates. We require agreement on
+the fast cycles at $\eps=0$ as in \eqref{eq:compat}. There the
+averaged radial field vanishes, its radial derivative at fixed slow
+variables is $x$, and the slow drift per turn is $B$.
+At each spectral crossing we normalize the complex amplitude $w$ by
+$x-x_*=w+\bar w+O(|w|^2)$, where $x_*$ denotes the radial coordinate
+of the equilibrium or return fixed point.
+
+For $a>0$ and $L\ne0$ the real Hopf cubic then tends to $L$
+(Corollary~\ref{cor:average}). Thus the averaged limit cycles and
+the original tori bifurcate on the same side of their respective
+critical parameters. The first-order shifts can differ, as in
+Section~\ref{sec:example}.
+
+When $L=0$, even an average satisfying these conditions can mislead.
+For every fixed $\eps>0$ the averaged system \eqref{eq:shadow} has
+a nondegenerate Hopf bifurcation. The original system \eqref{eq:center}
+has a centre with tori at $\mu=0$ and no nearby torus for $\mu\ne0$.
+For general $a>0$, Proposition~\ref{prop:higher} gives a test based on
+the cubic of the exact return at $\mu=\mub(\eps)$ along the branch of
+one-turn periodic orbits. In the analytic case, this bifurcation is
+nondegenerate for all sufficiently small $\eps>0$ if and only if the
+expansion of the cubic has a first nonzero term.
+
+\subsection*{Earlier results and the role of the third multiplier}
+Singular Hopf bifurcations at folds of fast equilibria already involve
+a weak third direction \cite{G,GM,Kris}. For one fast and two slow
+variables, Guckenheimer \cite[\S3.1]{G} computed two contributions
+to the real cubic of a normal form. Under analyticity assumptions,
+Kristiansen \cite[Theorem~1.3]{Kris} connects periodic orbits to
+strong canard cycles. At a fold of fast cycles we must also account
+for the fast phase.
+
+For type~II, Vo \cite[Theorem~8.3]{Vo} states an error bound for
+$t=O(\eps^{-1/2})$. Invariance under repeated returns requires a
+separate proof. The averaging theorem of Rink, Vo and Wechselberger
+\cite[Assumption~2.5 and p.~24]{RVW} requires normal hyperbolicity,
+which fails at the fold. Jelbart, Kuehn and Kuntz \cite{JKK} study
+passage through a regular fold of cycles on three time scales.
+
+Burke et al.\ \cite[Appendix~A]{Burke} analyse a torus bifurcation
+of the forced van der Pol equation by second-order averaging.
+C\^andido and Novaes \cite{CN} treat periodically perturbed planar
+systems. The quadratic jerk example of C\^andido
+\cite[Theorem~4.1]{Candido} starts from a zero--Hopf equilibrium
+and also has a planar section.
+
+On our three-dimensional section the angle of the conjugate pair
+at the crossing is of order $\sqrt\eps$, while the third multiplier
+differs from one by order $\eps$. Hence the leading displacement
+after rescaling has a zero eigenvalue alongside the imaginary pair.
+Theorems B and C of Pereira \cite[\S2.3]{Pereira} for near-identity
+maps require nonzero real parts for all eigenvalues outside the pair.
+
+We rescale the exact return and average over the closed orbits of
+a planar centre. The response of the third coordinate to a change
+in amplitude contributes to $L$. Omitting it in Section~\ref{sec:example}
+would give $+1/4$ instead of $-1/4$. The local Neimark--Sacker theorem
+\cite{KS} applies at fixed $\eps$. For an interval of length $c\eps$
+we need uniform estimates as the invariant circle shrinks to a point.
+
+\bhead{Organization}
+Sections~\ref{sec:data} and \ref{sec:counter} give the criterion
+and the counterexample. We prove Theorem~\ref{thm:main} in
+Sections~\ref{sec:spectrum}--\ref{sec:count}, proceeding from the
+multipliers to the cubic, invariant circles and the local count.
+Section~\ref{sec:cancel} treats cancellation of two nonzero terms in
+$L$. Section~\ref{sec:transfer} compares averaged flows with the
+return and gives higher-order tests when $L=0$.
+Sections~\ref{sec:example} and \ref{sec:ph} apply the criterion to a
+polynomial oscillator and to the Politi--H\"ofer model \cite[\S4]{Vo}.
+Appendices~\ref{sec:feedback-proof} and \ref{sec:verify} give the
+higher-order calculation and interval bounds, respectively.
+
+\bhead{Conventions and notation}
+Smooth means $C^\infty$ jointly in variables and parameters near the
+reference cycle, with a smooth extension through $\eps=0$.
+On shrinking a fixed neighbourhood, we may differentiate smooth
+remainders in local expansions any fixed finite number of times.
+
+Each return follows one positive turn of a cycle of minimal period.
+We measure phase in turns on $\T=\R/\mathbb Z$ and arguments of
+complex numbers in radians. Taylor coefficients of pure squares
+include the factor $1/2$.

@@ -1,0 +1,221 @@
+\section{A type II crossing with no local torus}\label{sec:counter}
+
+Even for a family of circles the sign in Definition~\ref{def:II}
+matters. We use phase as the independent variable to exclude tori
+directly in the full system. We then compare two ways of integrating
+over phase, first at the reference speed and then at the speed of
+each neighbouring cycle.
+
+\subsection{A change of speed}
+On a fast annulus use the coordinates
+\[
+ X=(1+r)(\cos 2\pi\phi,\sin 2\pi\phi),\qquad \phi\in\T .
+\]
+Let $y,z$ denote the physical slow variables, before the normalization
+\eqref{eq:surface}. Put $C=\cos 2\pi\phi$, $W=1+r C$. Consider
+\begin{equation}\label{eq:bad}
+ \begin{aligned}
+ \dot\phi&=W, & \dot r&=W(y+r^2),\\
+ \dot y&=\eps W(r+z+y-4C), & \dot z&=\eps W(\mu-z).
+ \end{aligned}
+\end{equation}
+These are analytic equations on an annulus, with $W>0$ for $|r|<1/3$.
+We use the following hypotheses of Vo \cite[\S\S2.1, 2.3]{Vo}
+locally near the reference circle. Assumption~2.1 requires a layer
+family of cycles of finite positive period, parametrized by the slow
+variables on each regular sheet. In Assumption~2.2 a nondegenerate
+fold separates sheets with negative and positive transverse Floquet
+exponents. The exponent vanishes on the fold and the averaged
+quadratic radial coefficient $\bar b$ is nonzero there.
+Assumption~2.3 requires the folded cycles to be disjoint from any
+manifold of layer equilibria.
+
+\begin{proposition}\label{prop:bad}
+At $r=y=z=\mu=0$, \eqref{eq:bad} satisfies the fast-cycle hypotheses
+of \cite[Assumptions~2.1--2.3]{Vo}, the three integral conditions of
+\cite[\S3.5]{Vo}, and the type II transcritical geometry.
+For every $\eps>0$ it has no compact invariant two-torus in $|r|<1/3$.
+\end{proposition}
+
+\begin{proof}
+We verify the hypotheses on the family of circles and then show
+that a compact invariant set contains at most one point at each phase.
+
+\bhead{Step 1. Geometry}
+For $\eps=0$, $\dd r/\dd\phi=y+r^2$. The circles $y=-r^2$
+have period $T=\int_0^1W^{-1}\dd\phi$ in physical time,
+with $3/4<T<3/2$ (Assumption~2.1).
+Their log multiplier is $2r$. Thus the exponent $2r/T$ changes
+sign from negative to positive across $r=0$. There $D_y=1$,
+$D_{rr}=2$, and the physical radial field $W(y+r^2)$ has quadratic
+coefficient one at every phase, so $\bar b=1$ (Assumption~2.2).
+Since $W>0$, the entire annulus is free of layer equilibria
+(Assumption~2.3).
+
+On each circle the time element is $\dd\phi/W$. Integrating with
+this weight gives the slow drifts $(r+z-r^2,\mu-z)$. Both vanish
+at the reference circle, as does the log multiplier. These are the
+three conditions in \cite[\S3.5]{Vo}. We multiply the slow field
+by $-2rT$ and denote the desingularized time by $\sigma$. Then
+\[
+ \frac{\dd r}{\dd\sigma}=r+z-r^2,\qquad
+ \frac{\dd z}{\dd\sigma}=-2r(\mu-z).
+\]
+The folded branch is $(r,z)=(0,0)$. On the ordinary branch
+$z=\mu$ and $r=-\mu+O(\mu^2)$. The strong eigenvalue is $+1$
+and the centre direction is $r=-z$. On the extended centre
+manifold the second equation reduces to
+$\dd z/\dd\sigma=2z(\mu-z)+O(|(z,\mu)|^3)$, giving the transcritical
+exchange. With $x=2r$ and normal slow coordinate $2y$ in
+\eqref{eq:surface}, we obtain $a=-1$, $e=2$, $\beta=-1$, $\rho=-2$.
+
+\bhead{Step 2. Compact invariant sets}
+Since $W>0$, we can divide \eqref{eq:bad} by $W$ and use a prime
+for $\dd/\dd\phi$. Let $K$ be a compact invariant set in the tube.
+On $K$ we must have $z=\mu$, since any other solution of
+$z'=\eps(\mu-z)$ is unbounded in backward time. For two orbits in
+$K$ at the same phase, set $v=y_1-y_2$ and $k=r_1+r_2$. Subtracting
+the equations and differentiating once gives
+\begin{equation}\label{eq:max}
+ v'=\eps(r_1-r_2+v),\qquad
+ v''=(k+\eps)v'+\eps(1-k)v .
+\end{equation}
+The pairs of points in $K$ at equal phase form a compact set,
+invariant under simultaneous evolution in phase time. If the maximum
+of $v$ on this set were positive, we would have $v'=0$ and $v''\le0$
+at a maximizing pair. But $k<2/3$, so \eqref{eq:max} would give
+$v''>0$. Thus $v\le0$. Interchanging the two points gives $v=0$
+identically, whence $r_1=r_2$ by the first equation. Consequently
+$K$ has at most one point at each phase. If $K$ is nonempty, the orbit of any of its
+points returns after one turn and covers $K$.
+\end{proof}
+
+\subsection{Where a radial derivative can change sign}
+We first evaluate the coefficients of \cite[\S2.3, (8.4)]{Vo} at
+$r=y=z=\mu=0$. On the reference circle $\dot\phi=1$ and the period
+is one, so $\bar u=\int_0^1u(\phi)\,\dd\phi$. At fixed phase $r$
+is exactly the displacement along the outward unit normal. With
+$s=(y,z)$ the normal component of the fast field is $F=W(y+r^2)$.
+Since $F_r=0$ on this circle, the scalar normal variational solution
+is $\Phi=1$ and Vo's radial coefficients reduce to
+\[
+ (a_1,a_2)=F_s=(1,0),\qquad b=\tfrac12 F_{rr}=1.
+\]
+Let $\alpha_j$ and $\beta_{\rm V}$ denote the primitives of
+$a_j-\bar a_j$ and $b-\bar b$ vanishing at $\phi=0$
+(Vo's $\alpha_j$ and $\beta$). They vanish identically. The mixed
+coefficients in the radial equation are therefore
+\[
+ c_j=F_{rs_j}+2\alpha_j b-2\beta_{\rm V}\bar a_j,\qquad
+ (c_1,c_2)=(C,0),\qquad (\bar c_1,\bar c_2)=(0,0).
+\]
+With $\eps g$ the physical slow field, the same prescription gives
+$d_i=\partial_r g_i$ at fixed $s$ and
+$e_{ij}=\partial_{s_j}g_i+d_i\alpha_j$.
+In particular
+\begin{equation}\label{eq:frozen}
+ \bar d_1=\int_0^1
+ \left.\partial_r[W(r+z+y-4C)]\right|_{r=y=z=0}\dd\phi
+ =\int_0^1(1-4C^2)\,\dd\phi=-1 .
+\end{equation}
+We also obtain $\bar d_2=0$ and the two rows $(1,1)$ and $(0,-1)$
+of $(\bar e_{ij})$. One way to realize these coefficients is to hold
+$r,y,z$ fixed and average their three equations in \eqref{eq:bad}
+over the reference phase. We obtain
+\begin{equation}\label{eq:falsemean}
+ \dot r=y+r^2,\qquad \dot y=\eps(-r+z+y),\qquad
+ \dot z=\eps(\mu-z).
+\end{equation}
+This system also has a transverse type II exchange, now with a
+negative strong eigenvalue. On $z=\mu$ the equilibrium satisfies
+$y=-r^2$ and $\mu=r+r^2$. The trace is $2r+\eps$ and the determinant
+is $\eps(1+2r)$. For $0<\eps<1$ the trace passes through zero at
+$r=-\eps/2$, where the determinant is positive.
+
+To check nondegeneracy, let $u,v$ be the deviations in $r,y$ from
+this equilibrium. With $w=(\eps u-v)/\omega$ and
+$\omega^2=\eps(1-\eps)$ the planar equations at the crossing become
+\[
+ \dot u=-\omega w+u^2,\qquad
+ \dot w=\omega u+(\eps/\omega)u^2 .
+\]
+In polar coordinates $(R,\theta)$ write $k=\eps/\omega$ and
+$(c,s)=(\cos\theta,\sin\theta)$. Then
+$\dot R=R^2 A$, $\dot\theta=\omega+R B$ with
+$A=c^2(c+ks)$ and $B=c^2(kc-s)$. The means of $A$ and $AB$ are
+zero and $k/4$, respectively. Expanding $\dd R/\dd\theta$ through
+degree three and integrating from $R(0)=R_0$, we find
+\begin{equation*}\tag{3.4a}\label{eq:turn-cubic}
+ [R_0^3]\,R(2\pi) =
+ \left(\int_0^{2\pi}\frac A\omega\,\dd\theta\right)^2
+ -\int_0^{2\pi}\frac{AB}{\omega^2}\,\dd\theta
+ =-\frac{2\pi k}{4\omega^2}.
+\end{equation*}
+
+Since $k\ne0$, the cubic is nonzero and the Hopf bifurcation is
+nondegenerate.
+
+On the actual family of fast cycles the time element is
+$\dd\phi/W$. When we differentiate the first drift along this
+family we must also differentiate the weight $1/W$. This gives
+\begin{equation}\label{eq:correct}
+ \left.\frac{\dd}{\dd r}\right|_{r=0}
+ \int_0^1 \frac{(1+r C)(r+z-r^2-4C)}{1+rC}\,\dd\phi=1
+ \quad (z=0).
+\end{equation}
+At a zero of the drift, dividing by the period cannot change this sign.
+
+Equation \eqref{eq:falsemean} illustrates one averaging prescription
+and leaves some remainders in \cite[(2.4)]{Vo} unspecified.
+Proposition~\ref{prop:bad} holds independently of how one chooses
+these remainders. Even the constant speed $W=1$ in \eqref{eq:bad}
+gives the same obstruction. Varying the speed explains how one can
+misidentify the oscillatory sign.
+
+\subsection{The sign from one reference cycle}
+The correction in \eqref{eq:correct} has a general form. In the
+original section coordinates $(r,s)$ of \eqref{eq:fold}, let
+$\mathcal B(r,s)$ be the integral of $g$ up to the next layer
+return at $\mu=0$, including for initial points off the cycle
+surface. At the fold we have
+\begin{equation}\label{eq:sign}
+ \boxed{\displaystyle a=-D_s\,\partial_r\mathcal B.}
+\end{equation}
+Here $D_s$ is the row of slow derivatives of the scalar displacement
+$D$. To prove the formula, follow the curve $D=0$ at fixed $z$.
+At the fold $s_x=0$ and $r_x=1/D_{rr}$. Differentiating $D=0$ twice
+along this curve gives $D_s s_{xx}=-1/D_{rr}$. Both $D_s$ and $y_s$
+annihilate the tangent to the projected fold. Since $y_s s_{xx}=-1$,
+we obtain $y_s=D_{rr}D_s$. Finally, differentiating the first drift
+gives $-a=U_x=y_s\,\partial_r\mathcal B/D_{rr}$, proving \eqref{eq:sign}.
+
+We can evaluate both factors on the reference cycle alone. Let
+$t$ be reference time modulo $T_0$ and write $X=\Gamma(t)+q(t)r$
+with unit normal $q$. For $v=|\Gamma'|$ and $p=\Gamma'/v$, define
+the following functions along the reference orbit.
+\[
+ \alpha_0=q^T D_X f\, q,\qquad
+ \chi_0=\frac{p^T D_X f\,q-p^T q'}{v},\qquad
+ \Phi(t)=\exp\left(\int_0^t\alpha_0(u)\,\dd u\right).
+\]
+Here primes mean differentiation in reference time. In physical time
+the phase speed is
+$\nu=p^T f(\Gamma+qr,s,0,0)/(v+r p^T q')$.
+It equals one at the reference orbit and $\nu_r=\chi_0$ there.
+Since $q^T q'=0$, the radial equation in reference time is
+$r'=q^T f/\nu$. Its linear solution satisfies $\Phi(T_0)=1$.
+We use variation of constants in this equation and differentiate
+$g/\nu$ in the slow integral. With all integrals taken from $0$ to
+$T_0$, we obtain
+\begin{equation}\label{eq:normal-integrals}
+ \begin{aligned}
+ D_s&=\int\Phi^{-1} q^T D_s f\,\dd t,\\
+ D_{rr}&=\int\Phi\bigl(q^T D_X^2 f[q,q]-2\chi_0\alpha_0\bigr)\,\dd t,\\
+ \partial_r\mathcal B&=\int\Phi\bigl(D_X g\,q-\chi_0 g\bigr)\,\dd t .
+ \end{aligned}
+\end{equation}
+In particular the last term in \eqref{eq:normal-integrals} need
+not average to zero when the drift itself does. In \eqref{eq:bad}
+we have $\alpha_0=0$, $\chi_0=C$ and $\Phi=1$. The contribution
+of $-\chi_0 g_1$ is $2$, exactly the difference between
+\eqref{eq:correct} and \eqref{eq:frozen}.

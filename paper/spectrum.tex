@@ -1,0 +1,180 @@
+\section{The periodic orbit and its multipliers}\label{sec:spectrum}
+
+We begin the proof of Theorem~\ref{thm:main} with two implicit
+equations. To continue the periodic orbit through the fold, we
+divide the slow displacements by $\eps$. To locate a crossing of
+the unit circle, we first separate one real multiplier and then
+study the product of the other two. For $a<0$ we shall also need
+a direct argument to exclude other compact invariant sets.
+
+\subsection{Continuation across the fold}\label{sec:continuation}
+Extend $x$ smoothly off $\mc_\mu$ on the section. For example,
+$\log(1+D_r(r,s,\mu))$ is such an extension by \eqref{eq:fold}.
+In $u=(x,y,z)$ coordinates the return has the form
+\begin{equation}\label{eq:P}
+ P(u)=u+\diag(1,\eps,\eps)K(u,\mu,\eps),\qquad K=(F,G,H)^T.
+\end{equation}
+We suppress the parameters on $P$ when there is no ambiguity.
+By smooth dependence and transversality, the return time and map
+are smooth on a fixed neighbourhood. The two slow displacements
+vanish identically at $\eps=0$, so their quotients by $\eps$ are
+smooth there. In fact $G,H$ are the integrals of $D_s(y,z)g$ along
+the actual trajectory up to the return.
+
+A subscript $0$ in \eqref{eq:P} denotes evaluation at $\eps=0$
+with $\mu$ still free. On $y=m(x,z,\mu)$ we have
+\begin{equation}\label{eq:matching}
+ F_0=0,\qquad (F_0)_x=e^x-1,\qquad (G_0,H_0)=(U,V).
+\end{equation}
+The derivative of a scalar map at a fixed point is invariant under
+a change of coordinate, which explains the middle equality.
+Differentiating it along the surface at the origin gives
+$(F_0)_{xx}=1$ since $m_x=0$ there. Differentiating the first
+equality twice gives $(F_0)_{xx}+(F_0)_y m_{xx}=0$ at the same point.
+Thus $(F_0)_y=1$ by \eqref{eq:surface}. With $d=(G_0)_y(0)$ and
+$j=(H_0)_y(0)$ we obtain
+\begin{equation}\label{eq:DK}
+ D_u K(0,0,0)=
+ \begin{pmatrix}0&1&0\\-a&d&e\\0&j&\beta\end{pmatrix}.
+\end{equation}
+The determinant is $a\beta\ne0$, so the implicit function theorem
+gives a unique local solution $u_*$ of $K=0$. For $\eps>0$ this
+system is equivalent to the fixed point equation. At $\eps=0$
+its last two equations select the ordinary branch on the surface.
+
+To evaluate \eqref{eq:shift} we differentiate $K=0$ and then take
+the derivative of the log determinant along $u_*$. Writing
+$A(u,\mu,\eps)=D_u P_{\mu,\eps}(u)$ and evaluating the right-hand
+sides at $(0,0,0)$, we obtain
+\begin{equation}\label{eq:Seps}
+ u_{*,\eps}=-(D_u K)^{-1}\partial_\eps K,\qquad
+ S_\eps=\tr\bigl[A^{-1}(\partial_\eps A+D_u A[u_{*,\eps}])\bigr].
+\end{equation}
+For a fixed section $h=0$, let $\Phi$ denote the flow starting at
+the section point with coordinates $u$. The return time satisfies
+\[
+ h(\Phi(T_{\rm ret},u,\mu,\eps))=0 .
+\]
+At each differentiation the coefficient of the highest derivative
+of $T_{\rm ret}$ is $\dd h(\dot\Phi)\ne0$. We can therefore solve
+successively for the return-time derivatives. The chain rule for
+$F$ and the two integrals in \eqref{eq:P} includes the corresponding
+endpoint terms. This calculation uses only the reference cycle and
+derivatives of its flow through order two. Alternatively, the
+tangential multiplier is one, so the full variational determinant
+over a period gives
+\begin{equation*}\tag{4.4a}\label{eq:div-four}
+ S=\int_0^{T_{\rm ret}}\bigl(\tr D_X f+\eps\tr D_s g\bigr)\,\dd t .
+\end{equation*}
+
+\subsection{Removing the weak real multiplier}
+Set $M=DP(u_*)-\Id$. A multiplier of the form $1+\eps b$ is determined
+by the smooth equation
+\begin{equation}\label{eq:weak}
+ 0=\det\bigl(D_u K(u_*,\mu,\eps)-\diag(\eps b,b,b)\bigr).
+\end{equation}
+For $\eps>0$ the determinant equals $\eps^{-2}\det(M-\eps b\Id)$.
+At $(\mu,\eps)=(0,0)$ it reduces to $a(\beta-b)$, with a simple
+root at $b=\beta$. Hence there is a smooth solution $b=b(\mu,\eps)$
+near $\beta$, and $\lambda_3=1+\eps b$. Subtracting one from each of
+the other two multipliers gives the roots of
+$\zeta^2-\sigma\zeta+\pi_2=0$, where
+\begin{equation}\label{eq:quad}
+ \sigma=F_x+\eps(G_y+H_z-b),\qquad
+ \pi_2=\eps\frac{\det D_u K}{b}
+      =\eps\bigl(a+O(|\mu|+\eps)\bigr),
+\end{equation}
+with all derivatives evaluated on the branch. We used the trace
+of $M$ for the sum and $\det M=\eps^2\det D_u K$ for the product.
+If $a<0$ then $\pi_2<0$, so the roots are real and have opposite
+signs. In particular no local Neimark--Sacker crossing can occur
+on the one-turn branch.
+
+\subsection{Isolation for the real sign}\label{sec:isolation}
+For $a<0$ we need isolation in a tube of fixed size even as all
+three multipliers tend to one. We first pass from the flow to the
+section. By transversality and compactness we can choose a phase
+in the tube that increases at strictly positive speed and is zero
+on the chosen section. This remains true for small changes of the
+parameters. Every nonempty compact invariant set in a sufficiently
+small tube therefore meets the section in a nonempty compact set
+invariant under both the return and its inverse.
+
+\bhead{Step 1. Bounds on the slow coordinates}
+If isolation fails, there is a sequence of such section sets
+different from $\{u_*\}$ in shrinking tubes with
+$(\mu,\eps)\to0$, $\eps>0$. On each set let $m_0>0$ be the maximum
+of $\|u-u_*\|_\infty$. Write the deviations along any complete orbit
+as $(X_n,Y_n,Z_n)$, and let $\Delta$ denote forward difference.
+By \eqref{eq:DK}, uniformly over the set,
+\[
+ \Delta X_n=Y_n+o(m_0),\qquad
+ |\Delta Y_n|+|\Delta Z_n|=O(\eps m_0).
+\]
+Over $N=\lceil\eps^{-1/2}\rceil$ iterates, $Y$ varies by at most
+$O(N\eps m_0)$, while $|X_{n+N}-X_n|\le2m_0$. Summing the first
+equation and dividing by $N$ therefore gives
+\[
+ |Y_n|\le 2m_0/N+O(N\eps m_0)+o(m_0)=o(m_0).
+\]
+Thus $\Delta X_n=o(m_0)$. Since $H_x(0,0,0)=0$, the remaining
+slow equation reads $Z_{n+1}=(1+\eps\beta)Z_n+o(\eps m_0)$.
+By invariance, $Z_{n+1}$ and $Z_n$ have the same supremum norm
+on the set. The reverse triangle inequality now gives
+$\eps|\beta|\sup|Z|=o(\eps m_0)$. Since $\beta\ne0$, both slow
+coordinates are $o(m_0)$.
+
+\bhead{Step 2. An extremum of the fast coordinate}
+For all sufficiently large indices in the sequence, some point
+satisfies $\sigma_0 X_0=m_0$ with $\sigma_0\in\{1,-1\}$. Its
+predecessor satisfies $\sigma_0 X_{-1}=m_0+o(m_0)$. We compare the
+two successive increments of $X$. With bars denoting averages of
+derivatives along the segment from $u_{-1}$ to $u_0$, we have
+\[
+ \Delta X_0=(1+\overline{F_x})\Delta X_{-1}
+ +\eps\bigl(\overline{F_y}G(u_{-1})+\overline{F_z}H(u_{-1})\bigr).
+\]
+The first term has nonnegative product with $\sigma_0$, since
+$\sigma_0\Delta X_{-1}\ge0$ and $\overline{F_x}=o(1)$.
+By \eqref{eq:DK}, $\overline{F_y}=1+o(1)$, $\overline{F_z}=o(1)$,
+$G(u_{-1})=-aX_{-1}+o(m_0)$ and $H(u_{-1})=O(m_0)$. Consequently
+$\sigma_0\Delta X_0\ge\eps(-a+o(1))m_0>0$, contrary to
+$\sigma_0 X_1\le m_0$. The periodic orbit itself stays in the tube
+by smooth dependence.
+
+\subsection{The crossing for the oscillatory sign}
+Suppose $a>0$. We first locate the parameter where the remaining
+two multipliers have product one, using its logarithm
+\begin{equation}\label{eq:pair}
+ \Psi(\mu,\eps)=S(\mu,\eps)-\log(1+\eps b)
+                =\log(1+\sigma+\pi_2).
+\end{equation}
+By \eqref{eq:matching}, $\Psi(\mu,0)=x_*(\mu,0)$. At the origin
+we thus have $\Psi_\mu=\rho$ and $\Psi_\eps=S_\eps-\beta$.
+Since $\rho\ne0$, the equation $\Psi=0$ has a unique smooth local
+solution $\mu=\mub(\eps)$ with expansion \eqref{eq:shift}.
+
+On this curve $\sigma=-\pi_2$ and $\pi_2=a\eps+O(\eps^2)$, so
+$\sigma^2-4\pi_2<0$ for small $\eps>0$. The two multipliers are
+therefore conjugate and have modulus one. Here
+$\pi_2=|\lambda-1|^2=2-2\cos(\arg\lambda)$ and
+$\partial_\mu\log|\lambda|=\partial_\mu\Psi/2$.
+This proves \eqref{eq:spec}. In particular $\lambda^k\ne1$ for
+$1\le k\le4$ for all sufficiently small positive $\eps$.
+Smooth dependence of $u_*$, the flow and the return time gives the
+orbit and period bounds in Theorem~\ref{thm:main} over a full turn.
+
+For the nonlinear analysis put
+\begin{equation}\label{eq:scalepar}
+ \eps=\delta^2,\qquad \mu=\mub(\delta^2)+\delta^2 v .
+\end{equation}
+Uniformly for bounded $v$, the discriminant in \eqref{eq:quad} is
+$-4a\delta^2+O(\delta^4)$ and
+$\Psi=\delta^2 v(\rho+O(\delta^2))$. Hence \eqref{eq:quad} and
+\eqref{eq:pair} imply
+\begin{equation}\label{eq:Fx}
+ F_x(u_*,\mu,\delta^2)=\delta^2(\rho v-d-a)+O(\delta^4).
+\end{equation}
+In particular, the term $-a$ comes from the product $\pi_2$ of
+the two displacements. Both $\sigma$ and $\pi_2$ contribute at
+order $\delta^2$.

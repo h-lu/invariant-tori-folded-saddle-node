@@ -1,0 +1,181 @@
+\section{A calcium oscillator with a fold of noncircular cycles}\label{sec:ph}
+
+For the polynomial oscillator we knew the fast cycles explicitly.
+In the Politi--H\"ofer system of \cite[\S4 and Appendix~A]{Vo} we
+must first locate the reference cycle. We use interval bounds to
+verify the hypotheses at $\eps=0$, then apply Theorem~\ref{thm:main}
+to the four-dimensional flow for sufficiently small $\eps>0$.
+
+\subsection{Parameters and bifurcation}
+Write $C=c_t$, $\nu=V_{\rm PLC}$ and $K=K_{3K}$. In the physical
+time of \cite[(4.4)]{Vo}, set $d_0=0.25\cdot5.405$ and
+$d_1=0.1d_0/(0.472938\cdot0.01)$. We use the following local
+notation for the fluxes,
+\begin{equation}\label{eq:ph-flux}
+ \begin{aligned}
+ F&=\left[7.4\left(\frac{rc}{0.2+c}\frac{p}{0.13+p}\right)^3
+       +0.00148\right](5.405C-6.405c)-\frac{0.25c^2}{0.01+c^2},\\
+ J&=\frac{1-r(1+c/0.3)}{6.6},\\
+ A&=d_0\left(0.1+4.5\nu-\frac{c^2}{0.0144+c^2}\right),\qquad
+ B=d_1\left(\nu-\frac{pc^2}{K^2+c^2}\right).
+ \end{aligned}
+\end{equation}
+With all decimals interpreted as exact, the family is
+\begin{equation}\label{eq:ph}
+ \dot c=F+\eps A,\qquad \dot r=J,\qquad
+ \dot C=\eps A,\qquad \dot p=\eps B.
+\end{equation}
+Here $\eps$ is the small parameter of \cite[(4.5)]{Vo}.
+With $Q_c=1$ in the units of \cite[Appendix~A, Table~2]{Vo},
+we fix the dimensionless rate at
+\[
+ \widehat k_{3K}=\frac{k_{3K}Q_c}{\delta_{\rm V}V_{\rm pm}}
+     =\frac{0.1}{0.472938\cdot0.01}=\frac{d_1}{d_0},
+\]
+where $\delta_{\rm V}$ is Vo's membrane flux parameter.
+As $\eps$ varies in \eqref{eq:ph}, both tabulated slow fluxes
+in \cite[(4.4)]{Vo} acquire the factor $\eps d_0/(0.472938\cdot0.01)$.
+The same factor applies to the slow flux in the $c$ equation.
+We compare the tabulated $K=0.4$ with $K=0.05$, changing only this
+concentration constant.
+
+In both cases we use the ascending section $c=0.2$.
+Appendix~\ref{sec:verify} gives the smaller boxes in which we
+isolate the roots reported in \eqref{eq:ph-roots}.
+
+\begin{proposition}\label{prop:ph}
+For each indicated $K$, system \eqref{eq:ph} has a simple type II
+crossing with the following initial receptor fraction $r_0$, slow
+coordinates, minimal layer period and parameter, each within $10^{-8}$
+of the entry shown,
+\begin{equation}\label{eq:ph-roots}
+\begin{array}{c|rrrrr}
+ K&r_0&C&p&T&\nu_0\\ \hline
+ 0.4&0.78959629&0.67969731&0.51504996&22.56892558&0.09263936\\
+ 0.05&0.71194058&2.32134909&0.14739077&19.14640983&0.12901068
+\end{array}
+\end{equation}
+For every sufficiently small $\eps>0$ the original system has a
+nondegenerate torus bifurcation at
+$\nu_*(\eps)=\nu_0+\nu_1\eps+O(\eps^2)$, where
+\begin{equation}\label{eq:ph-shift}
+ \begin{aligned}
+ 12.45196&<\nu_1<12.45197 &&(K=0.4),\\
+  6.31802&<\nu_1<6.31803 &&(K=0.05).
+ \end{aligned}
+\end{equation}
+For some $c_0>0$ an attracting two-torus exists throughout
+$0<\nu-\nu_*(\eps)<c_0\eps$.
+\end{proposition}
+
+For $K=0.05$ the value of $\nu_0$ in \eqref{eq:ph-roots} rounds to
+$0.129011$, the limiting value of $V_{\rm PLC}$ reported for the
+numerical continuation of TR3 in \cite[\S6.3, Fig.~13]{Vo}.
+This rounded agreement leaves open which $K$ was used in that
+continuation. Both calculations are local. They neither exclude
+other folds nor continue the tori to a prescribed positive $\eps$.
+
+\subsection{Derivatives from periodic boundary conditions}
+We can evaluate the criterion without parametrizing the cycles
+by a radius. Write $u=(r_0,C,p,T)$, where $C,p$ are initial
+values. Along the solution of \eqref{eq:ph} starting at
+$(0.2,r_0,C,p)$ we compute
+\begin{equation}\label{eq:shoot}
+ \begin{aligned}
+ f_b&=(c(T)-0.2,r(T)-r_0),\\
+ \Lambda&=\int_0^T\bigl(F_c+J_r+\eps(A_c+B_p)\bigr)\,\dd t,
+ & \mathcal I&=\int_0^T(A,B)\,\dd t,\\
+ \mathcal Q(u,\nu,\eps)&=(f_b,\Lambda,\mathcal I).
+ \end{aligned}
+\end{equation}
+At $\eps=0$ the two equations $f_b=0$ express periodicity.
+On a layer cycle $\Lambda$ is $x$ in \eqref{eq:intrinsic}, and
+$\mathcal I$ is the integrated slow drift in $(C,p)$. Neither
+the cycle nor $\Lambda$ depends on $\nu$.
+
+For $\eps>0$ we need both $f_b=0$ and $\mathcal I=0$ for periodicity.
+On this branch $\Lambda$ equals $S$ in \eqref{eq:S} by the
+four-dimensional identity \eqref{eq:div-four}.
+
+\begin{proof}[Proof of Proposition~\ref{prop:ph}]
+We derive the fold and drift tests from the first two derivatives
+of \eqref{eq:shoot}, then use the enclosures of
+Appendix~\ref{sec:verify}.
+
+\bhead{Step 1. The fold}
+All derivatives below are evaluated at the enclosed zeros of
+$\mathcal Q(\cdot,\cdot,0)$, where $F>0$ at the return. Write
+$D=D_u$, $\pi u=(C,p)$ and set
+\begin{equation}\label{eq:ph-coords}
+ M=D(f_b,\Lambda,p),\qquad
+ b=M^{-1}e_3,\qquad t=M^{-1}e_4 ,
+\end{equation}
+where $e_i$ are standard basis vectors.
+The verified invertibility of $M$ implies that $D f_b$ has rank
+two. Since $F>0$ at the return, we can solve the first equation
+for $T$. The second then gives the scalar displacement of
+\eqref{eq:fold}, denoted here by $D_{\rm ret}$. Its $r_0$ derivative
+vanishes because the return multiplier is $e^\Lambda=1$. Its full
+gradient is nonzero by the rank condition. Hence at least one
+slow derivative is nonzero.
+
+Varying $r_0$ with $T$ determined by the first equation and the
+slow coordinates fixed gives a nonzero vector in $\ker D f_b$.
+Its $p$ component vanishes, so it is proportional to $b$ by
+\eqref{eq:ph-coords}. Thus $\pi b=0$. On the cycle surface we have
+$\Lambda=\log(1+\partial_{r_0}D_{\rm ret})$. Differentiating along
+$b$ and using $D\Lambda\,b=1$, we obtain
+$1=(\partial_{r_0}^2 D_{\rm ret})b_{r_0}$, proving the fold condition.
+
+\bhead{Step 2. Adapted derivatives}
+The projection of the fold has tangent $\pi t=(t_C,1)$.
+Put
+\begin{equation}\label{eq:ph-shear}
+ N=(1,-t_C),\quad I_x=D\mathcal I\,b,\quad
+ \zeta=\frac{(-(I_x)_2,(I_x)_1)}{N I_x}.
+\end{equation}
+The interval bounds verify $N I_x\ne0$. Thus $\zeta\pi t=1$
+and $\zeta I_x=0$. We take $z$ to be the linear form $\zeta$
+applied to the displacement from the reference slow point.
+In the coordinates $(x,z)$ on the cycle family we now have
+$u_x=b$ and $u_z=t$. For the second derivative we set
+\begin{equation}\label{eq:ph-second}
+ \begin{aligned}
+ H&=D^2\mathcal Q[b,b]
+   =\mathcal Q_{r_0r_0} b_{r_0}^2+
+      2\mathcal Q_{r_0 T} b_{r_0} b_T+\mathcal Q_{TT} b_T^2,\\
+ b_2&=u_{xx}=-[D(f_b,\Lambda,z)]^{-1}
+              (H_1,H_2,H_3,0)^T,\qquad
+ k_0=N\pi b_2.
+ \end{aligned}
+\end{equation}
+Writing the projected fold as $C=C_f(p)$, we take
+$y=-(C-C_f(p))/k_0$. At the zero its gradient is $n=-N/k_0$.
+Since $\pi b=0$, the second derivative along the surface is
+$y_{xx}=n\pi b_2=-1$. With $\mu=\nu-\nu_0$, the columns of
+\eqref{eq:drifts} are
+\begin{equation}\label{eq:ph-test}
+ \begin{pmatrix}-a&e&\gamma&p_{\mu}\\0&\beta&\eta&q_{\mu}\end{pmatrix}
+ =
+ \begin{pmatrix}n\\\zeta\end{pmatrix}
+ \left( I_x,\ D\mathcal I\,t,\
+       \frac{D\mathcal I\,b_2+(H_4,H_5)^T}{2},\ \mathcal I_\nu\right).
+\end{equation}
+We write $p_\mu,q_\mu$ for the parameter coefficients to distinguish
+them from the concentration $p$. Terms from differentiating the
+slow coordinate matrix vanish because $\mathcal I=0$ and $\pi b=0$.
+
+\bhead{Step 3. Shift and signs}
+Holding $\nu$ fixed on the periodic branch gives
+\begin{equation}\label{eq:ph-det}
+ u_\eps=-[D(f_b,\mathcal I)]^{-1}\partial_\eps(f_b,\mathcal I),\qquad
+ S_\eps=\partial_\eps\Lambda+D\Lambda\,u_\eps .
+\end{equation}
+The unknowns include $T$, so this derivative includes the endpoint
+terms. The verified intervals in Table~\ref{tab:ph} give $a>0$,
+$e\ne0$, $\beta<0$, $\rho>0$ and $L<0$. We evaluate
+$\nu_1=(\beta-S_\eps)/\rho$ in \eqref{eq:shift} before rounding.
+The resulting enclosures lie strictly inside the last row of
+Table~\ref{tab:ph}, giving \eqref{eq:ph-shift}. The asserted
+bifurcation and stability now follow from Theorem~\ref{thm:main}.
+\end{proof}

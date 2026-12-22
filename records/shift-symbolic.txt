@@ -1,0 +1,4 @@
+s2 = 3*h**3/4 + 1/2
+m0 = -h**2/4 - h/2 - 1
+m1 = -(2*h**4 + h**3 + 7*h**2 + 6*h - 6)/4
+PASS  exact periodic linearization and second parameter coefficient

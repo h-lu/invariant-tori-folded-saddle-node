@@ -1,0 +1,31 @@
+% A fixed positive epsilon.  Signs and ordering from Section 8.
+% The positions are schematic. The theorem allows c to be shrunk
+% so that mu_* + c epsilon < 0. Open ends are limits of the count,
+% not additional critical values.
+\begin{tikzpicture}[
+  font=\small, line cap=round,
+  every node/.style={inner sep=1.8pt},
+  span/.style={{Stealth[length=3.8pt]}-{Stealth[length=3.8pt]},line width=.5pt},
+  guide/.style={draw=black!55,thin}]
+  \draw[guide] (0,.66)--(0,-.13) (3,.66)--(3,0)
+      (6,.66)--(6,-.13) (9.1,.16)--(9.1,0)
+      (3,-.51)--(3,-.72) (9.1,-.51)--(9.1,-.72);
+  \draw[span] (0,.60)--(3,.60) node[above,midway] {$c\eps$};
+  \draw[span] (3,.60)--(6,.60) node[above,midway] {$c\eps$};
+  \draw[span] (3,-.66)--(9.1,-.66) node[above,midway]
+     {shift $|\mub(\eps)|=O(\eps)$};
+  \draw[black!67,line width=.55pt] (-.65,0)--(0,0);
+  \draw[black!67,line width=.55pt,-{Stealth[length=4.6pt]}]
+    (6,0)--(10.18,0) node[right] {$\mu$};
+  \draw[draw=cycleblue,line width=1.8pt] (0,0)--(3,0)
+      node[above,midway,black] {one torus};
+  \draw[draw=cycleorange,line width=1.25pt,dash pattern=on 3pt off 2.1pt]
+      (3,0)--(6,0) node[above,midway,black] {no torus};
+  \foreach \x in {0,6} \draw[black,line width=.7pt,fill=white]
+    (\x,0) circle[radius=2.15pt];
+  \fill (3,0) circle[radius=2.15pt];
+  \fill (9.1,0) circle[radius=2.15pt];
+  \node at (3,-.28) {$\mub(\eps)$};
+  \node at (9.1,-.28) {$0$};
+  \node[above] at (9.1,.14) {singular value};
+\end{tikzpicture}

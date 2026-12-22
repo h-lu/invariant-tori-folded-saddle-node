@@ -1,0 +1,58 @@
+% Section 3, with physical slow variables.  At y_0=-1/16 the
+% radii in (a) are 3/4 and 5/4.  Panel (b) uses (4.6r,20y).
+% In (c) the ordinary zero has z=mu, mu=r^2-r and the folded
+% branch has r=z=0.  Parameter curves are not trajectories.
+\begin{tikzpicture}[
+  font=\small, line cap=round, line join=round,
+  every node/.style={inner sep=1.6pt},
+  attracting/.style={draw=cycleblue,line width=1.15pt},
+  repelling/.style={draw=cycleorange,line width=1.1pt,
+     dash pattern=on 3.1pt off 1.8pt},
+  disk/.style={circle,fill=cycleblue,draw=white,inner sep=0pt,
+     minimum size=5.6pt,line width=.45pt},
+  square/.style={rectangle,fill=white,draw=cycleorange,inner sep=0pt,
+     minimum size=4.8pt,line width=1pt},
+  axis/.style={draw=black!65,line width=.5pt,-{Stealth[length=4pt]}},
+  phase/.style={-{Stealth[length=4.6pt,width=4.3pt]},solid,line width=1.05pt}]
+  \node at (0,1.78) {(a) Fast plane};
+  \draw[attracting] (0,0) circle[radius=.75];
+  \draw[repelling] (0,0) circle[radius=1.25];
+  \draw[phase,cycleblue] (70:.75) arc[start angle=70,end angle=99,radius=.75];
+  \draw[phase,cycleorange] (211:1.25) arc[start angle=211,end angle=224,radius=1.25];
+  \draw[black!60] (.45,0) -- (1.54,0);
+  \node[disk] at (.75,0) {};
+  \node[square] at (1.25,0) {};
+  \node at (0,-1.58) {$y=y_0<0$};
+
+  \begin{scope}[xshift=4.05cm]
+    \node at (0,1.78) {(b) One point per cycle};
+    \begin{scope}[yshift=.80cm]
+      \draw[axis] (-1.80,0) -- (1.81,0) node[below] {$r$};
+      \draw[axis] (0,-2.05) -- (0,.59) node[left] {$y$};
+      \draw[black!65,line width=.55pt] (-1.57,-1.25) -- (1.57,-1.25)
+        node[right,black] {$y_0$};
+      \draw[attracting] plot[domain=-.306:0,samples=32] ({4.6*\x},{-20*\x*\x});
+      \draw[repelling] plot[domain=0:.306,samples=32] ({4.6*\x},{-20*\x*\x});
+      \node[disk] at (-1.15,-1.25) {};
+      \node[square] at (1.15,-1.25) {};
+      \fill (0,0) circle[radius=2pt];
+      \draw[thin] (.10,.06) -- (.46,.38) node[right] {fold};
+      \node at (-1.13,-2.38) {attracting};
+      \node at (1.13,-2.38) {repelling};
+    \end{scope}
+  \end{scope}
+
+  \begin{scope}[xshift=8.55cm]
+    \node at (0,1.78) {(c) Type II crossing};
+    \draw[axis] (0,-1.38) -- (0,1.38) node[right] {$r$};
+    \draw[axis] (-1.75,0) -- (1.81,0) node[below] {$\mu$};
+    \draw[line width=.9pt] (-1.72,0) -- (1.63,0);
+    \draw[repelling] plot[domain=.30:0,samples=31] ({4*(\x*\x-\x)},{4.5*\x});
+    \draw[attracting] plot[domain=0:-.30,samples=31] ({4*(\x*\x-\x)},{4.5*\x});
+    \fill (0,0) circle[radius=2pt];
+    \node[below] at (-1.14,-.05) {folded};
+    \node at (-1.45,.87) {ordinary};
+    \draw[thin] (-1.26,.65) -- (-.62,.57);
+    \node at (0,-1.58) {intersection at $\mu=0$};
+  \end{scope}
+\end{tikzpicture}

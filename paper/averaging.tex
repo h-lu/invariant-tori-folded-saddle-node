@@ -1,0 +1,340 @@
+\section{Averaging the exact return near a centre}\label{sec:avg}
+
+For $a>0$ the two scales in \eqref{eq:spec} are
+$\arg\lambda\asymp\sqrt\eps$ and $|\lambda_3-1|\asymp\eps$.
+Although the third coordinate changes more slowly than the angle,
+its response to a change in amplitude contributes to the cubic.
+We therefore compute the drift in all three coordinates before
+restricting the return to a centre manifold.
+
+\subsection{The first two orders of the scaled map}
+With \eqref{eq:scalepar} in force write
+\begin{equation}\label{eq:scales}
+ (x,y,z)=u_*+(\delta R,\delta^2 Y,\delta^2 Z).
+\end{equation}
+Let $Q$ denote the return $P$ in these coordinates. In addition
+to $d=(G_0)_y(0)$ and $j=(H_0)_y(0)$ from \eqref{eq:DK}, we use
+the following derivatives at the origin.
+\[
+ \alpha=(F_0)_{xy},\quad \chi=\tfrac16(F_0)_{xxx},\quad
+ g_2=\tfrac12(G_0)_{xx},\quad h_2=\tfrac12(H_0)_{xx}.
+\]
+On $z=\mu=0$ the surface is $y=-x^2/2+O(x^3)$. Comparing the quadratic
+terms in \eqref{eq:matching} gives
+\begin{equation}\label{eq:cancel}
+ 3\chi-\alpha/2=1/2,\qquad
+ g_2-d/2=\gamma,\qquad h_2-j/2=\eta .
+\end{equation}
+Also $(F_0)_{xz}=0$ since $(F_0)_x(0,0,z,\mu)=0$.
+
+We allow both signs of $\delta$ to track the parity of the cubic
+in Section~\ref{sec:cubic}. The map $Q$ extends smoothly through
+$\delta=0$ with expansion
+\begin{equation}\label{eq:scaled}
+ Q=\Id+\delta W+\delta^2\bigl(\tfrac12 DW\,W+N\bigr)+O(\delta^3)
+\end{equation}
+where, with $D_1=d+a/2$,
+\begin{equation}\label{eq:WN}
+ \begin{aligned}
+ W&=(Y+R^2/2,-aR,0)^T,\\
+ N_R&=(\rho v-D_1)R+(\alpha-1/2)RY+(\chi-1/4)R^3,\\
+ N_Y&=D_1 Y+eZ+(g_2+a/4)R^2,\\
+ N_Z&=jY+\beta Z+h_2 R^2 .
+ \end{aligned}
+\end{equation}
+To verify the expansion, we evaluate the scaled displacements
+$F/\delta,G,H$ at \eqref{eq:scales}. All three have zero constant
+term. Since $u_*=O(\delta^2)$, the coefficient of
+$\delta^2$ in $F/\delta$ is $(\rho v-d-a)R+\alpha RY+\chi R^3$
+by \eqref{eq:Fx}. The corresponding coefficients in $G,H$ are
+$dY+eZ+g_2R^2$ and $jY+\beta Z+h_2R^2$. We want the part of this
+displacement that differs from the time-$\delta$ map of $W$. The
+second Taylor coefficient of the flow map is $DW\,W/2$. Subtracting
+it gives $N$ in \eqref{eq:WN}.
+
+\subsection{A first integral and the two averaged drifts}
+The planar part of $W$ has a centre. In fact, with $E=\exp(Y/a)$,
+\begin{equation}\label{eq:I}
+ I=\tfrac14\bigl(E(R^2+2Y-2a)+2a\bigr),\qquad
+ \dd I=\tfrac E2\left(R\,\dd R+
+             \frac{Y+R^2/2}{a}\,\dd Y\right)
+\end{equation}
+satisfies $\dd I(W)=0$, and $4I=R^2+Y^2/a+O(|(R,Y)|^3)$.
+We write $\av{\cdot}$ for the time average on a small oval of $W$.
+To extend this average smoothly to the centre, we choose a complex
+coordinate $w$ in which the motion on each oval is a uniform rotation.
+Leaving $Z$ unchanged, we obtain
+\begin{equation}\label{eq:w}
+ \begin{aligned}
+ I&=|w|^2, & w&=\tfrac12(R+Y/(\ii\sqrt a))+O(|(R,Y)|^2),\\
+ W&=(\ii\Omega(I)w,0), & \Omega(0)&=\sqrt a .
+ \end{aligned}
+\end{equation}
+By the Morse lemma we may first write $I=|\xi|^2$ with the linear
+part in \eqref{eq:w}. Write $\xi=u+\ii v$. Tangency to the circles
+implies $\dot u(u,0)=\dot v(0,v)=0$. Smooth division gives
+$\dot u=-v\nu_1$ and $\dot v=u\nu_2$. Since $u\dot u+v\dot v=0$,
+the two factors agree by continuity. Thus $\dot\xi=\ii\nu(\xi)\xi$
+with $\nu$ smooth and positive near zero.
+
+Define $1/\Omega$ as the rotation average of $1/\nu$. Restriction
+to a diameter gives a smooth even function, so the average is smooth
+in $|\xi|^2$ up to zero. We can now solve
+$\partial_\theta A=\Omega/\nu-1$ with zero mean. Indeed, for any
+smooth $k$ of zero rotation average, a mean-zero angular primitive is
+$(2\pi)^{-1}\int_0^{2\pi}(t-\pi)k(e^{\ii t}\xi)\,\dd t$,
+as one sees by integration by parts. The new coordinate
+$w=e^{\ii A}\xi$ has angular velocity $\nu(1+\partial_\theta A)=\Omega$,
+as required in \eqref{eq:w}. Thus on each oval the time average
+along $W$ is the uniform average in $\arg w$.
+
+The time-$\delta$ flow of $W$ preserves both $I$ and $Z$. Their
+drifts at order $\delta^2$ in \eqref{eq:scaled} are therefore
+$\dd I(N)$ and $N_Z$. These expressions still involve derivatives
+off the cycle surface. In computing their rotation averages in
+\eqref{eq:w}, we shall see how these derivatives cancel. In particular,
+the quantities $g_2,d$ and $h_2,j$ enter the averages only through
+$g_2-d/2=\gamma$ and $h_2-j/2=\eta$.
+
+\begin{lemma}\label{lem:means}
+The averaged drifts are
+\begin{equation}\label{eq:means}
+ \begin{aligned}
+ \av{\dd I(N)}
+   &=\tfrac12(\rho v+eZ/a)\av{ER^2}
+        +\frac{\gamma}{6a}\av{ER^4},\\
+ \av{N_Z}&=\beta Z+\eta\av{R^2}.
+ \end{aligned}
+\end{equation}
+As $I\downarrow0$,
+\begin{equation}\label{eq:moments}
+ \av{R^2}=2I+O(I^2),\quad \av{ER^2}=2I+O(I^2),\quad
+ \av{ER^4}=6I^2+O(I^3).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $R$ returns to its initial value on each oval,
+$\av{\dot R}=0$ and hence $\av Y=-\av{R^2}/2$.
+Substitution in $N_Z$ gives the second equation in \eqref{eq:means}.
+
+For the first equation we use $\dot E=-ER$ along $W$.
+Averaging the derivatives of $ER,ER^3,ERY$ in turn gives
+\begin{align*}
+ \av{EY}&=\tfrac12\av{ER^2},&
+ \av{ER^2Y}&=-\tfrac16\av{ER^4},\\
+ \av{EY^2}&=a\av{ER^2}+\tfrac12\av{ER^2Y}.
+\end{align*}
+Substituting these identities in \eqref{eq:WN} and \eqref{eq:I},
+we find that the coefficient of $\av{ER^2}$ in $2\av{\dd I(N)}$
+is $\rho v+eZ/a$. The coefficient of $\av{ER^4}$ is
+\[
+ \chi-\tfrac14-\frac{\alpha-1/2}{6}
+ -\frac{D_1}{6a}+\frac{g_2+a/4}{3a}
+ =\frac{\gamma}{3a},
+\]
+by \eqref{eq:cancel}. Finally, $R=w+\bar w+O(|w|^2)$ and
+$E=1+O(|w|)$. Only equal powers of $w$ and $\bar w$ survive
+rotation averaging. The coefficients of $w\bar w$ in $(w+\bar w)^2$
+and of $w^2\bar w^2$ in $(w+\bar w)^4$ are $2$ and $6$, respectively.
+This proves \eqref{eq:moments}.
+\end{proof}
+
+\subsection{Control in both the step size and the radius}
+For fixed $\delta$, however small, an error estimated only in powers
+of $\delta$ could dominate the cubic drift on a sufficiently small
+circle. We also need high-order vanishing in the spatial variables.
+We choose the orders below for the estimates in Section~\ref{sec:circles}.
+
+\begin{lemma}\label{lem:normal}
+There are smooth local changes of coordinates in $(w,Z)$ fixing the
+origin and equal to the identity at $\delta=0$ such that the transformed
+map is
+\begin{equation}\label{eq:eqmap}
+ (w,Z)\longmapsto
+ \bigl(w A(I,Z,v,\delta),\ Z+\delta^2 B_1(I,Z,v,\delta)\bigr)
+       +\delta^6\mathcal R(w,Z,v,\delta).
+\end{equation}
+Here $I=|w|^2$ in the new coordinates.
+The spatial derivatives of $\mathcal R$ through order nine vanish at
+$(w,Z)=0$. The functions are smooth, and
+\begin{equation}\label{eq:CA}
+ A=1+\ii\delta\Omega(I)+O(\delta^2),\qquad
+ |A|^2=1+\delta^2 C_1(I,Z,v,\delta).
+\end{equation}
+At $\delta=0$ we have
+\begin{equation}\label{eq:limitAB}
+ I C_1(I,Z,v,0)=\av{\dd I(N)},\qquad
+ B_1(I,Z,v,0)=\av{N_Z}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We normalize first with respect to $\delta$ and then with respect to
+$(w,Z)$. We use the same letters for the variables after each change.
+
+\bhead{Step 1. Averaging by rotations}
+Write $u=(w,Z)$, $Ju=(\ii w,0)$ and $S_\theta=\exp(\theta J)$.
+For a vector function $K$, let $\mathcal P K$ be the mean of
+$S_{-\theta}K(S_\theta u)$ over $0\le\theta\le2\pi$.
+The operator
+\[
+ \mathcal D K=DK(u)Ju-JK(u)
+\]
+has a smooth inverse on the space $\mathcal P K=0$.
+For $\mathcal P K=0$ the angular primitive is
+\[
+ (\mathcal D^{-1}K)(u)=\frac1{2\pi}
+ \int_0^{2\pi}(t-\pi)S_{-t}K(S_tu)\,\dd t .
+\]
+The homological operator for $W=\Omega Ju$ is
+\[
+ \mathcal L K=DK\,W-DW\,K
+             =\Omega\mathcal D K-\mathcal B K,\qquad
+ \mathcal B K=(\dd\Omega(K))Ju .
+\]
+Here $\mathcal B^2=0$ since $\dd\Omega(Ju)=0$. The operator $\mathcal B$
+commutes with rotations and multiplication by $\Omega$, hence with
+$\mathcal D$ and its inverse on the zero-mean subspace.
+Thus $\mathcal L$ is invertible there, with inverse
+$(\Omega\mathcal D)^{-1}+(\Omega\mathcal D)^{-2}\mathcal B$.
+These operations preserve vanishing at the origin.
+
+For $k=2,\dots,5$, let $F_k$ denote the current coefficient of
+$\delta^k$. The change
+$u_{\rm old}=u_{\rm new}+\delta^{k-1}K(u_{\rm new})$
+replaces $F_k$ by $F_k-\mathcal L K$ without changing lower orders.
+We solve $\mathcal L K=(\Id-\mathcal P)F_k$ with $\mathcal P K=0$,
+so the new coefficient is $\mathcal P F_k$.
+
+At order two we must interpret the flow term $DW\,W/2$ in
+\eqref{eq:scaled} in the coordinates \eqref{eq:w}. The return
+and the time-$\delta$ map of $W$ agree through order one. Hence
+under a fixed coordinate change their difference at order two
+transforms as the vector field $N$. Since $I,Z$ are rotation
+invariant, their drifts after averaging are exactly \eqref{eq:limitAB}.
+
+\bhead{Step 2. Normalizing the spatial Taylor polynomial}
+The part of the map that fails to commute with rotations is now
+$O(\delta^6)$ in every fixed smooth norm. We subtract the identity
+from the linear part and divide by $\delta$. At $\delta=0$ this
+matrix has simple eigenvalues $\ii\sqrt a,-\ii\sqrt a,0$. For small
+$\delta$ it differs from a rotation-equivariant matrix by
+$O(\delta^5)$. We apply its three spectral projections to the
+corresponding coordinate vectors, choosing conjugate vectors for
+the pair. The resulting smooth real change $\Id+O(\delta^5)$
+diagonalizes the linear part in $(w,\bar w,Z)$. Since the map
+differs from the identity by $O(\delta)$, conjugation changes it
+only by $O(\delta^6)$.
+
+Let $\lambda,\bar\lambda,\lambda_3$ be the resulting diagonal entries
+of the map. For a monomial $w^p\bar w^q Z^l$ in a component of
+rotation weight $m=1,-1,0$, respectively, the divisor for polynomial
+conjugacy is
+\begin{equation}\label{eq:divisor}
+ \lambda^p\bar\lambda^q\lambda_3^l-\lambda_{\rm out}
+   =\ii\sqrt a\,(p-q-m)\delta+O(\delta^2).
+\end{equation}
+We remove only monomials with $p-q\ne m$, proceeding by degree
+from two through nine. At degree two their coefficients are
+$O(\delta^6)$. Division by \eqref{eq:divisor} gives a smooth
+polynomial change of order $O(\delta^5)$, since the coefficient
+of $\delta$ in the divisor is nonzero. Conjugation leaves lower
+spatial degrees unchanged and alters the full map by $O(\delta^6)$.
+Thus the same estimate holds at the next degree, completing the
+induction.
+
+The rotation average of the final map is the first term of
+\eqref{eq:eqmap}. To check smoothness in $I$, we restrict to real $w$.
+The last component is even, and the first is odd, so its quotient
+by $w$ is smooth and even. The difference between the map and its
+average is divisible by $\delta^6$. Its spatial Taylor coefficients
+through degree nine vanish for every $\delta$ and still vanish after
+smooth division. Finally \eqref{eq:CA} follows from the first-order
+term in \eqref{eq:scaled}.
+\end{proof}
+
+\subsection{The cubic coefficient}\label{sec:cubic}
+We first compute the effect of the weak direction on the averaged
+drift. We then identify the resulting derivative with a coefficient
+of the exact return.
+
+\bhead{Step 1. The response of the weak coordinate}
+For the equivariant part of \eqref{eq:eqmap}, the map on $(I,Z)$ is
+\begin{equation}\label{eq:base}
+ (I,Z)\longmapsto(I,Z)+\delta^2\bigl(I C_1(I,Z,v,\delta),
+                                      B_1(I,Z,v,\delta)\bigr).
+\end{equation}
+At the fixed point $B_1(0,0,v,\delta)=0$. Since
+$\partial_Z B_1(0,0,0,0)=\beta\ne0$, the equation of zero
+$Z$-displacement, $B_1=0$, has a smooth solution
+$Z=\psi(I,v,\delta)$ with $\psi(0,v,\delta)=0$. We evaluate the
+radial drift along this graph and write
+\[
+ C_*(I,v,\delta)=C_1(I,\psi(I,v,\delta),v,\delta).
+\]
+By \eqref{eq:means}--\eqref{eq:moments}, at $v=\delta=0$,
+\begin{equation}\label{eq:reduced}
+ \psi_I=-2\eta/\beta,\qquad
+ \partial_I C_*(0,0,0)=\frac{\gamma}{a}
+                   +\frac{e}{a}\frac{-2\eta}{\beta}=2L ,
+\end{equation}
+where $\psi_I$ is evaluated at $I=0$. The first term in the
+derivative of $C_*$ is the contribution at fixed $Z$. The second
+is the change through $Z=\psi(I,v,\delta)$. We also have
+\begin{equation}\label{eq:Cv}
+ C_*(0,v,\delta)=v\bigl(\rho+O(\delta^2)\bigr)
+\end{equation}
+by \eqref{eq:pair}, because $|A(0,0,v,\delta)|^2=\exp\Psi$.
+
+\bhead{Step 2. The quadratic term on the centre manifold}
+At the critical parameter we need only the slope of the graph used
+in \eqref{eq:reduced}. Fix $\delta>0$ and set $v=0$. The centre
+manifold of the full map \eqref{eq:eqmap} has the expansion
+\begin{equation}\label{eq:cm}
+ Z=\psi_I(0,0,\delta)|w|^2+O(|w|^3).
+\end{equation}
+In the quadratic invariance equation the coefficients of
+$w^2,\bar w^2$ have zero forcing. Their multipliers have modulus
+one, whereas the real normal multiplier has modulus different from
+one. Both coefficients therefore vanish. For the coefficient $k$
+of $|w|^2$ we have $\partial_I B_1+k\partial_Z B_1=0$ at the origin
+because $|A|=1$ there. This is exactly the equation for $\psi_I$,
+which proves \eqref{eq:cm} without a uniform centre manifold estimate.
+
+The remainder has no terms through degree three. After restriction
+to the centre manifold the map has no quadratic terms, and its only
+cubic term is resonant. By \eqref{eq:CA} the real radial coefficient
+is exactly $\delta^2\partial_I C_*(0,0,\delta)/2$.
+
+\bhead{Step 3. Normalization and parity}
+To use the normalization of Theorem~\ref{thm:main}, we follow the
+right eigenvector for $w$ through the inverse changes of coordinates.
+Write its $x$ component as $\delta\kappa(\delta)$. By
+\eqref{eq:scales}, \eqref{eq:w} and Lemma~\ref{lem:normal},
+$\kappa$ is smooth with $\kappa(0)=1$. Multiplying the complex
+coordinate by $\delta\kappa$ divides the radial coefficient by
+$\delta^2|\kappa|^2$. Hence
+\begin{equation}\label{eq:exactL}
+ \ell(\delta^2)=
+ \frac{\partial_I C_*(0,0,\delta)}{2|\kappa(\delta)|^2}.
+\end{equation}
+The right-hand side is smooth for signed $\delta$. Replacing
+$\delta$ by $-\delta$ preserves the original map and interchanges
+the critical eigenvalues. Their normalized eigenvectors are
+conjugate, so they give the same real coefficient. The extension
+is therefore even. By \eqref{eq:reduced} its value at zero is $L$,
+and the error is $O(\delta^2)$, proving \eqref{eq:asym-l}.
+
+For $L\ne0$, \eqref{eq:spec} and \eqref{eq:asym-l} verify the hypotheses
+of the Neimark--Sacker theorem \cite[(NS.1)--(NS.3), multidimensional
+case]{KS}. The critical pair is simple, and at $\mu=\mub(\eps)$ we have
+\[
+ |\lambda|=1,\quad \lambda^k\ne1\ (1\le k\le4),\quad
+ |\lambda_3|\ne1,\quad \partial_\mu|\lambda|\ne0,\quad \ell\ne0 .
+\]
+The theorem gives a closed invariant curve on the side where
+$(|\lambda|-1)\ell<0$, with $|\lambda|$ evaluated at the moving
+fixed point. This proves the local bifurcation for each fixed $\eps$.
+It remains to control the size of the parameter interval as $\eps$
+tends to zero.

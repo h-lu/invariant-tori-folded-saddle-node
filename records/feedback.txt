@@ -1,0 +1,16 @@
+ok  averaged field A1
+ok  averaged field A2
+ok  averaged field A3
+ok  averaged field A4
+ok  spectral equation
+ok  second radial mean
+ok  squared frequency
+ok  right eigenvector
+ok  left eigenvector
+ok  normalization
+ok  complex Hopf cubic in A
+ok  coefficient of eps in the x-normalized map cubic
+ell/eps at eps=0: (3*b + 2*h**4 - 5*h**3 + 3*h**2 + 2*h - 6)/8
+b=0   -0.703071648415421267
+b=4   0.796928351584578733
+exact feedback identities passed (SymPy 1.14.0)

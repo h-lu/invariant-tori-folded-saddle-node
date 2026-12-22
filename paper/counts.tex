@@ -1,0 +1,127 @@
+\subsection{Extrema of the squared radius and local uniqueness}\label{sec:count}
+To prove uniqueness we must locate the section of an arbitrary
+small invariant torus. We cannot assume that this section is a
+graph. Instead we estimate the weak coordinate along each complete
+orbit and then bound both extrema of the squared radius.
+
+\begin{lemma}\label{lem:extrema}
+Suppose $a>0$ at a simple type II crossing. For sufficiently small
+$|v|$ and $\delta>0$, consider any embedded invariant $C^1$ torus
+in the flow tube of Section~\ref{sec:isolation} whose section stays
+in a sufficiently small fixed neighbourhood of zero in
+\eqref{eq:eqmap}. Both extrema $s$
+of $I$ on the section are positive and satisfy
+\begin{equation}\label{eq:extrema}
+             |C_*(s,v,\delta)|\le C\delta^4 s^{9/2}
+\end{equation}
+for a uniform constant $C$. At every point of the section,
+\begin{equation}\label{eq:slaved}
+ |Z-\psi(I,v,\delta)|\le C\bigl(I|C_*(I,v,\delta)|+\delta^4 I^5\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $\Delta$ for forward difference and
+$\sigma_0=\operatorname{sgn}\beta$. We suppress $v,\delta$ in the
+functions. Both estimates rest on the following comparison.
+Suppose that two bounded nonnegative quantities $A_0,B_0$ along
+a full orbit satisfy
+\begin{equation}\label{eq:comparison}
+ \sigma_0\Delta A_0\ge\delta^2(b_1 A_0-C_0B_0),\qquad
+ |\Delta B_0|\le \alpha_1\delta^2(A_0+B_0)
+\end{equation}
+with fixed $b_1,C_0>0$ and sufficiently small $\alpha_1$.
+We claim that $A_0\le K B_0$. Choose $K>1+4C_0/b_1$ and take
+$\alpha_1$ so small that $K\alpha_1<b_1/4$. Then
+\[
+ \sigma_0\Delta(A_0-K B_0)\ge(\delta^2 b_1/2)(A_0-K B_0).
+\]
+If $A_0-K B_0$ were positive at any iterate, it would grow without
+bound forward for $\sigma_0=1$ and backward for $\sigma_0=-1$.
+This proves the comparison.
+
+\bhead{Step 1. Excluding the fixed point}
+We first take $A_0=|Z|$ and $B_0=I$. In \eqref{eq:eqmap} we have
+$B_1=(\beta+o(1))Z+O(I)$ and $C_1=O(|v|+I+|Z|)$.
+The remainder including its prefactor is
+$O(\delta^6(I^5+|Z|^{10}))$. These bounds give
+\eqref{eq:comparison} with $b_1=|\beta|/2$ and arbitrarily small
+$\alpha_1$ on shrinking the neighbourhood. Hence $|Z|\le K I$,
+so only the fixed point can have $I=0$.
+
+The phase speed in Section~\ref{sec:isolation} is positive. The
+invariant $C^1$ torus thus meets the section transversely in a
+compact one-dimensional submanifold. If this submanifold contained
+the fixed point, its tangent line there would lie in $Z=0$ because
+$|Z|\le K|w|^2$. Invariance would give a real invariant line for
+multiplication by $A(0,0,v,\delta)$. This is impossible since
+$\Imag A(0,0,v,\delta)\ne0$ by \eqref{eq:CA}.
+
+\bhead{Step 2. Distance from the graph of $\psi$}
+We now take $A_0=|Z-\psi(I)|$ and
+$B_0=I|C_*(I)|+\delta^4 I^5$. Since $|Z|\le K I$, the errors in
+the $I,Z$ equations of \eqref{eq:base} are respectively
+$O(\delta^6 I^{11/2})$ and $O(\delta^6 I^5)$. In particular,
+\begin{equation}\label{eq:Idiff}
+ \Delta I=\delta^2\bigl(I C_*(I)+O(I A_0+\delta^4 I^{11/2})\bigr).
+\end{equation}
+Thus $|\Delta I|\le C\delta^2(B_0+I A_0)$. By \eqref{eq:Cv} the
+Lipschitz constant of $B_0$ as a function of $I$ tends to zero with
+the neighbourhood and $|v|$. This gives the second inequality of
+\eqref{eq:comparison}. For the first, we use
+$B_1=(\beta+o(1))(Z-\psi(I))$ and $|\Delta\psi|\le C|\Delta I|$.
+The latter estimate contributes a term $O(\delta^2 I A_0)$, which
+we absorb into the term proportional to $\delta^2 A_0$ for small
+$I$. We can now apply \eqref{eq:comparison} again to obtain
+\eqref{eq:slaved}.
+
+\bhead{Step 3. Incoming and outgoing increments}
+Since $I>0$, we may divide \eqref{eq:Idiff} by $\delta^2 I$ to get
+\begin{equation}\label{eq:radialrelative}
+ \frac{\Delta I}{\delta^2 I}
+   =C_*(I)+O\bigl(I|C_*(I)|+\delta^4 I^{9/2}\bigr).
+\end{equation}
+At a point with $I=s$ we must compare this estimate with the one
+for the incoming step, which starts at $I_-$. The relative increment
+bound gives $I_-\asymp s$, and
+\[
+ |C_*(I_-)-C_*(s)|
+ \le C|I_--s|\le C'\delta^2 s(|C_*(I_-)|+\delta^4s^{9/2}).
+\]
+By the triangle inequality we can absorb the term involving
+$|C_*(I_-)|$. The same estimate with $s$ in place of $I$ thus
+holds for both normalized increments. At either extremum one
+increment is nonnegative and the other nonpositive. Bounding
+$C_*(s)$ from both sides and absorbing the error proportional to
+$s|C_*(s)|$ proves \eqref{eq:extrema}.
+\end{proof}
+
+\bhead{Completion of the proof of Theorem~\ref{thm:main}}
+For $L\ne0$, $\partial_I C_*$ has the sign of $L$ and is bounded
+away from zero in a small neighbourhood by \eqref{eq:reduced}.
+If $\rho L v\ge0$, then $|C_*(s,v,\delta)|\ge c_3 s$ by
+\eqref{eq:Cv}, contrary to \eqref{eq:extrema} since $s>0$.
+
+Suppose now that $\rho L v<0$. Comparing each extremum with the
+root $s_*$ of \eqref{eq:s-bound}, we obtain
+$|s-s_*|\le C\delta^4 s^{9/2}$ from \eqref{eq:extrema}.
+Both extrema are therefore comparable to $s_*$. Since every value
+of $I$ lies between them, we have on the entire section
+\[
+ |I-s_*|+|Z-Z_*|=O(\delta^4 s_*^{9/2})
+\]
+by \eqref{eq:slaved} and smoothness of $C_*,\psi$. Thus the entire
+section lies in \eqref{eq:thick}. Every orbit in it stays in that
+box in both time directions. By Lemma~\ref{lem:graph} the section
+is contained in the constructed circle. It is closed by compactness
+and open in the circle as a one-dimensional submanifold without
+boundary. Since it is nonempty, it equals the circle.
+
+Starting in the scaled variables $(R,Y,Z)$ of \eqref{eq:scales},
+the changes leading to \eqref{eq:eqmap} and their inverses have
+uniformly bounded derivatives and fix the origin.
+Consequently a fixed small $r_0$ in \eqref{eq:countbox} suffices
+for Lemma~\ref{lem:extrema}. Conversely, since $s_*=O(|v|)$ when
+$L\ne0$, decreasing $c$ in \eqref{eq:wedge} places the constructed
+circle inside \eqref{eq:countbox}. Its suspension lies in the flow
+tube by smooth dependence over one turn.

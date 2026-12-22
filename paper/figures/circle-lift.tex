@@ -1,0 +1,68 @@
+% A mapping torus, shown in a section, cut along that section, then
+% closed.  The angle increment of the marked point is illustrative.
+% In the last view project a round torus orthographically.  Its core
+% projects to an ellipse of semiaxes A,B.  The apparent contours are
+% the two normal offsets at distance h < B^2/A.  The meridian at the
+% rightmost point projects to an ellipse of radii h and h sqrt(1-(B/A)^2).
+\begin{tikzpicture}[
+ font=\small,line join=round,line cap=round,
+ every node/.style={inner sep=1.6pt},
+ meridian/.style={draw=cycleblue,line width=1.15pt},
+ core/.style={draw=black!78,line width=.68pt,dash pattern=on 2.4pt off 1.6pt},
+ track/.style={draw=cycleorange,line width=1.15pt},
+ point/.style={circle,draw=white,fill=cycleorange,inner sep=0pt,
+    minimum size=5.5pt,line width=.4pt}]
+ \node at (0,1.48) {(a) Return section};
+ \draw[meridian] (0,0) circle[radius=1.03];
+ \node[above left] at (134:1.03) {$C$};
+ \fill (0,0) circle[radius=1.7pt];
+ \node at (0,-.27) {$u_*$};
+ \node[point,label=right:{$u$}] at (-32:1.03) {};
+ \node[point,label=right:{$P(u)$}] at (32:1.03) {};
+
+ \begin{scope}[xshift=4.37cm]
+   \node at (0,1.48) {(b) One turn of the flow};
+   \fill[cycleblue!6] (-1.46,1.03) -- (1.46,1.03)
+     arc[start angle=90,end angle=-90,x radius=.36,y radius=1.03]
+     -- (-1.46,-1.03)
+     arc[start angle=270,end angle=90,x radius=.36,y radius=1.03];
+   \foreach \x in {-1.46,1.46} {
+      \draw[meridian] (\x,0) ellipse[x radius=.36,y radius=1.03];
+      \fill (\x,0) circle[radius=1.55pt];
+   }
+   \draw[black!64,line width=.65pt] (-1.46,1.03) -- (1.46,1.03)
+       (-1.46,-1.03) -- (1.46,-1.03);
+   \draw[core] (-1.46,0) -- (1.46,0);
+   \draw[white,line width=3.25pt] plot[domain=0:1,samples=40]
+     ({-1.46+2.92*\x+.36*cos(64*\x-32)},{1.03*sin(64*\x-32)});
+   \draw[track] plot[domain=0:1,samples=40]
+     ({-1.46+2.92*\x+.36*cos(64*\x-32)},{1.03*sin(64*\x-32)});
+   \draw[track,-{Stealth[length=6.3pt,width=5.8pt]}] plot[domain=.50:.64,samples=5]
+     ({-1.46+2.92*\x+.36*cos(64*\x-32)},{1.03*sin(64*\x-32)});
+   \node[point] at ({-1.46+.36*cos(32)},{-1.03*sin(32)}) {};
+   \node at (-.90,-.71) {$u$};
+   \node[point] at ({1.46+.36*cos(32)},{1.03*sin(32)}) {};
+   \node at (.60,.68) {$P(u)$};
+ \end{scope}
+
+ \begin{scope}[xshift=8.91cm]
+   \node at (0,1.48) {(c) Ends identified};
+   \def\A{1.47}\def\B{.80}\def\h{.38}
+   \pgfmathsetmacro{\k}{\B/\A}
+   \pgfmathsetmacro{\H}{\h*sqrt(1-\k*\k)}
+   \def\normlen{sqrt((\B*cos(\x))^2+(\A*sin(\x))^2)}
+   \path[even odd rule,fill=cycleblue!8,draw=black!68,line width=.65pt]
+     plot[smooth cycle,domain=0:355,samples=72]
+        ({(\A+\h*\B/\normlen)*cos(\x)},{(\B+\h*\A/\normlen)*sin(\x)})
+     plot[smooth cycle,domain=0:355,samples=72]
+        ({(\A-\h*\B/\normlen)*cos(\x)},{(\B-\h*\A/\normlen)*sin(\x)});
+   \foreach \t in {45,135,180,225,315} {
+      \draw[cycleblue!32,line width=.5pt] plot[smooth cycle,domain=0:348,samples=30]
+       ({(\A+\h*cos(\x))*cos(\t)},{(\A+\h*cos(\x))*\k*sin(\t)+\H*sin(\x)});
+   }
+   \draw[core] (0,0) ellipse[x radius=\A,y radius=\B];
+   \draw[meridian] (\A,0) ellipse[x radius=\h,y radius=\H];
+   \fill (\A,0) circle[radius=1.55pt];
+   \draw[thin] (1.65,.34) -- (1.79,.80) node[above] {$C$};
+ \end{scope}
+\end{tikzpicture}

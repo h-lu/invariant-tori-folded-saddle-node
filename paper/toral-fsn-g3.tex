@@ -1,0 +1,87 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,left=25mm,right=25mm,top=27mm,bottom=27mm,includeheadfoot]{geometry}
+\raggedbottom
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,microtype}
+% Restrict expansion to text encodings. The OT1 math fonts are shared
+% with the bibliography and may already have been used by pdfTeX.
+\DeclareMicrotypeSet[expansion]{bodytext}{encoding={T1,TS1},family={rm*,sf*}}
+\UseMicrotypeSet[expansion]{bodytext}
+\usepackage{xcolor,graphicx}
+\definecolor{linkblue}{RGB}{17,74,120}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+  pdftitle={Invariant tori at a folded saddle-node of periodic orbits}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathbb T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\Imag}{\operatorname{Im}}
+\newcommand{\mub}{\mu_{*}}
+\newcommand{\mc}{\mathcal C}
+\newcommand{\bhead}[1]{\par\noindent\textbf{#1.}\enspace}
+\newcommand{\arc}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\title[Invariant tori at a fold of periodic orbits]{Invariant tori at a folded saddle-node of periodic orbits}
+\author{Haibo Lu}
+\thanks{Shanghai Institute of Technology, Shanghai, China. Email: \href{mailto:luhaibo1985@gmail.com}{luhaibo1985@gmail.com}.}
+\date{}
+
+\begin{document}
+\begin{abstract}
+When does a Hopf bifurcation of the averaged equations predict an
+invariant two-torus in the original flow? We consider two fast and
+two slow variables near a fold of fast periodic orbits. At a simple
+type~II crossing, a zero of the slow drift crosses the fold.
+The answer depends on the nonzero eigenvalue of the desingularized
+slow flow, oriented to agree with slow time on the attracting sheet.
+For all sufficiently small time scale ratios $\eps>0$, a positive
+eigenvalue excludes invariant tori in a fixed neighbourhood for all
+nearby parameters. For a negative eigenvalue we prove a nondegenerate
+torus bifurcation under a generic condition on the integrated slow
+drift. We compute the first-order parameter shift and prove that
+throughout a one-sided interval of length $c\eps$ exactly one such
+torus has its entire section in a prescribed shrinking neighbourhood.
+\end{abstract}
+\maketitle
+
+\input{introduction-revised}
+\input{cycles}
+\input{counterexample}
+\input{spectrum}
+\input{averaging}
+\input{circles}
+\input{counts}
+\input{cancellation}
+\input{transfer}
+\input{oscillator}
+\input{calcium}
+\appendix
+\input{feedback}
+\input{validation}
+\section*{Declaration of AI use}
+OpenAI GPT-6.3 Astra, accessed through Codex, was used to assist in
+developing mathematical arguments, checking symbolic calculations,
+drafting and revising the manuscript, and reviewing the proofs and
+reproducibility materials. The author takes responsibility for the
+mathematical conclusions and the final content of the manuscript.
+
+\input{references}
+\end{document}

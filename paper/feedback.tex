@@ -1,0 +1,164 @@
+\section{The cubic after cancellation in the oscillator}\label{sec:feedback-proof}
+
+We take the critical parameter from the first line of
+\eqref{eq:feedback} and derive the cubic in the second. A periodic
+change of coordinates reduces the calculation to one for an
+autonomous vector field. We need only one unknown mean of the
+critical orbit, which we determine from the condition that the
+critical pair be purely imaginary in the vector field.
+
+\subsection{Averaging the spatial Taylor polynomial}
+In \eqref{eq:phase} replace $-2y$ by $-3y$ and $y-r^2$ by
+$y-r^2+\eps b r^3$ as in Section~\ref{sec:feedback}.
+Here $C=\cos(2\pi\phi)$, $S_1=\sin(2\pi\phi)$ and $h=1/(2\pi)$.
+Write $\delta=\sqrt\eps$, $k=h/2+h^2/4$, $m_0=3/2+k$ and let
+$(r_*,y_*,z_*)$ be the critical periodic solution. By
+\eqref{eq:harmonics} and the first line of \eqref{eq:feedback},
+\begin{align*}
+ r_*&=\delta^2(-3/2-h^2 C)+\delta^4 R_2(\phi)+O(\delta^6),\\
+ y_*&=\delta^2 h S_1+O(\delta^4),\qquad
+ z_*=\delta^2(-m_0-h C)+O(\delta^4).
+\end{align*}
+We centre the coordinates on this orbit by writing
+$(r-r_*,y-y_*,z-z_*)=(\delta u,\delta^2 v,\delta^2 w)$.
+The equation for $\xi=(u,v,w)$ has no constant term. We retain its
+Taylor polynomial through spatial degree three and expand that
+polynomial as $\sum_{j=1}^4\delta^j F_j(\phi,\xi)+O(\delta^5)$.
+
+To compute the $F_j$ from \eqref{eq:phase} with the modifications
+of Section~\ref{sec:feedback}, it suffices to expand the square root
+through $r^3$ and the inverse denominator through $(r+z)^4$.
+Indeed, each term of spatial degree at most three in $r^4$ contains
+at least one factor $r_*=O(\delta^2)$. In the radial equation the
+$r$ derivative of $(1+r)/(1+r+z)=1-z/(1+r+z)$ is $O(\delta^2)$.
+Thus among the terms of order $\delta^4$ and higher in the critical
+solution or parameter, only $R_2$ contributes at the retained orders.
+Its contribution is $-2R_2(\phi)u$ in the first component of $F_4$.
+
+We continue to omit spatial degrees above three. For a periodic
+substitution $\xi=\zeta+\sum_{j=1}^4\delta^j H_j(\phi,\zeta)$, write
+$H_{<j}=\sum_{l<j}\delta^l H_l$. Comparing the two expressions for
+$\xi'$ order by order, we obtain the autonomous coefficients $A_j$
+and the periodic corrections $H_j$ from
+\begin{equation}\label{eq:periodicavg}
+ \begin{aligned}
+ K_j&=[\delta^j]\left(
+    \sum_{l=1}^j\delta^l F_l(\phi,\zeta+H_{<j})
+      -D_\zeta H_{<j}\sum_{l=1}^{j-1}\delta^l A_l(\zeta)\right),\\
+ A_j&=\av{K_j},\qquad
+ \partial_\phi H_j=K_j-A_j,\qquad \av{H_j}=0 .
+ \end{aligned}
+\end{equation}
+Here the mean is over one turn. To form the primitive we multiply
+each nonconstant harmonic $e^{2\pi\ii n\phi}$ by $h/(\ii n)$.
+In particular $A_4$ depends on $R_2$ only through $U_2=\av{R_2}$.
+
+Writing $\zeta=(u,v,w)$ in the following polynomials, we obtain
+\begin{align*}
+ A_1&=(v-u^2,-u,0)^T,\qquad
+ A_2=(3u,u^2-3v+w,v-w)^T,\\
+ A_3&=\begin{pmatrix}
+  (m_0-w)(v-u^2)\\
+  -(3+2k)u-u^3+3uv\\
+  -h^3u/2-u(v-w)
+ \end{pmatrix},\\
+ A_{4,1}&=(9/2+3k+h^3+h^4/2-2U_2)u
+  +(m_0+b)u^3-m_0uv+uvw-3uw,\\
+ A_{4,2}&=(6+4k-h^4/2)u^2-(9+3k+h^4/2)v+(3-h/2-3h^2/4)w\\
+ &\qquad -3u^2v-u^2w+3vw-w^2,\\
+ A_{4,3}&=h^3(3u^2+v)/4+(3+k+u^2-w)(v-w).
+\end{align*}
+Through degree three in $\zeta$, the exact transformed return
+agrees with the time-one map of an autonomous field $\delta A$,
+where
+\begin{equation}\label{eq:vectorjet}
+ A=A_1+\delta A_2+\delta^2 A_3+\delta^3 A_4+O(\delta^4).
+\end{equation}
+For this assertion we work on the finite-dimensional space of cubic
+Taylor polynomials of fields fixing zero. The map taking a field
+to its time-one displacement through degree three has derivative
+equal to the identity at the zero field. Since the return equals
+the identity at $\delta=0$, the inverse function theorem gives a
+unique small field, smoothly divisible by $\delta$. Integrating
+the jets in \eqref{eq:periodicavg} over one period yields
+\eqref{eq:vectorjet}. We need no embedding of the full return
+in a flow.
+
+\subsection{The real part in Hopf coordinates}
+We determine $U_2$ from the linear part of $A$ before computing
+the real cubic and converting it to the original amplitude.
+
+\bhead{Step 1. Determining the unknown mean}
+We impose the crossing condition on $J=DA(0)$ using the time-one
+representation. Its eigenvalues are a purely imaginary pair
+$\pm\ii\Omega$ and a real eigenvalue. The latter equals $\tr J$,
+so with $\sigma_2=((\tr J)^2-\tr(J^2))/2$ we have
+\[
+ 0=\det J-(\tr J)\sigma_2
+   =\delta^3(-3h^3/2+2U_2+1/2)+O(\delta^4).
+\]
+It follows that $U_2=3h^3/4-1/4$, and
+$\Omega^2=\sigma_2=1+\delta^2(3k-11/2)+O(\delta^4)$.
+
+\bhead{Step 2. The constant and second harmonics}
+Let $q$ be a right vector of $J$ for $\ii\Omega$ with first entry
+one, and $p$ a left row for the same eigenvalue with $pq=1$.
+Writing $B=D^2A(0)$ and $C_3=D^3 A(0)$, we set
+\[
+ t_0=J^{-1} B(q,\bar q),\qquad
+ t_2=(2\ii\Omega\Id-J)^{-1}B(q,q).
+\]
+Matching the constant and second harmonics gives the quadratic
+terms $-t_0|w_c|^2+\Rea(t_2 w_c^2)$ in the change from complex
+amplitude $w_c$ to $\zeta$. We then project the $w_c^2\bar w_c$
+equation by $p$ to obtain the cubic of $A$,
+\begin{equation}\label{eq:flowcubic}
+ c=\tfrac12 p\left[C_3(q,q,\bar q)-2B(q,t_0)+B(\bar q,t_2)\right].
+\end{equation}
+
+Only the system for $t_0$ requires special care. We divide its
+third equation by $\delta$. The limiting row is $(0,1,-1)$ and
+the resulting matrix is invertible at zero. After division the
+unknown fourth-order terms of $A$ can enter the third row at order
+three. At that order they affect only the last component of $t_0$,
+since the first two rows at $\delta=0$ are $(0,1,0)$ and $(-1,0,0)$.
+But $D^2A_1$ uses only the first component, so this uncertainty
+does not enter \eqref{eq:flowcubic} through order three. All other
+systems are regular without division.
+
+\bhead{Step 3. Coefficient recursion}
+We compute $q,p^T$ from rows two and three of $\ii\Omega\Id-J$
+and its transpose, respectively. The remaining equations are
+$q_1=1$ and $pq=1$. We then solve for $t_0,t_2$. In each system
+$Mt=d$ we write $M_l=[\delta^l]M$ and use the recursion
+\[
+ [\delta^j]t=M_0^{-1}\left([\delta^j]d-
+    \sum_{l=1}^j M_l[\delta^{j-l}]t\right),\qquad j=0,1,2,3 .
+\]
+By Step~2 we need only $j\le2$ for the third component of $t_0$.
+Writing $t_{k,i}$ for component $i$ of $t_k$, we obtain
+$q=(1,\ii,0)^T+O(\delta)$, $p=(1,-\ii,0)/2+O(\delta)$ and the
+following intermediate values.
+\begin{align*}
+ t_{0,1}&=2\delta+(2h^4-3h^3-2h+16)\delta^3+O(\delta^4),\\
+ t_{0,2}&=-2-6\delta^2+O(\delta^4),\qquad
+ t_{0,3}=-2-(3h^3+14)\delta^2+O(\delta^3),\\
+ t_{2,1}&=4\ii/3+4\delta/3+\ii(4-2k/3)\delta^2\\
+ &\qquad +(2h^4/3-h^3/3-14k/3+23/2)\delta^3+O(\delta^4).
+\end{align*}
+Using all the indicated orders of $q,p,t_0,t_2$ in
+\eqref{eq:flowcubic} gives
+\[
+ c=-2\ii/3-\ii(k/3+28/3)\delta^2
+    +(h^4-5h^3/2+6k-2h-3+3b/2)\delta^3+O(\delta^4).
+\]
+\bhead{Step 4. Returning to the original amplitude}
+The real cubic for the return in this amplitude is $\delta\Rea c$.
+To recover the normalization in the original section we transport
+the eigenvector back to the coordinate $x$ of \eqref{eq:model-data}.
+Its first component is $\delta(-2+O(\delta))$ since the periodic
+substitution is tangent to the identity at $\delta=0$ and
+$x_r(0)=-2$. Dividing by the squared modulus of this component
+gives the second line of \eqref{eq:feedback} with error $O(\delta^3)$.
+Since $\ell$ is smooth and even in signed $\delta$, the error is
+$O(\delta^4)$.

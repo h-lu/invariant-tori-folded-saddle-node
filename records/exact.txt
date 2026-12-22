@@ -1,0 +1,65 @@
+ok  log multiplier constraint
+ok  surface gamma
+ok  surface eta
+ok  principal part R
+ok  principal part Y
+ok  principal part Z
+ok  second-order field R
+ok  second-order field Y
+ok  second-order field Z
+ok  first integral
+ok  energy drift modulo a total derivative
+ok  weak drift modulo a total derivative
+ok  quadratic moment
+ok  quartic moment
+ok  reduced radial cubic
+ok  period equation, second harmonic
+ok  frequency correction in scaled amplitude
+ok  frequency derivative in I
+ok  oval through order 1
+ok  oval through order 2
+ok  oval through order 3
+ok  unweighted M2
+ok  unweighted M4
+ok  unweighted M6
+ok  unweighted fourth moment difference
+ok  mixed moment R2 Y2
+ok  mixed moment R4 Y2
+ok  weighted E2
+ok  weighted E4
+ok  cancellation of cubic contributions
+ok  quintic at cancellation
+ok  mean correction X
+ok  mean correction Y
+ok  mean correction Z
+ok  second harmonic determinant, leading
+ok  second harmonic determinant, next
+ok  second harmonic pole
+ok  second harmonic constant
+ok  second harmonic Y
+ok  rotated left X
+ok  rotated left Y pole
+ok  real part from second harmonic
+ok  unscaled map Lyapunov coefficient
+ok  reference-phase derivative
+ok  residence-time derivative
+ok  planar Hopf quadratic average
+ok  planar Hopf cubic calculation
+ok  planar cubic with odd sine
+ok  phase-dependent slow coordinate
+ok  weighted area factor for the centre example
+ok  exact centre integral
+ok  model normal drift
+ok  model gamma
+ok  model eta
+ok  model e
+ok  model beta
+ok  model q
+ok  first harmonic r
+ok  first harmonic y
+ok  first harmonic z
+ok  mean z
+ok  mean r
+ok  full log determinant
+ok  first shift coefficient
+64 exact identities passed (SymPy 1.14.0)

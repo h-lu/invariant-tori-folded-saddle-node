@@ -1,0 +1,186 @@
+\subsection{Cancellation of two nonzero cubic contributions}\label{sec:cancel}
+Suppose that $L=0$ but $\gamma\ne0$. The two contributions in
+\eqref{eq:L} cancel at first order in $I$. From the same layer data
+we can compute the next coefficient in the oval average. Write
+\begin{equation}\label{eq:fifth}
+ D_5=-\frac{5\gamma}{18a^2}.
+\end{equation}
+This is the coefficient of $I^2$ in $C_*(I,0,0)$, in the scaling of
+\eqref{eq:base}. In the next proposition we choose new constants
+$c,r_0>0$, independent of $\eps$. We use $c$ for the parameter
+interval and $r_0$ for the entire section in \eqref{eq:countbox}.
+
+\begin{proposition}\label{prop:cancel}
+Suppose that $a>0$, $L=0$ and $\gamma\ne0$ at a simple type II
+crossing. For all sufficiently small $\eps>0$, the original flow
+has an invariant $C^2$ two-torus throughout
+\begin{equation}\label{eq:outer}
+ 0<|\mu-\mub|<c\eps,\qquad \rho D_5(\mu-\mub)<0 ,
+\end{equation}
+with normal signs given by $(D_5,\beta)$, a negative sign meaning
+contraction. In the sense of \eqref{eq:countbox} this torus is unique.
+Write $\sigma=\operatorname{sgn}D_5$ and $\tau=|\ell(\eps)|$.
+
+If $\sigma\ell\ge0$, this torus shrinks to the periodic orbit at the
+crossing. There is no torus in the same box at $\mub$ or for
+$|\mu-\mub|<c\eps$ on the other side. If $\ell=0$, the first nonzero
+radial term on the centre manifold is quintic.
+
+If $\sigma\ell<0$, the torus extends across $\mub$ with nonzero section
+radius. On the opposite side use
+\begin{equation}\label{eq:double}
+  \lambda_d=\frac{\sigma\rho(\mu-\mub)}{\eps\tau^2}>0,\qquad
+  d_*=\frac1{|D_5|}.
+\end{equation}
+For any fixed $0<\alpha_d<d_*$ and all sufficiently small $\eps>0$
+with this sign, the extended torus coexists with a smaller bifurcating
+torus whenever $0<\lambda_d<d_*-\alpha_d$. There is no torus as in
+\eqref{eq:countbox} for $\lambda_d>d_*+\alpha_d$ and
+$|\mu-\mub|<c\eps$.
+\end{proposition}
+
+\begin{proof}
+We compute the next coefficient and use it to find the possible
+squared radii for the equivariant map. We then construct circles
+for the exact map. Finally we apply Lemma~\ref{lem:extrema} to
+arbitrary tori to obtain uniqueness and exclusion bounds.
+
+\bhead{Step 1. The next moment}
+Write $M_j=\av{R^j}$ and $E_j=\av{ER^j}$ for the averages in
+Lemma~\ref{lem:means}. By \eqref{eq:means},
+$\psi(I,0,0)=-\eta M_2/\beta$. Since $e\eta/\beta=\gamma/2$,
+\begin{equation}\label{eq:momentdiff}
+ I C_*(I,0,0)=\frac{\gamma}{6a}
+           \left(E_4-\tfrac32 E_2 M_2\right).
+\end{equation}
+We use $u=R/\sqrt a$, $b=2\sqrt{I/a}$ and $\theta=\arg w$
+from Section~\ref{sec:suspension}. The quadratic part of $u$ is
+homogeneous of degree two in $w,\bar w$, so it contains no first
+harmonic. Thus the coefficient of $b^2$ in $u$ is exactly
+$\sin(2\theta)/6$. At the next order we obtain
+$u_3''+u_3=\cos(3\theta)/4$. Hence
+\[
+ u=b\cos\theta+\frac{b^2}{6}\sin(2\theta)+
+ b^3\left(c_1\cos\theta+c_2\sin\theta-\frac{\cos(3\theta)}{32}\right)
+ +O(b^4).
+\]
+Averaging the second and fourth powers and using evenness in $b$ gives
+\begin{align*}
+ M_2/a&=b^2/2+(1/72+c_1)b^4+O(b^6),\\
+ M_4/a^2&=3b^4/8+(5/192+3c_1/2)b^6+O(b^8).
+\end{align*}
+In the difference $M_4-3M_2^2/2$ the unknown harmonics do not
+contribute at this order. We obtain $I^3/(3a)+O(I^4)$ independently
+of $c_1,c_2$.
+
+To recover the weight $E$, we average the derivative of $R^{j+1}$
+to get $\av{R^jY}=-M_{j+2}/2$. From the first harmonics in
+\eqref{eq:w} we also have $\av{R^2Y^2}=2aI^2+O(I^3)$,
+$\av{R^4Y^2}=4aI^3+O(I^4)$ and $M_6=20I^3+O(I^4)$.
+Expanding $E=\exp(Y/a)$ gives
+\[
+ E_2=M_2-2I^2/a+O(I^3),\qquad
+ E_4=M_4-8I^3/a+O(I^4).
+\]
+Substitution into \eqref{eq:momentdiff} gives
+$C_*(I,0,0)=D_5 I^2+O(I^3)$.
+
+Suppose in addition that $\ell(\eps)=0$. Then
+$\partial_I C_*(0,0,\delta)=0$ by \eqref{eq:exactL}. At $v=0$,
+$I$ changes by $O(I^3)$ on $Z=\psi(I,0,\delta)$. This graph
+therefore satisfies the centre manifold equation through degree
+four in $w,\bar w$. As in \eqref{eq:cm}, the Taylor coefficients
+through that degree are unique since $|\lambda_3|\ne1$. In the
+radius $|w|$ the quintic coefficient is consequently
+$\delta^2(D_5+O(\delta))/2$, which is nonzero.
+
+\bhead{Step 2. Positive squared radii}
+Put $\sigma=\operatorname{sgn}D_5$ and
+$W_*(s,\delta)=-\sigma\rho V_*(s,\delta)$ with $V_*$ from
+\eqref{eq:radius}. By Step~1 and implicit differentiation,
+\begin{equation}\label{eq:bend}
+ W_*(s,\delta)=b_\delta\sigma\ell s+s^2 H(s,\delta),\qquad
+ b_\delta=\frac{2\rho |\kappa(\delta)|^2}{\partial_v C_*(0,0,\delta)}
+ \longrightarrow2,\quad H(0,0)=|D_5|.
+\end{equation}
+Since $H$ is smooth and $\partial_s^2 W_*(0,0)=2|D_5|>0$,
+$W_*(\cdot,\delta)$ is strictly convex on a fixed small interval
+$0\le s\le s_0$. We have $W_*(0,\delta)=0$, and $W_*(s_0,\delta)$
+is bounded away from zero on the positive side for small $\delta$
+since $\ell\to0$. Thus for $0< -\sigma\rho v<c|\rho|$ with $c$
+small, $W_*=-\sigma\rho v$ has exactly one positive solution
+in this interval. At this solution
+\[
+ \partial_s W_*=W_*/s+s(H+s\partial_s H)\ge s|D_5|/2.
+\]
+If $\sigma\ell\ge0$, the solution tends to zero with $v$.
+For $\sigma\ell<0$ we must also follow the solution across $v=0$.
+Setting $\tau=|\ell|$ and $s=\tau t$, we obtain
+\[
+ \tau^{-2}W_*(\tau t,\delta)=-b_\delta t+t^2 H(\tau t,\delta).
+\]
+We set the right-hand side equal to $-\lambda_d$ on the side
+of \eqref{eq:double}, including $\lambda_d=0$ for $v=0$.
+The two limiting roots are
+\[
+   t_\pm=\frac{1\pm\sqrt{1-|D_5|\lambda_d}}{|D_5|}.
+\]
+For $0\le\lambda_d\le d_*-\alpha_d$ the roots are simple and
+uniformly separated. Both persist for all small $\delta$. The
+smaller root is zero at $\lambda_d=0$ and positive for $\lambda_d>0$.
+At the corresponding squared radii $s_\pm$ the derivatives
+$\partial_s W_*$ have signs $\pm$ and magnitudes at least
+$c_4\tau$ for some $c_4>0$ depending on $\alpha_d$. The larger
+root continues the solution from \eqref{eq:outer}.
+
+\bhead{Step 3. The exact map}
+At any positive root,
+$\partial_I C_*=\sigma (\partial_v C_*/\rho)\partial_s W_*$.
+The ratio $\partial_v C_*/\rho$ is positive. Thus $\partial_I C_*$
+has sign $\sigma$ on the branch from \eqref{eq:outer} and its
+larger-radius extension. At the smaller radius it has sign
+$-\sigma$, the sign of $\ell$. On both branches its magnitude is
+at least a fixed positive multiple of $s$ by Step~2, since
+$s_\pm=O(\tau)$ in the coexistence region.
+
+By \eqref{eq:normalmatrix} we may therefore take
+$\nu=c'\delta^2s^2$ in the contraction and inverse contraction
+bounds of Lemma~\ref{lem:graph}, for some fixed $c'>0$.
+With $h_0=\delta^2s^2$, the bounds in \eqref{eq:errors} divided by
+$\delta^2s^2$ are uniformly $O(\delta)$. Lemma~\ref{lem:graph}
+gives a circle at each positive root. In the coexistence region
+the squared radii differ by at least a constant times $\tau$, so
+the two boxes are disjoint. Suspending the circles as in
+Section~\ref{sec:suspension} gives the tori. At fixed $\eps$ the
+smaller torus shrinks to the periodic orbit as $\lambda_d\downarrow0$.
+
+\bhead{Step 4. Bounds for arbitrary tori}
+Put $T_v=-\sigma\rho v$. At each extremum $s$ on a torus in
+\eqref{eq:countbox}, Lemma~\ref{lem:extrema} and the lower bound on
+$|\partial_v C_*|$ give
+\begin{equation}\label{eq:Wbound}
+     |W_*(s,\delta)-T_v|\le C\delta^4 s^{9/2}.
+\end{equation}
+For $T_v>0$ we divide by $s$. The derivative of
+$(W_*(s,\delta)-T_v)/s$ is
+$H+s\partial_sH+T_v/s^2\ge |D_5|/2$. Hence both extrema are within
+$O(\delta^4 s^{7/2})$ of the positive root. By \eqref{eq:slaved} the
+whole section lies in the corresponding box \eqref{eq:thick}, as in
+Section~\ref{sec:count}. This proves uniqueness.
+
+For $\sigma\ell\ge0$ and $T_v\le0$ we have
+$W_*-T_v\ge s^2|D_5|/2$, contradicting \eqref{eq:Wbound}.
+
+For $\sigma\ell<0$ and $T_v<0$, \eqref{eq:Wbound} gives
+$s^2|D_5|/2\le b_\delta\tau s+C\delta^4s^{9/2}$.
+Absorbing the last term gives $s=O(\tau)$. We may thus divide
+\eqref{eq:Wbound} by $\tau^2$ and write $t=s/\tau$ to obtain
+\[
+  \lambda_d=2t-|D_5|t^2+o(1)\le d_*+o(1)
+\]
+uniformly as $\delta\to0$. This proves the upper exclusion.
+\end{proof}
+
+These bounds locate the end of the local coexistence interval to leading
+order. They leave open the dynamics when $\lambda_d=d_*+o(1)$,
+including the nature of the loss of the tori.

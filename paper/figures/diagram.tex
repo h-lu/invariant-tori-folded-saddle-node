@@ -1,0 +1,19 @@
+% Vector artwork for the introduction. Set -jobname to the stem of
+% one diagram source. The PDF page is the measured TikZ bounding box.
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{cycleblue}{RGB}{18,96,159}
+\definecolor{cycleorange}{RGB}{181,71,15}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\mub}{\mu_{*}}
+\newsavebox{\drawing}
+\begin{document}
+\sbox{\drawing}{\ignorespaces\input{figures/\jobname.tex}\unskip}
+\pdfpagewidth=\wd\drawing
+\pdfpageheight=\dimexpr\ht\drawing+\dp\drawing\relax
+\pdfhorigin=0pt
+\pdfvorigin=0pt
+\shipout\box\drawing
+\end{document}

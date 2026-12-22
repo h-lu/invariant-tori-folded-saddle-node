@@ -1,0 +1,183 @@
+\section{A polynomial oscillator with two feedback variables}\label{sec:example}
+
+In this example both slow variables influence the fast oscillation,
+although all fast cycles at $\eps=0$ are circles. In a quintic
+oscillator we let $y$ control the gain and $z$ the frequency. Each
+slow equation in turn measures a different Cartesian component of
+the fast point, and the slow variables interact directly.
+
+Let $J(X_1,X_2)=(-X_2,X_1)$, $r=|X|^2-1$ and $\omega=2\pi$.
+In physical time our system is
+\begin{equation}\label{eq:model}
+ \begin{aligned}
+ \dot X&=\tfrac12(y-r^2)X+\omega(1+r+z)JX,\\
+ \dot y&=\eps(-r-2y+z+X_1),\\
+ \dot z&=\eps(\mu-z+y+X_2).
+ \end{aligned}
+\end{equation}
+The terms $X_1,X_2$ break rotational symmetry. They average to zero
+on every layer cycle, yet they change the first-order shift.
+
+\subsection{Test on the family of circles}
+With $\phi$ measured in turns, we have $\dot r=(1+r)(y-r^2)$
+and $\dot\phi=1+r+z$. Near $r=y=z=0$ the cycles $y=r^2$ have
+period $(1+r+z)^{-1}$. They attract for $r>0$ and repel for $r<0$.
+At $r=y=z=0$ the return in phase time has $D_y=1$ and $D_{rr}=-2$,
+verifying \eqref{eq:fold}. These cycles are separated from the fast
+equilibrium at $X=0$.
+
+Using $-2y$ and $z$ as slow coordinates in \eqref{eq:surface}, we
+obtain the log multiplier and integrated drifts
+\begin{equation}\label{eq:model-data}
+ x=-\frac{2r(1+r)}{1+r+z},\qquad
+ U=\frac{-2(-r-2r^2+z)}{1+r+z},\qquad
+ V=\frac{\mu-z+r^2}{1+r+z}.
+\end{equation}
+At $z=0$, $x=-2r$ and $-2y=-x^2/2$ on the family. In particular
+$V_x(0)=0$ and
+\[
+ \begin{gathered}
+ (a,e,\beta,p,q)=(1,-2,-1,0,1),\qquad (\gamma,\eta)=(1/2,1/4),\\
+ \rho=-2,\qquad L=-1/4 .
+ \end{gathered}
+\]
+At fixed weak coordinate the contribution $\gamma/(2a)$ is $+1/4$.
+The response of the weak coordinate reverses the sign of the cubic.
+
+\subsection{Parameter shift from one turn}
+We return to the physical variables $r,y,z$ and set $\mu=\eps m$
+with $m$ bounded. Let $C=\cos(\omega\phi)$ and $S_1=\sin(\omega\phi)$.
+Dividing by $\dot\phi$ gives the exact equations for one turn,
+\begin{equation}\label{eq:phase}
+ \begin{aligned}
+ r'&=\frac{(1+r)(y-r^2)}{1+r+z},\\
+ y'&=\eps\frac{-r-2y+z+\sqrt{1+r}\,C}{1+r+z},\\
+ z'&=\eps\frac{\eps m-z+y+\sqrt{1+r}\,S_1}{1+r+z}.
+ \end{aligned}
+\end{equation}
+By Theorem~\ref{thm:main} and Section~\ref{sec:continuation}
+the one-turn branch is smooth. Along it we write
+$(r,y,z)=\eps(R,Y,Z)+O(\eps^2)$. At first order
+$R'=Y$, $Y'=C$ and $Z'=S_1$. Periodicity of $R$ requires $Y$ to
+have zero mean. Thus
+\begin{equation}\label{eq:harmonics}
+ Y=S_1/\omega,\qquad Z=z_0-C/\omega,\qquad
+ R=r_0-C/\omega^2 .
+\end{equation}
+To determine $r_0,z_0$ we integrate the slow equations at the
+next order. With brackets denoting the mean over $0\le\phi\le1$,
+periodicity requires
+\begin{equation*}\tag{8.4a}\label{eq:slowmeans}
+\begin{aligned}
+ 0&=-r_0+z_0+\av{(-R/2-Z)C}
+      =-r_0+z_0+\frac{1}{4\omega^2}+\frac{1}{2\omega},\\
+ 0&=m-z_0+\av{(-R/2-Z)S_1}=m-z_0 .
+\end{aligned}
+\end{equation*}
+We integrate the spatial divergence in \eqref{eq:phase} to obtain
+the log determinant of the phase return. The three contributions
+at order $\eps$ are $-2R$, $-2$ and $-1-S_1$. Hence
+\[
+ S(\eps m,\eps)=\eps(-2r_0-3)+O(\eps^2).
+\]
+At the crossing this equals $\log\lambda_3=-\eps+O(\eps^2)$,
+so $r_0=-1$ to leading order. Substituting $z_0=m$ into the first
+mean equation gives
+\begin{equation}\label{eq:model-result}
+ \boxed{\displaystyle
+ \mub(\eps)=-\left(1+\frac1{4\pi}+\frac1{16\pi^2}\right)\eps
+                 +O(\eps^2).}
+\end{equation}
+By Theorem~\ref{thm:main} an attracting torus exists throughout
+$\mub(\eps)-c\eps<\mu<\mub(\eps)$ for all small $\eps>0$.
+
+Uniform phase averaging at fixed $(r,y,z)$ removes $X_1,X_2$ from
+the slow equations of \eqref{eq:model} and preserves \eqref{eq:model-data}.
+Without the harmonics in \eqref{eq:harmonics} we obtain $r_0=m$
+and a Hopf bifurcation at $-\eps+O(\eps^2)$. Thus the layer
+integrals and the limiting cubic alone do not determine the
+first-order shift.
+
+\subsection{Comparison with direct shooting}
+Figure~\ref{fig:osc} compares the analytic limits with computations
+from \eqref{eq:phase} for $\eps=0.04/4^j$, $0\le j\le5$. We solved
+the three periodicity conditions together with the unit-modulus
+condition by integrating the first variational equation over one
+turn. For the cubic we also integrated the second and third
+variational equations.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/oscillator.pdf}
+\caption{Computed deviations $|\mub/\eps-\mu_1|$ and $|\ell+1/4|$
+at finite $\eps$ from the analytic limits for \eqref{eq:model},
+with $\mu_1$ from \eqref{eq:model-result}.}\label{fig:osc}
+\end{figure}
+
+Following \cite[First Lyapunov coefficient]{KS}, we computed
+$\ell_r$ from the unscaled return derivatives in $(r,y,z)$ with
+the right eigenvector $q$ normalized by $q_r=1$. Equation
+\eqref{eq:direct} is the scaled version of this formula. We extended
+$x$ in \eqref{eq:model-data} independently of $y$ and used
+$\ell=\ell_r/|\dd x(q)|^2$ to compute the deviation from the
+limiting cubic.
+
+As a check on the floating-point computation with DOP853, we
+decreased the relative tolerance from $8\cdot10^{-13}$ to
+$8\cdot10^{-14}$, keeping the absolute tolerance one hundredth
+as large. Each plotted quantity changed by less than $2\cdot10^{-11}$.
+
+\subsection{Opposite criticalities with the same layer data}\label{sec:feedback}
+To balance the two contributions in \eqref{eq:L}, we replace
+$-2y$ by $-3y$ in the slow equation of \eqref{eq:model}.
+We also replace $y-r^2$ in the fast equation by
+$y-r^2+\eps b r^3$ with $b\in\R$. Only the first change affects
+the layer data. In \eqref{eq:model-data} the coefficient of $r^2$
+inside the parentheses in $U$ is now $-3$. Thus $\gamma=1$,
+$\eta=1/4$, $L=0$ and $D_5=-5/18$, while $\rho=-2$ and $\beta=-1$
+as before.
+
+Write $h=1/(2\pi)$. The mean conditions \eqref{eq:slowmeans}
+for $r_0,z_0$ are unchanged, since replacing $-2y$ by $-3y$
+adds $-\av{Y}=0$ to the first one. The log
+determinant is now $\eps(-2r_0-4)+O(\eps^2)$, so that $r_0=-3/2$
+at leading order. The critical parameter and cubic satisfy
+\begin{equation}\label{eq:feedback}
+ \begin{aligned}
+ \mub&=-\left(\frac32+\frac h2+\frac{h^2}4\right)\eps+O(\eps^2),\\
+ \ell&=\frac{2h^4-5h^3+3h^2+2h-6+3b}{8}\,\eps+O(\eps^2).
+ \end{aligned}
+\end{equation}
+We compute the cubic in Appendix~\ref{sec:feedback-proof} using
+the periodic terms through fourth order in $\sqrt\eps$.
+
+Since $0<h<1/6$, the coefficient of $\eps$ in $\ell$ is negative
+for $b=0$ and positive for $b=4$. Thus both families have
+nondegenerate torus bifurcations for every sufficiently small
+$\eps>0$, with different criticalities.
+
+For $b=0$ an attracting torus bifurcates on the side $\mu<\mub$
+and exists throughout $\mub-c\eps<\mu<\mub$ by
+Proposition~\ref{prop:cancel}.
+
+For $b=4$, let $\mub=\mub(\eps,4)$ be the exact critical value.
+An attracting torus exists for $\mub-c\eps<\mu<\mub$ and persists
+across $\mub$. A saddle torus bifurcates on the side $\mu>\mub$.
+Let $l_4=(2h^4-5h^3+3h^2+2h+6)/8$.
+For each fixed $0<\xi<9l_4^2/5$ and all sufficiently small $\eps>0$
+the two tori coexist throughout
+\[
+          0<\mu-\mub<(9l_4^2/5-\xi)\eps^3 .
+\]
+There is no torus in the sense of \eqref{eq:countbox} for
+$(9l_4^2/5+\xi)\eps^3<\mu-\mub<c\eps$. Indeed, in
+\eqref{eq:double} we have $d_*=18/5$ and
+$\lambda_d=2(\mu-\mub)/(\eps^3(l_4+O(\eps))^2)$.
+
+Finally we can choose $b$ smoothly so that $\ell=0$ exactly.
+The calculation is smooth jointly in $b$ and signed $\delta$.
+By evenness, $\ell/\eps$ extends smoothly to $\eps=0$ with
+$b$ derivative $3/8$. The implicit function theorem therefore
+gives $b=b_*(\eps)=(6-2h-3h^2+5h^3-2h^4)/3+O(\eps)$.
+For this choice Proposition~\ref{prop:cancel} gives a quintic
+bifurcation with an attracting torus on the side $\mu<\mub$.

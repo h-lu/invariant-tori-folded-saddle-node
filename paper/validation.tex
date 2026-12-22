@@ -1,0 +1,230 @@
+\section{Interval verification of the calcium example}\label{sec:verify}
+
+Only the application in Proposition~\ref{prop:ph} uses
+computer-assisted estimates. For each of the two specified systems
+we enclose a zero of \eqref{eq:shoot}, verify minimality of the
+period and bound the derivatives in \eqref{eq:ph-test} and
+\eqref{eq:ph-det}.
+
+\subsection{Boxes and inequalities}
+Write $w=(r_0,C,p,T,\nu)$ in this appendix. Let $\mathcal B$ be the
+closed cube $\|w-w_0\|_\infty\le 10^{-27}$. The two centres $w_0$
+have the following exact decimal coordinates.
+\[
+\begin{array}{rl}
+\multicolumn{2}{c}{K=0.4}\\
+ r_0&0.789596289430824284951299206539426569265821444\\
+ C&0.679697312365731869413959526265041821766248167\\
+ p&0.515049963922166337598626173887268807342070775\\
+ T&22.568925584312732493482988509149374879923942300\\
+ \nu&0.092639363831160419140734523029418098075279974
+\end{array}
+\]
+\[
+\begin{array}{rl}
+\multicolumn{2}{c}{K=0.05}\\
+ r_0&0.711940576988976213776791230451402173493194382\\
+ C&2.321349086927259507139072669437510843825500730\\
+ p&0.147390767436658352262637745663961584081351647\\
+ T&19.146409828208781516443038663610840910731681679\\
+ \nu&0.129010682076415623811774884964429045690717136
+\end{array}
+\]
+Let $Q(w)=\mathcal Q(u,\nu,0)$. We enclose $D_wQ$ on the cube
+in a ball matrix $D_{\mathcal B}$. We invert the midpoint matrix
+of $D_{\mathcal B}$ in ball arithmetic and take $R$ to be the
+midpoint of the resulting enclosure. In both cases we obtain
+\begin{equation}\label{eq:ph-kraw}
+ \|R Q(w_0)\|_\infty<10^{-34},\qquad
+ \|\Id-R D_{\mathcal B}\|_\infty<10^{-12}.
+\end{equation}
+The matrix norm is the maximum absolute row sum. The second bound
+implies that $R$ is invertible and that $w\mapsto w-RQ(w)$ is a
+contraction. Together with the first bound it shows that the image
+of the cube lies in its interior. Thus $Q$ has a unique zero there.
+
+For the three four-dimensional systems in \eqref{eq:ph-coords},
+\eqref{eq:ph-second} and \eqref{eq:ph-det}, we verify that the
+interval determinants exclude zero and enclose the solutions.
+We compute all rows of Table~\ref{tab:ph} from the full enclosures
+before rounding. For each printed interval $[l,u]$ and computed
+ball $\mathcal J_0$, we check $l<\inf\mathcal J_0$ and
+$\sup\mathcal J_0<u$. In the last row we apply this test to the
+ball for the quotient $(\beta-S_\eps)/\rho$ itself.
+
+\begin{table}
+\caption{Enclosures on the two isolated layer cycles.}\label{tab:ph}
+\centering
+\begin{tabular}{c|rr}
+ & $K=0.4$ & $K=0.05$\\ \hline
+ $N I_x$ & $[-4.302,-4.301]$ & $[-31.268,-31.267]$\\
+ $k_0$ & $[-0.000603,-0.000602]$ & $[-0.01089,-0.01088]$\\
+ $a$ & $[7139.69,7139.70]$ & $[2872.47,2872.48]$\\
+ $e$ & $[-72662,-72661]$ & $[-689447,-689446]$\\
+ $\beta$ & $[-16.542,-16.541]$ & $[-9.647,-9.646]$\\
+ $\gamma$ & $[-1248.87,-1248.86]$ & $[118.67,118.68]$\\
+ $\eta$ & $[-0.01216,-0.01215]$ & $[0.00515,0.00516]$\\
+ $\rho$ & $[121.30,121.31]$ & $[212.66,212.67]$\\
+ $L$ & $[-0.079983,-0.079982]$ & $[-0.107628,-0.107627]$\\
+ $S_\eps$ & $[-1527.01,-1527.00]$ & $[-1353.28,-1353.27]$\\
+ $\nu_1$ & $[12.45196,12.45197]$ & $[6.31802,6.31803]$
+\end{tabular}
+\end{table}
+
+\subsection{A Taylor step with derivative bounds}
+A step of length $h$ has five outputs, the final $c,r$ and the
+increments of $\Lambda$ and $\mathcal I$ in \eqref{eq:shoot}.
+The inputs are the current $c,r,C,p$, with $\nu,\eps$ as parameters.
+We expand in $s$ with $t=t_{\rm in}+hs$. In the main run we take
+$m=53$ and $R_t=7$, retaining powers through $s^m$ and bounding
+the holomorphic step on $|s|\le R_t$.
+
+To bound the remainders for values and derivatives together, we
+also allow complex perturbations of $c,r,C,p$ and $\eps$. Each
+increment has modulus at most $d=10^{-7}$ about any real input
+under consideration at $\eps=0$.
+
+For the four states in \eqref{eq:ph} take radii
+\[
+ w_c=(c+0.05)/9,\qquad w_r=1/50,\qquad w_C=w_p=10^{-4}
+\]
+about the current input enclosure. Here $w_c$ is evaluated on the
+input interval. We enclose each complex disc in a rectangle with
+these half-widths in both components, using the upper end of the
+radius. Let $M_i$ bound the modulus of each right-hand side of
+\eqref{eq:ph} on these rectangles with $|\eps|\le d$. We verify that
+the rational expressions have finite interval bounds there and that
+\begin{equation}\label{eq:picard}
+ d+R_t h M_i < w_i\qquad(i=c,r,C,p)
+\end{equation}
+using the lower endpoints on the right. By \eqref{eq:picard}
+the Picard iterates remain in the rectangles, where the field has
+a finite Lipschitz bound. Along radial segments the exponential
+series bounds the successive differences. The iterates therefore
+converge uniformly, and the limit is jointly holomorphic in time
+and the perturbed inputs.
+
+For each fast output let $P$ be the modulus bound on its rectangle.
+For a quadrature let $P$ be $R_t h$ times the modulus bound of its
+integrand there. By Cauchy's estimate in $s$, the error at $s=1$
+is at most
+\begin{equation}\label{eq:tails}
+ E=P/((R_t-1)R_t^m).
+\end{equation}
+We next apply Cauchy's estimates in the perturbed inputs to the
+tail itself. Uniformly over the real input box, the bound is $E/d$
+for each first partial and $2E\|v\|_1^2/d^2$ for the second
+derivative in direction $v$.
+
+Each step has length $h=Tj/2^{26}$ for a positive integer $j$.
+We propose the integer part of
+$0.99\cdot 2^{26}\min_i (w_i-d)/(T R_t M_i)$, capped by the
+number of remaining units. The proof is independent of rounding
+in this proposal. We verify \eqref{eq:picard} for the chosen integer
+and check that the steps sum to exactly $2^{26}$ units.
+
+During each real step the distances of $c,r$ from their input
+values are at most $hM_c,hM_r$, respectively. We check $c>0$ and
+$0<r<1$. Whenever the $c$ interval meets $0.2$, we record the
+strict sign of $F(0.2,r,C,p)$ throughout the $r$ interval and the
+slow box. After consecutive equal signs are combined, both cases
+give $+,-,+$, with $F>0.35$ at the endpoint.
+
+All crossings are transverse. An additional upward crossing between
+those at $0$ and $T$ would require the sequence $+,-,+,-,+$.
+Thus $T$ is a first return and a minimal period.
+
+\subsection{Taylor coefficients and propagation}
+We describe the derivative recurrences at $\eps=0$. Write
+$X=(c,r)$, $Y=(C,p)$, $f=(F,J)$ and $G=(A,B)$. In the order of
+the five outputs, let $q=(f,F_c+J_r,G)$. On truncated series we
+write $\mathcal J$ for $h\int_0^s$. We compute the fast solution
+and its fundamental matrix $S_f$ successively in degree from
+\[
+ X=X_{\rm in}+\mathcal J f,\qquad
+ S_f=\Id+\mathcal J(f_X S_f).
+\]
+For example, degree $j$ on the left uses degree $j-1$ of the
+integrand times $h/j$. The three quadratures start at zero in each
+step. Put $Y_1=\mathcal J G$ for the local slow integrals.
+
+For a variation with initial fast vector $v$ and extra force $b$
+in the five rows, the fast variation and the three quadrature
+variations are
+\[
+ H=S_f\left(v+\mathcal J(S_f^{-1} b_{1:2})\right),\qquad
+ \mathcal J\left((q_X H+b)_{3:5}\right).
+\]
+Since $S_f(0)=\Id$, its inverse exists as a series. Subscripts
+select consecutive rows. For the two columns corresponding to
+$X_{\rm in}$ we use the two unit vectors and $b=0$. For the slow
+input, the parameter $\eps$ and the second derivative in a fast
+input direction $v_0$, we take $v=0$ and the respective forces
+\begin{align*}
+ b^{Y_{\rm in}}&= q_Y \quad\text{column by column},\\
+ b^\eps&=q_Y Y_1+(A,0,A_c+B_p,0,0)^T,\\
+ b^{v_0v_0}&=q_{XX}[S_f v_0,S_f v_0].
+\end{align*}
+Thus the $\eps$ derivative accounts for the slow motion during the
+step and for the divergence of the full system. At $s=1$ the
+tail bounds in each row are $E$ from \eqref{eq:tails} for the value,
+$E/d$ for each first partial and $2E\|v_0\|_1^2/d^2$ for the second
+directional derivative.
+
+To propagate the derivatives, write $L_X,L_Y,L_\eps,L_{XX}$ for
+the derivatives of one step and $P_0=\diag(0,0,1,1,1)$ for projection
+onto the quadratures. For $i=r_0,C,p,r_0r_0,\eps$ let $D_i$ denote
+the cumulative derivative of the five outputs, with fast part $D_i^X$.
+The chain rule gives
+\[
+ D_i^{\rm new}=P_0D_i+L_XD_i^X+
+ \begin{cases}
+ 0 & i=r_0,\\
+ (L_Y)_{\cdot 1},\ (L_Y)_{\cdot 2} & i=C,\ p\text{ respectively},\\
+ L_{XX}[D_{r_0}^X,D_{r_0}^X] & i=r_0r_0,\\
+ L_\eps+L_Y\mathcal I_{\rm in} & i=\eps ,
+ \end{cases}
+\]
+where $\mathcal I_{\rm in}$ is the accumulated slow integral at the
+start of the step. Initially only $D_{r_0}=e_2$ is nonzero.
+Differentiation at the endpoint gives
+\begin{align*}
+ \mathcal Q_T&=q(T),&
+ \mathcal Q_{r_0T}&=q_X(T)D_{r_0}^X,\\
+ \mathcal Q_{TT}&=q_X(T)f(T),&
+ \mathcal Q_\nu&=T(0,0,0,4.5d_0,d_1)^T .
+\end{align*}
+The $r_0$ column of $D_wQ$ is $D_{r_0}-e_2$.
+
+We propagate one value enclosure at $w_0$ and another on
+$\mathcal B$. At each step we compute a reference value using the
+midpoint of the point enclosure for $X_{\rm in}$ and the centre
+values of $C,p,T,\nu$. Let $\Delta$ denote deviations from these
+inputs, with $\Delta h$ induced by the deviation in $T$.
+For the point enclosure $L_X\Delta X$ bounds the correction to the
+five outputs. For the cube we add to the reference outputs the
+interval vector
+\[
+ L_X\Delta X+L_Y\Delta Y
+ +h(0,0,0,4.5d_0,d_1)^T\Delta\nu
+ +\prod_{i=1}^5[-M_i^q|\Delta h|,M_i^q|\Delta h|],
+\]
+where $M_i^q$ bounds $|q_i|$ over the step and $|\Delta h|$ is
+the maximum step-length deviation. To limit the growth of interval
+widths we use signed derivative bounds on the whole input box in
+the mean value estimates. In both updates we add the accumulated
+quadratures to the last three entries. After each step we include
+the point enclosure in the box enclosure.
+
+\subsection{Reproduction}
+The accompanying files \texttt{ph\_field.py}, \texttt{ph\_taylor.py}
+and \texttt{ph\_verify.py} implement the field, Taylor steps and
+bounds, respectively. The computation uses real and complex ball
+arithmetic with outward error bounds \cite{Arb,FLINT}, via
+\texttt{python-flint} 0.9.0 with FLINT 3.6.0. The 208-bit calculation
+gives 4199 and 2863 steps for $K=0.4$ and $0.05$, respectively. A
+second run at 248 bits uses $m=57$, $R_t=8$ and the same two cubes,
+with 4799 and 3272 steps.
+Both runs test \eqref{eq:ph-kraw}, the return conditions, regularity
+of the linear systems and strict inclusion in every interval of
+Table~\ref{tab:ph}.

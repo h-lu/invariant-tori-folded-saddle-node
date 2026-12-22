@@ -1,0 +1,361 @@
+\section{Which averaged Hopf bifurcations predict tori?}\label{sec:transfer}
+
+When $a>0$, we can evaluate $L$ in \eqref{eq:L} entirely on the
+surface of fast cycles. How much agreement on this surface is
+enough for an averaged flow to predict the bifurcation? We first
+give conditions for agreement of the limiting cubics. When $L=0$
+we compare higher Taylor coefficients of the two maps.
+
+\subsection{Matching on the cycle surface}
+Work in the coordinates of \eqref{eq:surface}. Consider a smooth
+averaged flow
+\begin{equation}\label{eq:avflow}
+ \dot x=\mathcal F,\qquad
+ (\dot y,\dot z)=\eps(\mathcal G,\mathcal H)
+\end{equation}
+depending on $(x,y,z,\mu,\eps)$. Suppose that at $\eps=0$, on
+$y=m(x,z,\mu)$,
+\begin{equation}\label{eq:compat}
+ \mathcal F=0,\quad T\mathcal F_x=x,\quad
+ T(\mathcal G,\mathcal H)=(U,V).
+\end{equation}
+For averages per unit time, $T$ is the physical period of the cycle.
+For equations per turn, $T=1$. We may change the clock by a positive
+factor common to all components. In \eqref{eq:compat} we take the
+radial derivative at fixed slow variables.
+
+Such flows exist locally. For example, we can set
+\[
+ T\mathcal F=\frac{x}{m_x}(m-y),\qquad
+ T(\mathcal G,\mathcal H)=(U,V)
+\]
+with the cycle functions extended independently of $y$. The quotient
+$x/m_x$ is smooth and nonzero at the fold by \eqref{eq:surface}.
+
+\begin{corollary}\label{cor:average}
+At a simple type II crossing with $a>0$, every flow
+\eqref{eq:avflow} satisfying \eqref{eq:compat} has a transverse Hopf
+spectral crossing at $\mu=O(\eps)$. In time units of one turn its
+real Hopf cubic, with the eigenvector normalized as in
+Theorem~\ref{thm:main}, tends to $L$. If $L\ne0$, the averaged Hopf
+and the original torus bifurcation are both nondegenerate and have the
+same side relative to their own critical parameters.
+\end{corollary}
+
+\begin{proof}
+We multiply \eqref{eq:avflow} by a positive smooth extension of $T$.
+The time-one map then satisfies \eqref{eq:P} and \eqref{eq:matching}.
+We first check that its nearby fixed points are equilibria. For a
+vector field $A$ with flow $\varphi^t$, the time-one displacement
+is $(\int_0^1 D\varphi^t(u)\,\dd t)A(u)$. At the reference point
+the linearization of our vector field is nilpotent, so the integral
+matrix is unipotent there and remains invertible nearby.
+
+Under the simple crossing assumptions, \eqref{eq:P} and
+\eqref{eq:matching} suffice for the weak root \eqref{eq:weak},
+the spectral crossing \eqref{eq:pair} and the cubic calculation
+of Section~\ref{sec:avg}. Since the eigenvalues of the vector field
+tend to zero, we recover them by taking logarithms of the multipliers
+near one. For the cubic, integrating
+$\dot w=\ii\omega w+c w|w|^2+O(|w|^4)$ for one time unit gives
+$e^{\ii\omega}c$ as the coefficient in the map. Its real radial
+coefficient is $\Rea c$. This proves the comparison in the stated
+time units. A positive change of clock preserves the periodic orbits
+and their side of bifurcation.
+\end{proof}
+
+We can compare the two contributions to $L$ with those in the
+one-fast-variable normal form of \cite[(2.1)]{G}. In fast time it reads
+\[
+ \dot r=y-r^2,\qquad \dot y=\eps(z-r),\qquad
+ \dot z=\eps(-\mu-a_0r-b_0y-c_0z).
+\]
+With $d_0=a_0+c_0\ne0$, use $x=-2r$, $\tilde y=-2y$,
+$\tilde z=z-a_0y$ and $T=1$. On $y=r^2$ the coefficients in
+\eqref{eq:drifts} are
+\[
+ (a,e,\beta,\rho)=(1,-2,-d_0,2/d_0),\qquad
+ (\gamma,\eta)=\left(-\frac{a_0}{2},-\frac{b_0+a_0 d_0}{4}\right).
+\]
+Since $S_\eps(0,0)=-c_0$ for the time-one map,
+\eqref{eq:shift} gives $\mub=-a_0d_0\eps/2+O(\eps^2)$.
+Equation \eqref{eq:L} gives $L=a_0/4+b_0/(2d_0)$.
+To compare coefficients we use the scaling of \cite[(2.2)]{G},
+where $(A,B,C)=(\delta a_0,\delta^2 b_0,\delta c_0)$.
+Since $x=-2r=w+\bar w$ to first order, the leading real amplitude
+in $r$ is $|w|$. Dividing this amplitude by $\delta$ and multiplying
+fast time by $\delta$ gives the leading radial coefficient
+$\delta L=A/4+B/(2(A+C))$, in agreement with \cite[\S3.1]{G}.
+The two contributions can already cancel in this normal form.
+
+\subsection{Why a nonzero limiting cubic matters}
+Even under \eqref{eq:compat} the averaged cubic can be nonzero for
+every fixed $\eps>0$ while the exact return has a centre at the
+crossing. We exhibit this difference by writing the same system
+in two sets of coordinates.
+
+\bhead{The original flow}
+On the fast annulus of Section~\ref{sec:counter}, consider
+\begin{equation}\label{eq:center}
+ \dot\phi=1,\quad \dot r=y+r^2,\quad
+ \dot y=\eps(-r+z),\quad \dot z=\eps(\mu-z).
+\end{equation}
+With $x=2r$ and normal slow coordinate $2y$ the normalized data
+are $a=1$, $e=2$, $\beta=-1$, $\rho=2$ and $\gamma=\eta=0$.
+The spectral crossing occurs at $\mu=0$. Every compact invariant
+set lies in $z=\mu$. On this plane, direct differentiation shows
+that the $(r,y)$ flow multiplies the area form
+$e^{2y/\eps}\dd r\wedge\dd y$ by $e^{2\mu t}$ in time $t$.
+
+Suppose that $\mu\ne0$ and there is a local invariant torus.
+Its section at $\phi=0$ consists of finitely many disjoint circles
+permuted by the time-one map. One of these circles returns to
+itself after some $n\ge1$ turns. All its images for $0\le t\le n$
+lie in a compact rectangle inside the coordinate strip.
+
+To apply the area law to the interior, we extend the planar field
+using a smooth cutoff supported compactly in the strip and equal
+to one on this rectangle. The global flow of the extended field
+maps the bounded Jordan interior onto the bounded interior of
+each image. By convexity these interiors also lie in the rectangle,
+so the area law holds throughout. At $t=n$ the interior returns to
+itself, contradicting $e^{2\mu n}\ne1$.
+
+For $\mu=0$, the function
+\[
+ e^{2y/\eps}(r^2+y-\eps/2)+\eps/2
+\]
+is a first integral with a strict nondegenerate minimum at zero.
+Thus we have a centre, with tori at the critical parameter itself.
+
+\bhead{The phase average}
+We now use the slow variable $Y=y+\eps f_0(\phi)K(r)$, where
+$f_0(\phi)=\sin(2\pi\phi)$ and $K(r)=r+r^2$. This change is the
+identity on the section, so the exact return is unchanged. The
+equations for the first two transverse variables become
+\begin{align*}
+ \dot r&=Y+r^2-\eps f_0 K,\\
+ \dot Y&=\eps\bigl[-r+z+f_0' K+
+                    f_0 K'(Y+r^2-\eps f_0 K)\bigr].
+\end{align*}
+Averaging these right-hand sides over $\phi$ at fixed $r,Y,z$ gives
+\begin{equation}\label{eq:shadow}
+ \dot r=Y+r^2,\qquad
+ \dot Y=\eps[-(1+\sigma)r-3\sigma r^2-2\sigma r^3+z],
+ \qquad \sigma=\eps/2 ,
+\end{equation}
+with the same $z$ equation. On $Y=-r^2$ the extra terms in the
+unaveraged slow bracket at $\eps=0$ integrate to zero. Thus the
+fast multiplier and drift agree as in \eqref{eq:compat} when we
+use the log multiplier as radial coordinate.
+
+For the averaged system \eqref{eq:shadow} we check the Hopf
+conditions at $\mu=0$. The planar trace along the equilibrium
+branch is $2r$, with
+$\partial_\mu r=1/(1+\sigma)$ at the crossing, and
+$\omega^2=\eps(1+\sigma)$. In the plane $(r,-Y/\omega)$ we can
+use \eqref{eq:turn-cubic} with $k=3\eps\sigma/\omega$.
+The additional cubic in the second component has zero radial mean
+since $\av{\sin\theta\cos^3\theta}=0$ for uniform angle. Converting
+the cubic for the planar radius from one revolution to unit time gives
+\[
+ \frac{\omega}{2\pi}\left(-\frac{2\pi k}{4\omega^2}\right)
+ =-\frac{3\sigma}{4(1+\sigma)} .
+\]
+The Hopf bifurcation is therefore nondegenerate for each $\eps>0$.
+This phase average agrees with the layer data, yet its order-$\eps$
+cubic fails to describe the exact return.
+
+\subsection{A finite-order comparison when the leading term vanishes}
+To go beyond the limiting cubic we construct an averaged flow
+directly from a Taylor polynomial of the original return. We use
+a finite version of the logarithm for formal embedding at a unipotent
+point \cite[\S3.2, Appendix B]{JK}. The main question is how many
+orders of accuracy we lose when we invert the nearly singular
+matrices in the formula for the cubic.
+
+We use total Taylor degree in $(u,\mu,\eps)$ at zero. The extended
+map fixes $\mu$ and $\eps$. In the next proposition we normalize
+the eigenvector by its first component. The real Hopf cubic is the
+real part of the continuous-time coefficient without division by
+the frequency.
+
+\begin{proposition}\label{prop:higher}
+Let $a>0$ at a simple type II crossing and let $m\ge0$ be an integer.
+Put $n=m+4$. From the $n$-jet of the original return one can construct
+a polynomial flow of the form \eqref{eq:avflow} with time-one map
+having the same $n$-jet. Any such flow with nilpotent linearization
+at the reference equilibrium has a Hopf spectral crossing with
+parameter $\widehat\mu$ and real cubic $\widehat\ell$ satisfying
+\begin{equation}\label{eq:compare}
+ \widehat\mu-\mub=O(\eps^{m+3}),\qquad
+ \widehat\ell-\ell=O(\eps^{m+1}).
+\end{equation}
+A first nonzero coefficient at degree $m$ in $\widehat\ell$
+therefore suffices for a nondegenerate torus bifurcation for every
+sufficiently small positive $\eps$, with invariant tori on a
+one-sided interval of length $c_m\eps^{2m+1}$, $c_m>0$.
+For real analytic
+\eqref{eq:system}, existence of such a finite $m$ is also necessary
+for this nondegenerate conclusion on the one-turn branch.
+\end{proposition}
+
+\begin{proof}
+We give the construction, compare the critical points and estimate
+the cubic. The last step treats the analytic case.
+
+\bhead{Step 1. A logarithm of the Taylor polynomial}
+Let $U_0$ be pullback by the extended return on the algebra of
+polynomials truncated after degree $n$. The linear part of
+the extended return is unipotent by \eqref{eq:DK} and the fact
+that the parameter coordinates are fixed. Pullback preserves the filtration by degree.
+Triangularizing on each homogeneous quotient shows that $U_0$
+is also unipotent. Thus the sum
+\[
+ U_0^t=\sum_{k\ge0}\binom{t}{k}(U_0-\Id)^k
+\]
+is a finite polynomial in $t$. For nonnegative integers $t$ it is
+multiplicative. By polynomial identity the same holds for every $t$.
+Differentiating the product rule for $U_0^t$ at $t=0$, we obtain
+a derivation $\log U_0$ that vanishes on both parameters.
+
+On $y,z$ this derivation has a factor $\eps$. Indeed $U_0-\Id$
+maps these coordinates into the ideal $(\eps)$ and preserves that
+ideal. The polynomial representatives of the derivation on $x,y,z$
+therefore define a vector field of the required form. Its linear
+part is nilpotent. Exponentiating the derivation on the truncated
+algebra gives $U_0$ at time one, proving agreement through degree $n$.
+
+\bhead{Step 2. Critical points}
+We use hats for the second map. Its displacement agrees with the
+original displacement through degree $n$. Dividing the two slow
+components by $\eps$ in \eqref{eq:P} loses one order, so
+$\widehat K-K$ vanishes to total order at least $n$. In particular
+\eqref{eq:DK}, the simple weak root and the transverse derivative
+$\rho$ are unchanged.
+
+We solve $K=0$ and $\Psi=0$ together for $(u,\mu)$. Off the branch
+we define $b$ and $\Psi$ by the same determinant formulas
+\eqref{eq:weak} and \eqref{eq:pair}. The system is regular at zero
+because the Schur complement after solving $K=0$ is $\rho$.
+Only derivatives of $K$ through order one enter these equations.
+At the original crossing, which is $O(\eps)$, the hatted equations
+therefore have residual $O(\eps^{n-1})$. By the implicit function
+theorem the two crossing points, including their parameters,
+differ by $O(\eps^{n-1})$.
+
+As in Corollary~\ref{cor:average}, nilpotence at the reference point
+implies that $\int_0^1D\varphi^t\,\dd t$ is invertible for the hatted
+flow. Its fixed point is thus an equilibrium, and logarithms near
+one give a Hopf spectral crossing. At the respective crossing points
+the spatial derivatives of order $k=1,2,3$ of the two functions $K$
+differ by $O(\eps^{n-k})$.
+
+\bhead{Step 3. Precision of the cubic}
+For $\delta=\sqrt\eps>0$, let $J,B_2,B_3$ be the first three derivatives
+of $(Q-\Id)/\delta$ at the critical fixed point in \eqref{eq:scales},
+before the change \eqref{eq:w}. They are bounded. Their hatted
+counterparts differ by
+\begin{equation}\label{eq:jetloss}
+ O(\delta^{2n-k-2})\quad (k=1,2,3),
+\end{equation}
+since the input scaling contributes $O(\delta^k)$ and the largest
+output factor on $K$ is $\delta^{-2}$.
+
+The limiting eigenvalues $0,\pm\ii\sqrt a$ of $J$ are simple.
+Write $\lambda=1+\delta\xi$ for the upper critical multiplier.
+For the eigenvalue $\xi$ of $J$ choose a right vector $q_0$ with
+first entry one and a left row $p_0$ with $p_0 q_0=1$. By simplicity
+the changes in $\xi,p_0,q_0$ are all $O(\delta^{2n-3})$. Set
+\[
+ T_2=((2\xi+\delta\xi^2)\Id-J)^{-1}.
+\]
+The multidimensional map formula \cite[First Lyapunov coefficient]{KS}
+in this scaling is
+\begin{equation}\label{eq:direct}
+ \begin{aligned}
+ \ell=\frac{1}{2\delta}\Rea\Bigl(\bar\lambda p_0\bigl[&
+ B_3(q_0,q_0,\bar q_0)-2B_2(q_0,J^{-1}B_2(q_0,\bar q_0))\\
+ &+B_2(\bar q_0,T_2 B_2(q_0,q_0))\bigr]\Bigr).
+ \end{aligned}
+\end{equation}
+The prefactor accounts for three scalings. Each second or third
+derivative of $Q$ contributes a factor $\delta$. The inverses for the constant and
+second harmonics are $-J^{-1}/\delta$ and $T_2/\delta$, respectively.
+Returning to the original eigenvector normalization contributes
+$\delta^{-2}$.
+
+The matrix $T_2$ stays bounded. The weak eigenvalue
+of $J$ is $\delta b$, so $J^{-1}=O(\delta^{-1})$. In the resolvent
+identity for the difference of the inverses we have two such factors
+and a difference of order $\delta^{2n-3}$ by \eqref{eq:jetloss}.
+Hence the inverse difference is $O(\delta^{2n-5})$. Each term
+inside the real part in \eqref{eq:direct} changes by at most this
+order. Including the prefactor, the error in $\ell$ is
+$O(\delta^{2n-6})=O(\eps^{m+1})$. For the hatted flow the resonant
+cubic $c$ again gives $e^{\ii\omega}c$ at time one, so the real
+coefficient is $\Rea c$ as in Corollary~\ref{cor:average}.
+
+By \eqref{eq:exactL} the real cubic is smooth and even in $\delta$.
+Thus \eqref{eq:compare} preserves its coefficients through degree $m$
+in $\eps$. If the first nonzero coefficient has degree $m$, then
+$|\ell|\asymp\eps^m$ for all sufficiently small $\eps>0$. The
+spectral conditions follow from \eqref{eq:shift}--\eqref{eq:spec}.
+The interval in Proposition~\ref{prop:small-cubic} has length
+comparable to $\eps|\ell|^2\asymp\eps^{2m+1}$, and we suspend the
+circles as in Section~\ref{sec:suspension}.
+
+\bhead{Step 4. Analytic necessity}
+For analytic \eqref{eq:system} we first use an analytic section
+and choose analytic slow coordinates by the implicit function
+theorem. We extend $x$ by $\log(1+D_r)$ as in
+Section~\ref{sec:continuation}. The return, the fixed point branch
+and the critical parameter are then analytic. Since the divided
+spectral roots are simple, \eqref{eq:direct} is real meromorphic
+in signed $\delta$ near zero. The possible pole is removable by
+boundedness. By evenness the coefficient is analytic in $\eps$.
+Unless $\ell$ vanishes identically, it has a first nonzero term
+at a finite order, which we detect by \eqref{eq:compare}.
+
+It remains to see why the test is independent of the admissible
+smooth chart or section. Let $H$ conjugate the two returns, including
+phase transport if needed. In unscaled coordinates the normalized
+eigenvector is $q=\diag(1,\delta,\delta)q_0$. Its image at the
+critical point has first component $h=DH_1\,q$. We can transport
+the whole normal form by $H$ before renormalizing. The new complex
+amplitude is then $hw$ to first order, so the real cubic is
+multiplied by $|h|^{-2}$.
+
+As $\delta\to0$, $q\to(1,0,0)^T$, the tangent to the cycle surface
+at fixed $z$ by \eqref{eq:surface}. Phase transport preserves $x$
+on the surface, so $h\to1$. Changing the sign of $\delta$ conjugates
+$q$. Hence $|h|^{-2}$ is smooth and even near zero and preserves
+both the first nonzero order and identical vanishing.
+\end{proof}
+
+For $m\ge2$ the error bound for the critical parameter in
+\eqref{eq:compare} need not be smaller than the guaranteed interval
+of existence. To obtain $\widehat\mu-\mub=o(\eps^{2m+1})$, we can
+repeat the comparison with degree $n=\max(m+4,2m+3)$. Then
+$\widehat\mu-\mub=O(\eps^{n-1})=o(\eps^{2m+1})$.
+
+\subsection{The smooth boundary of the test}
+No test using the entire Taylor series at $\eps=0$ can decide all
+smooth cases. Add $b(\eps)r^3$ to $\dot r$ in \eqref{eq:center}, with
+$b$ flat at zero. The crossing stays at $\mu=0$. For $b=0$ the centre
+has zero real cubic. In polar coordinates on $(r,-y/\sqrt\eps)$
+the added term contributes $b(\eps)\av{\cos^4\theta}=3b(\eps)/8$
+to the cubic in the real radius per unit time. For the time-one map the
+normalizations $r=w+\bar w$ to first order and $x=2r$ give, respectively,
+\[
+  \ell_r=4\cdot\frac{3b(\eps)}8=\frac{3b(\eps)}2,\qquad
+  \ell=\ell_r/4=\frac{3b(\eps)}8 .
+\]
+The three choices $b=0$, $b=\exp(-1/\eps^2)$ and
+$b=\exp(-1/\eps^2)\sin(1/\eps)$ have identical jets. For $b=0$
+there are no nondegenerate crossings. The second choice gives a
+nondegenerate crossing for every small $\eps>0$, while the third
+gives degeneracies accumulating at zero. In the second case
+\eqref{eq:small-wedge} still guarantees an interval of positive
+length at each small $\eps>0$, though the guaranteed length is
+smaller than every power of $\eps$.

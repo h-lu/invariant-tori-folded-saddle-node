@@ -178,11 +178,15 @@ def sheet (m : Sect → ℝ) (args : Sect) : LayerArg := (args.2.2, args.1, m ar
 /-- Embedding `(x, z, μ) ↦ ((μ, 0), (x, m(x, z, μ), z))` into full input space. -/
 def surface (m : Sect → ℝ) (args : Sect) : Input := ((args.2.2, 0), args.1, m args, args.2.1)
 
-/-- Raw scalar coordinate `r`, layer displacement `D(r, s, μ)`, and smooth unaveraged drift map
-`B(r, s, μ)`. In `FastData.observed`, `raw.integral` is required to agree with the trajectory
-integral `∫₀^T g dt` on the cycle locus `D = 0` (matching `paper/cycles.tex` eq. (2.2) and line 96,
-so `SimpleII` requires no extension off `M_μ`); `ObservedAllReturns` strengthens this to agreement
-at every nearby fast-layer return. -/
+/-- Raw scalar coordinate `r`, layer displacement `D(r, s, μ)`, and candidate unaveraged drift map
+`B(r, s, μ)`. No smoothness is required on `raw.integral` by `Raw` or `FastData` itself: in
+`FastData.observed`, `raw.integral` is required to agree with the trajectory integral `∫₀^T g dt`
+on the cycle locus `D = 0` (`paper/cycles.tex`, lines 26–35 and 51–66; lines 115–117 note that
+eq. (2.9) requires no extension off `M_μ`, and in `SimpleII` on-sheet smoothness follows from
+return matching). Smoothness of `raw.integral` is supplied by `SmoothNear raw₀.integral 0` in the
+canonical existence conjunct of `canonical_normalization`, or assumed via `CanonicalFold.smoothInt`
+for arbitrary normalization inputs; `ObservedAllReturns` strengthens observation to agreement with
+`∫₀^T g dt` at every nearby fast-layer return. -/
 structure Raw where
   coord : Plane → ℝ
   fromCoord : ℝ → Plane
@@ -205,9 +209,10 @@ def Raw.drift (raw : Raw) (chart : Chart) (m : Sect → ℝ) (args : Sect) : Pla
   let pt := raw.point chart (sheet m args)
   chart.push pt.1 (raw.integral pt)
 
-/-- Fast-layer (`ε = 0`) section return data matching `D` to every first hit near `T₀` and
-matching `B` to the trajectory integral `∫₀^T g dt` on the cycle locus `D = 0` (requiring no
-off-locus extension of `B`; see `ObservedAllReturns` for all nearby returns). -/
+/-- Fast-layer (`ε = 0`) section return data matching `D` to every nearby return near `T₀` and
+encoding the second equation of (2.2) (`B = ∫₀^T g dt`) as an observational condition on the cycle
+locus `D = 0` (`paper/cycles.tex`, lines 26–35 and 115–117), without imposing smoothness or
+off-locus values on `raw.integral` (see `ObservedAllReturns` for all nearby returns). -/
 structure FastData {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw) : Prop where
   coordinates : SectionChart cyc chart
   origin : raw.coord (cyc.orbit 0) = 0
@@ -260,7 +265,10 @@ def Coeff.simple (cf : Coeff) : Prop := cf.a * cf.e * cf.β ≠ 0 ∧ cf.rho ≠
 def driftLinear (cf : Coeff) (vec : Sect) : Plane :=
   (-cf.a * vec.1 + cf.e * vec.2.1 + cf.p * vec.2.2, cf.β * vec.2.1 + cf.q * vec.2.2)
 
-/-- Definition 2.1: simple type II crossing data (2.1)–(2.6) in §2.1-normalized coordinates. -/
+/-- Definition 2.1 (§2.2): simple type II crossing hypothesis in §2.1-normalized coordinates
+(eqs. (2.1)–(2.4)) together with the algebraic nondegeneracy criteria of eq. (2.6)
+(`a e β ≠ 0`, `ρ ≠ 0`); does not formalize the desingularized slow flow (2.5) or the
+centre-graph stability exchange (2.8). -/
 structure SimpleII {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw)
     (m : Sect → ℝ) (cf : Coeff) : Prop where
   data : FastData cyc chart raw
@@ -428,13 +436,15 @@ def CountBox (branch : Params → Sect) (r₀ : ℝ) (par : Params) : Set Sect :
   {q : Sect | |(q - branch par).1| < r₀ * Real.sqrt par.2 ∧
     ‖(q - branch par).2‖ < r₀ * par.2}
 
-/-- Normal hyperbolicity of the suspended two-torus along the 4D variational return flow:
-a continuous `2π`-periodic invariant splitting `ℝ⁴ = N(θ) ⊕ T(θ)` along the section trace
-`chart.embed (par.1, γ θ)` into a 2D normal bundle `N` and the 2D torus tangent bundle `T`
-(spanned by `∂_θ (chart.embed (par.1, γ θ))` and `sys.speed`), with two-sided tangent bounds
-`(1 - ν / 4) ‖w‖ ≤ ‖B θ w‖ ≤ (1 + ν / 4) ‖w‖` strictly dominated by the normal contraction
+/-- One-return 4D variational normal hyperbolicity of the suspended two-torus at a fixed wedge
+parameter: a continuous `2π`-periodic invariant splitting `ℝ⁴ = N(θ) ⊕ T(θ)` in an adapted frame
+along `chart.embed (par.1, γ θ)` into a 2D normal bundle `N` and the 2D torus tangent bundle `T`
+(spanned by `∂_θ (chart.embed (par.1, γ θ))` and `s_f • sys.speed`), transported over each full
+return duration `τ(θ) ∈ [τLo, τHi]` (`0 < τLo`), with two-sided tangent bounds
+`(1 - ν / 4) ‖w‖ ≤ ‖B θ w‖ ≤ (1 + ν / 4) ‖w‖` strictly dominated by normal contraction
 `≤ 1 - ν / 2` (`stableDim` directions) and normal expansion `≥ 1 + ν / 2`
-(`2 - stableDim` directions). -/
+(`2 - stableDim` directions). Together with compactness of the torus and uniform return-time
+bounds, this implies full-time dominated normal hyperbolicity for each fixed wedge parameter. -/
 def TorusNormalHyperbolicity {sys : System} {cyc : Cycle sys} (chart : Chart)
     (ret : LocalReturn cyc chart) (par : Params) (γ : ℝ → Sect) (Θ : ℝ → ℝ)
     (stableDim : ℕ) : Prop :=
@@ -470,7 +480,8 @@ def TorusNormalHyperbolicity {sys : System} {cyc : Cycle sys} (chart : Chart)
         (∀ θ, ∃ μ : ℝ, |μ| ≤ 1 - ν / 2 ∧ A θ (vs θ) = μ • vs (Θ θ)) ∧
         (∀ θ, ∃ μ : ℝ, 1 + ν / 2 ≤ μ ∧ A θ (vu θ) = μ • vu (Θ θ)))
 
-/-- Branch, uniqueness, eq. (2.7), eq. (2.2) on the sheet, and smoothness of `S` (2.10). -/
+/-- Branch, uniqueness, ordinary-branch asymptotics (2.7), fast divergence identity of eq. (2.2)
+on the cycle sheet, and smoothness of `S` (2.10). -/
 def BranchConclusion {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw)
     (m : Sect → ℝ) (cf : Coeff) (ret : LocalReturn cyc chart) (branch : Params → Sect) : Prop :=
   (∀ᶠ args in 𝓝 (0 : Sect),
@@ -498,7 +509,11 @@ def RealSignConclusion {sys : System} {chart : Chart} (cyc : Cycle sys)
         (points ⊆ region ∧ IsCompact points ∧ points.Nonempty ∧ Invariant sys par points) ↔
           points = ret.support (par, branch par))
 
-/-- Nondegenerate oscillatory (`a > 0`, `L ≠ 0`) torus existence (2.14) and exact count (2.15). -/
+/-- Nondegenerate oscillatory (`a > 0`, `L ≠ 0`) torus existence (2.14) with one-return 4D
+variational dominated normal hyperbolicity and exact local `C¹` torus count (2.15). Note: extra
+geometric regularity of the circle parametrization `γ`, `Θ` and local section-ball validity
+(`WedgeCircleData`, `WedgeTorusData`) are established internally in `Solution` without adding
+public fields here. -/
 def NondegenerateToriConclusion {sys : System} (cyc : Cycle sys) (chart : Chart) (cf : Coeff)
     (ret : LocalReturn cyc chart) (branch : Params → Sect) (crit : ℝ → ℝ) : Prop :=
   ∃ (region : Set State) (rad ε₀ c₀ r₀ C_sh : ℝ) (torusParam : Params → ℝ × ℝ → State)

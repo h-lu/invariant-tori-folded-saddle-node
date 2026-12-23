@@ -15,7 +15,7 @@ structure Theorem2_2 {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw
   ret : Return cyc chart
   branch : Params → Sect
   hg : ZeroGraph ret.K 0 branch
-  /-- Equation (2.2): logarithmic derivative of fast return equals integrated fast divergence. -/
+  /-- First equation of (2.2): logarithmic derivative of fast return equals integrated fast divergence. -/
   divIntegral : ∀ᶠ args in 𝓝 (0 : Sect),
     let st := surface m args
     args.1 = Real.log (1 + raw.dr (raw.point chart (sheet m args))) ∧

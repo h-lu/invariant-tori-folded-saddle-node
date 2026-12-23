@@ -9,7 +9,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Local uniqueness and exact count of invariant two-tori (§6.4, eq. (2.15))
 
-Formalizes `lem:extrema` (`paper/counts.tex`) and the exact local count of
+Formalizes the `L ≠ 0` specialization of Lemma 6.3 (`lem:extrema`, `paper/counts.tex`) and the exact local count of
 embedded invariant `C¹` two-tori inside a fixed small flow tube whose entire
 section lies in box (2.15):
 - outside the wedge including the critical curve (`ρ L (μ - μ_*(ε)) ≥ 0`): none;

@@ -2710,7 +2710,7 @@ private lemma polyNorm_iter {K : Input → Sect} {cf : Coeff} {branch : Params �
   obtain ⟨h9⟩ := polyNormStep ha (by omega : 2 ≤ 8) h8
   exact polyNormStep ha (by omega : 2 ≤ 9) h9
 
-/-! ### Part 4: `C⁶` extraction, eq. (5.12), spectral identification, and `SimpleII.normalForm` -/
+/-! ### Part 4: `C⁶` extraction, eq. (5.11), spectral identification, and `SimpleII.normalForm` -/
 
 /-- Full Lemma 5.2 normal form data in `(w, Z)` coordinates. -/
 structure NormalFormData {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
@@ -3202,7 +3202,7 @@ private lemma normalForm_equivPart {sys : System} {cyc : Cycle sys} {chart : Cha
         (tendsto_const_nhds.congr' (hev.mono fun _ h => h.symm))
       rwa [hp0] at h0
     · exact (hb hp).1 hδ
-  -- Eq. (5.12): average identities at δ = 0
+  -- Eq. (5.11): average identities at δ = 0
   have hR12_M2 : ∀ᶠ q : CState × ℝ in 𝓝 (0, 0), R1_2 (q.1, (q.2, 0)) = projPParam M2 (q.1, (q.2, 0)) := by
     have hPM2_eq : ∀ᶠ q : CState × CPar in 𝓝 (0, 0),
         projPParam (mapW ret.K cf branch crit) q = q.1 + q.2.2 • W_w cf.a q.1 + q.2.2 ^ 2 • projPParam M2 q := by
@@ -4047,7 +4047,7 @@ private lemma normalForm_spectral {sys : System} {cyc : Cycle sys} {chart : Char
       · exact h3
   exact ⟨hlinQ, hspecWeak, hspecMod, hspecPair.mono fun _ h => h.1, hspecPair.mono fun _ h => h.2⟩
 
-/-- Lemma 5.2: full normal form through degree 9 with `C⁶` equivariant part, eq. (5.12), and spectral identification. -/
+/-- Lemma 5.2 (at `C⁶` regularity for the equivariant coefficients `A, C₁, B₁`): full normal form through degree 9 with `C⁶` equivariant part, eq. (5.11), and spectral identification. -/
 theorem SimpleII.normalForm {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
     {m : Sect → ℝ} {cf : Coeff} {branch : Params → Sect} {rate : Params → ℝ} {crit : ℝ → ℝ}
     (hyp : SimpleII cyc chart raw m cf) (ret : Return cyc chart)

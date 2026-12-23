@@ -1375,7 +1375,7 @@ theorem fromW_pullback {a : ℝ} (ha : 0 < a) :
   rw [hpush, hinv] at hid
   exact hid
 
-/-- Twist expansion (6.11) on the real axis for `1/Ω`. -/
+/-- Twist expansion (6.9) on the real axis for `1/Ω`. -/
 theorem omegaInvXi_real_asymp {a : ℝ} (ha : 0 < a) :
     (fun r : ℝ => omegaInvXi a (r : ℂ) - (√a)⁻¹ * (1 + r ^ 2 / (6 * a)))
       =O[𝓝 (0 : ℝ)] fun r => r ^ 3 := by
@@ -1664,7 +1664,7 @@ theorem omegaSq_eq {a : ℝ} (ha : 0 < a) : ∀ᶠ w in 𝓝 (0 : ℂ), omegaSq 
 theorem omegaSq_zero {a : ℝ} (ha : 0 < a) : omegaSq a 0 = √a := by
   simpa [omegaSq, ha] using (Classical.choose_spec (omegaSq_exists ha)).2.2.1
 
-/-- Twist condition (6.11): `Ω'(0) = -1 / (6 √a)`. -/
+/-- Twist condition (6.9): `Ω'(0) = -1 / (6 √a)`. -/
 theorem omegaSq_deriv_zero {a : ℝ} (ha : 0 < a) : HasDerivAt (omegaSq a) (-1 / (6 * √a)) 0 := by
   simpa [omegaSq, ha] using (Classical.choose_spec (omegaSq_exists ha)).2.2.2
 

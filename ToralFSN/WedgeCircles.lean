@@ -14,14 +14,16 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 
 /-!
-# Bifurcating invariant circles on the nondegenerate wedge (Prop. 6.2 & §6.3)
+# Bifurcating invariant circles on the nondegenerate wedge (`L ≠ 0` specialization of Prop. 6.2 & §6.3)
 
 Constructs the family of `C²` invariant circles on the section throughout the
-nondegenerate wedge (`a > 0, L ≠ 0`) using `BoxMap.invariantGraph` (Lemma 6.1),
-proves shrinking to `u_*`, normal hyperbolicity matching the signs of `(L, β)`,
-continuous dependence of the rotation number, the twist expansion (6.10), and
-existence of rational (periodic) and irrational (Denjoy-dense) rotation numbers
-arbitrarily close to `μ_*(ε)`.
+nondegenerate wedge (`a > 0, L ≠ 0`) using the graph-transform component lemmas
+of Lemma 6.1 (`BoxMap.fixedGraph_invariant`, `fixedGraph_contDiff`,
+`box_orbit_unique`, `normal_hyperbolicity`), proves shrinking to `u_*`, normal
+hyperbolicity matching the signs of `(L, β)`, continuous dependence of the
+rotation number, the twist expansion (6.10), and existence of rational (periodic)
+and irrational (Denjoy-dense) rotation numbers arbitrarily close to `μ_*(ε)`.
+Does not cover the degenerate `L = 0, τ ≠ 0` thin wedge of (6.3).
 -/
 
 @[expose] public section
@@ -219,7 +221,7 @@ theorem iteratedFDeriv_comp_smul_bound {E F : Type*}
             (norm_nonneg _)
     _ = r ^ k * ‖iteratedFDeriv ℝ k g (r • x)‖ := by simp
 
-/-! ### Section 2: Squared radius `sStar`, `ZStar`, and eigenbasis `M₀` (Prop. 6.2 Steps 1–2) -/
+/-! ### Section 2: Squared radius `sStar`, `ZStar`, and eigenbasis `M₀` (`L ≠ 0` specialization of Prop. 6.2 Steps 1–2) -/
 
 /-- Radius, weak coordinate, eigenvalues, and eigenbasis on the nondegenerate wedge. -/
 structure WedgeBase {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
@@ -6289,10 +6291,10 @@ structure WedgeCircleData {sys : System} {cyc : Cycle sys} {chart : Chart} {raw 
       ∀ θ₀ θ₁ ε_s : ℝ, 0 < ε_s → ∃ n : ℕ,
         dist ((step ret.K (scaledPar crit v δ))^[n] (γ (v, δ) θ₀)) (γ (v, δ) θ₁) < ε_s
 
-/-- **Proposition 6.2 & §6.3**: Throughout the nondegenerate wedge (`a > 0, L ≠ 0`),
+/-- **`L ≠ 0` specialization of Proposition 6.2 & §6.3**: Throughout the nondegenerate wedge (`a > 0, L ≠ 0`),
 there exists a family of embedded `C²` invariant circles on the section with exact
 normal hyperbolicity count, shrinking bounds, twist expansion (6.10), and nearby
-periodic and Denjoy-dense orbits. -/
+periodic and Denjoy-dense orbits (does not cover the degenerate `L = 0, τ ≠ 0` thin wedge of (6.3)). -/
 theorem SimpleII.wedgeCircles {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
     {m : Sect → ℝ} {cf : Coeff} {branch : Params → Sect} {rate : Params → ℝ} {crit : ℝ → ℝ}
     {hyp : SimpleII cyc chart raw m cf} {ret : Return cyc chart}

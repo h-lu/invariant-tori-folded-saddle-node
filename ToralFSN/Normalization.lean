@@ -15,7 +15,7 @@ open Set Filter Topology
 open scoped ContDiff
 namespace ToralFSN
 
-/-! ### Section 1: Divergence-integral formula (2.2) along a fast periodic orbit -/
+/-! ### Section 1: First equation of (2.2) (fast divergence-integral formula) along a fast periodic orbit -/
 
 /-- Divergence of the fast vector field `X ↦ f(X, s, μ, 0)` at `X`. -/
 def fastDiv (sys : System) (μ : ℝ) (s : Plane) (X : Plane) : ℝ :=
@@ -72,7 +72,7 @@ private lemma eqOn_periodicize_fast {f : Plane → Plane} {Γ u₀ : ℝ → Pla
     · rw [htT_eq, show u₀ T = u₀ 0 by simpa only [zero_add] using hu_per 0, hΓ0, hclose]
     · exact heq_oo ⟨ht0, htT⟩
 
-/-- Equation (2.2): along a fast periodic orbit of period `T > 0` with transverse scalar section
+/-- First equation of (2.2) (`paper/cycles.tex`, lines 26–35): along a fast periodic orbit of period `T > 0` with transverse scalar section
 `(test, coord, fromCoord)` and scalar displacement `D`, `log (1 + D_r) = ∫₀ᵀ div_X f`. -/
 theorem fastCycle_div_integral {sys : System} {μ : ℝ} {s : Plane} {T r₀ : ℝ}
     {Γ : ℝ → Plane} {test coord : Plane → ℝ} {fromCoord : ℝ → Plane} {D : ℝ → ℝ}
@@ -265,7 +265,7 @@ theorem fastCycle_div_integral {sys : System} {μ : ℝ} {s : Plane} {T r₀ : �
     exact mul_right_cancel₀ hdet_ne (h1.symm.trans (h2.trans (by rw [hliouv])))
   exact ⟨hdet_eq, by rw [hdet_eq, Real.log_exp]⟩
 
-/-- Equation (2.2) instantiated along the normalized cycle surface of a `SimpleII` system. -/
+/-- First equation of (2.2) (fast divergence identity) instantiated along the normalized cycle surface of a `SimpleII` system. -/
 theorem SimpleII.divIntegral {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
     {m : Sect → ℝ} {cf : Coeff} (hyp : SimpleII cyc chart raw m cf) (ret : Return cyc chart) :
     ∀ᶠ args in 𝓝 (0 : Sect),
@@ -745,7 +745,7 @@ theorem canonRaw_smoothIntegral {sys : System} (cyc : Cycle sys) :
 
 /-! ### Section 3: Normalization of a simple type II fold into `SimpleII` coordinates -/
 
-/-- Nondegenerate fold & balance hypotheses (2.1)–(2.3) in raw fast-section coordinates. -/
+/-- Nondegenerate fold (2.1), balance `B(0) = 0`, and smooth `raw.integral` hypotheses in raw fast-section coordinates. -/
 structure CanonicalFold {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw) : Prop where
   data : FastData cyc chart raw
   smoothInt : SmoothNear raw.integral 0

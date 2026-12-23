@@ -2,35 +2,47 @@ version: "v0.4"
 project:
   name: "Invariant Tori at a Folded Saddle-Node of Periodic Orbits"
   description: >-
-    Lean 4.36.0 formalization of Theorem 2.2 (and its Section 2.1 coordinate
-    normalization and equation (2.2) divergence-integral identity) from Haibo Lu's
-    paper "Invariant tori at a folded saddle-node of periodic orbits"
-    (paper/cycles.tex, lines 132-190; frozen commit
-    987b4318114ffabc9d88e09bac8d8cf6528e9a8b). Around one shared smooth local
-    first return and fixed-point branch, the compared Challenge/Solution pair
-    establishes: (1) eq. (2.2) equating log(1 + D_r) to the integrated fast
-    divergence along a fast periodic orbit; (2) Section 2.1 coordinate existence
-    (canonical orthogonal section chart with smooth B satisfying
-    ObservedAllReturns—agreement with the fast-layer trajectory integral at
-    every nearby return, not only on D = 0; base fold normalization to
-    (2.1)-(2.3) with m_{xx}(0) = -1 and preservation of ObservedAllReturns; and
-    the explicit shear z' = z - (V_x(0)/U_x(0)) y relating the base and sheared
-    charts, preserving ObservedAllReturns, and yielding (2.4) and Definition
-    2.1); and (3) Theorem 2.2 covering local continuation and eq. (2.7),
+    Lean 4.36.0 formalization of Theorem 2.2, together with the fast divergence
+    identity of eq. (2.2) and the Section 2.1 coordinate normalization, from
+    Haibo Lu's paper "Invariant tori at a folded saddle-node of periodic orbits"
+    (paper/cycles.tex, lines 10-66, 78-85, 115-117, and 132-190; frozen commit
+    987b4318114ffabc9d88e09bac8d8cf6528e9a8b). Only the three independently
+    quantified Comparator targets are registered: (1) fastCycle_div_integral
+    proves the first equation of (2.2), equating log(1 + D_r) to the integrated
+    fast divergence along a fast periodic orbit (the second equation of (2.2),
+    B = integral g dt on cycles, is encoded as an observation condition on D = 0
+    in FastData.observed, imposing no smoothness or off-locus values on
+    raw.integral, matching paper/cycles.tex lines 26-35, 51-66, and 115-117);
+    (2) canonical_normalization proves (a) for every reference Cycle, existence
+    of a canonical orthogonal section chart with smooth B satisfying
+    ObservedAllReturns (agreement with integral g dt at every nearby fast-layer
+    return), (b) for any CanonicalFold (balanced nondegenerate fold (2.1) with
+    smooth raw.integral), base normalization to (2.1)-(2.3) with m_{xx}(0) = -1
+    and preservation of ObservedAllReturns if held by the input, (c) if
+    additionally U_x(0) != 0, the explicit shear z' = z - (V_x(0)/U_x(0)) y
+    relating the base and sheared charts, preserving (2.1)-(2.3) and
+    ObservedAllReturns and yielding the first- and second-order drift data of
+    eq. (2.4), and (d) only if the resulting coefficients additionally satisfy
+    cf.simple (eq. (2.6): a e beta != 0, rho != 0), packaging into SimpleII
+    (Definition 2.1; eqs. (2.5) and (2.8) are not formalized); and (3)
+    theorem_2_2 proves, around one shared smooth local first return and
+    fixed-point branch (shared within this third target), the fast divergence
+    identity of eq. (2.2) on the cycle sheet, ordinary-branch asymptotics (2.7),
     smoothness of S = log det DP (2.10), real-sign (a < 0) three real
     multipliers and unique nonempty compact invariant set in a fixed flow tube,
     oscillatory-sign (a > 0) unique conjugate-pair crossing (2.11), orbit/period
     bounds and spectral asymptotics (2.12), first Lyapunov coefficient
     asymptotic (2.13) without assuming L != 0, and for L != 0 both embedded C^2
-    invariant two-tori throughout wedge (2.14) with full 4D invariant dominated
-    normal hyperbolicity (R^4 = N + T with two-sided tangent bounds
-    (1 - nu/4) ||w|| <= ||B(theta) w|| <= (1 + nu/4) ||w||, strictly dominated by normal rates
-    1 - nu/2 and 1 + nu/2 and exact (L, beta) counts) and nearby periodic/dense
-    orbits, and the exact local count of embedded invariant C^1 two-tori in the
-    scaled tube box (2.15). In SimpleII (hypothesis of theorem_2_2),
-    FastData.observed certifies trajectory-integral agreement on the cycle locus
-    D = 0, matching paper/cycles.tex eq. (2.2) and line 96 so no off-locus drift
-    extension is required.
+    invariant two-tori throughout wedge (2.14) with one-return 4D variational
+    dominated normal hyperbolicity (an adapted continuous 2pi-periodic invariant
+    splitting R^4 = N(theta) + T(theta) along the torus section trace over
+    uniform positive return durations tau(theta) in [tauLo, tauHi], with
+    two-sided tangent bounds (1 - nu/4) ||w|| <= ||B(theta) w|| <= (1 + nu/4) ||w||
+    strictly dominated by normal rates 1 - nu/2 and 1 + nu/2 and exact (L, beta)
+    counts, implying full-time dominated normal hyperbolicity for each fixed
+    wedge parameter by compactness) and nearby periodic/dense orbits, plus the
+    exact local count of embedded invariant C^1 two-tori in the scaled tube box
+    (2.15).
   authors: ["Haibo Lu"]
   responsible_maintainers: ["Haibo Lu"]
   license: "Apache-2.0"
@@ -45,10 +57,20 @@ sources:
     location: "https://github.com/h-lu/invariant-tori-folded-saddle-node/blob/987b4318114ffabc9d88e09bac8d8cf6528e9a8b/toral-fsn-g3.pdf"
     relationship: formalizes
     note: >-
-      Theorem 2.2, p. 6 (paper/cycles.tex lines 132-190), together with eq. (2.2)
-      and Section 2.1 coordinate normalization (eqs. (2.1)-(2.6), Definition 2.1).
-      Proposition 3.1 (example), Proposition 6.4 (degenerate case), and the
-      genericity remark on L != 0 are outside the formalization scope.
+      Registers only the three Comparator targets: the fast divergence identity
+      of eq. (2.2) (paper/cycles.tex lines 26-35), Section 2.1 coordinate
+      existence and normalization (eqs. (2.1)-(2.4), lines 10-66) with
+      conditional Definition 2.1 packaging under eq. (2.6) (lines 78-85), and
+      Theorem 2.2 (p. 6, paper/cycles.tex lines 132-190). Excluded from
+      formalization: eq. (2.5) desingularized slow flow, eq. (2.7) separate
+      folded-branch solution, eq. (2.8) centre-graph exchange, eq. (2.9) chart
+      invariance, the L != 0 genericity remark (lines 192-201), parameter-shift
+      reparameterization (lines 203-208), Proposition 3.1 (eqs. (3.1)-(3.7)),
+      eq. (4.4a), Proposition 6.4 (eqs. (6.16)-(6.21)), Corollary 7.1,
+      Proposition 7.2, Proposition 9.1, and Sections 8-9 / Appendices A-B. In
+      internal proof modules, Proposition 6.2 and Lemma 6.3 are specialized to
+      L != 0, and Lemma 5.2 equivariant coefficients A, C_1, B_1 are
+      registered at C^6 regularity.
 related_formalizations:
   - id: h-lu/i41-quadratic-cyclicity
     relationship: adapts
@@ -64,9 +86,11 @@ related_formalizations:
       google-deepmind/formal-papers); not the RK results.
 status:
   scope: >-
-    Full Theorem 2.2, eq. (2.2), and Section 2.1 coordinate normalization exposed
-    as three compared Challenge/Solution declarations. Proved Solution contains
-    zero sorry placeholders and uses only propext, Classical.choice, and
+    Three independently quantified Comparator targets only: the fast divergence
+    identity of eq. (2.2), conditional Section 2.1 coordinate normalization
+    (with conditional SimpleII packaging under eq. (2.6)), and Theorem 2.2
+    around one shared local return and fixed-point branch. Proved Solution
+    contains zero sorry placeholders and uses only propext, Classical.choice, and
     Quot.sound; Challenge.lean carries the three standard theorem placeholders.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -75,28 +99,28 @@ automation:
   methods:
     - method: agent
       framework: "OpenAI Codex"
-      tool_setup: "Lean 4.36.0, pinned Mathlib and local source ports (Breakpoints 01-07)."
+      tool_setup: "Lean 4.36.0, pinned Mathlib, and ported local ODE/gluing modules."
     - method: agent
       framework: "Antigravity"
-      tool_setup: "Lean 4.36.0, pinned Mathlib and local source ports (Breakpoints 08-15)."
+      tool_setup: "Lean 4.36.0, pinned Mathlib, and ported local ODE/gluing modules."
   notes: >-
     Agent-written formalization of the named human author's mathematics at the
     author's request. No AI system is listed in authors or
-    responsible_maintainers. Local draft metadata; not an official Palomar
-    submission.
+    responsible_maintainers.
 review:
   status: "unchecked"
   notes: >-
-    No independent human mathematical peer review or Palomar official precheck is
-    claimed. See FORMALIZATION-REPORT.md for local kernel, con-ron, nanoda_bin,
-    and Comparator verification boundaries.
+    No independent human mathematical peer review or official protected Palomar
+    precheck or registration is claimed here. See README.md for local
+    reproducibility scripts (check.py, compare.sh) and their verification
+    boundaries.
 alignment:
   statements:
-    - source: "Eq. (2.2)"
+    - source: "Eq. (2.2) (fast divergence identity, paper/cycles.tex lines 26-35)"
       lean: "ToralFSN.Palomar.fastCycle_div_integral"
       module: "Solution"
       status: "proved"
-    - source: "Section 2.1, eqs. (2.1)-(2.4), Definition 2.1"
+    - source: "Section 2.1 coordinate normalization (eqs. (2.1)-(2.4), lines 10-66) and conditional Definition 2.1 packaging under eq. (2.6)"
       lean: "ToralFSN.Palomar.canonical_normalization"
       module: "Solution"
       status: "proved"

@@ -10,17 +10,27 @@ project:
     first return and fixed-point branch, the compared Challenge/Solution pair
     establishes: (1) eq. (2.2) equating log(1 + D_r) to the integrated fast
     divergence along a fast periodic orbit; (2) Section 2.1 coordinate existence
-    (canonical orthogonal section chart, fold normalization to (2.1)-(2.3) with
-    m_{xx}(0) = -1, and shear normalization to (2.4) and Definition 2.1); and
-    (3) Theorem 2.2 covering local continuation and eq. (2.7), smoothness of
-    S = log det DP (2.10), real-sign (a < 0) three real multipliers and unique
-    nonempty compact invariant set in a fixed flow tube, oscillatory-sign (a > 0)
-    unique conjugate-pair crossing (2.11), orbit/period bounds and spectral
-    asymptotics (2.12), first Lyapunov coefficient asymptotic (2.13) without
-    assuming L != 0, and for L != 0 both embedded C^2 invariant two-tori
-    throughout wedge (2.14) with 4D normal hyperbolicity counts and nearby
-    periodic/dense orbits and the exact local count of embedded invariant C^1
-    two-tori in the scaled tube box (2.15).
+    (canonical orthogonal section chart with smooth B satisfying
+    ObservedAllReturns—agreement with the fast-layer trajectory integral at
+    every nearby return, not only on D = 0; base fold normalization to
+    (2.1)-(2.3) with m_{xx}(0) = -1 and preservation of ObservedAllReturns; and
+    the explicit shear z' = z - (V_x(0)/U_x(0)) y relating the base and sheared
+    charts, preserving ObservedAllReturns, and yielding (2.4) and Definition
+    2.1); and (3) Theorem 2.2 covering local continuation and eq. (2.7),
+    smoothness of S = log det DP (2.10), real-sign (a < 0) three real
+    multipliers and unique nonempty compact invariant set in a fixed flow tube,
+    oscillatory-sign (a > 0) unique conjugate-pair crossing (2.11), orbit/period
+    bounds and spectral asymptotics (2.12), first Lyapunov coefficient
+    asymptotic (2.13) without assuming L != 0, and for L != 0 both embedded C^2
+    invariant two-tori throughout wedge (2.14) with full 4D invariant dominated
+    normal hyperbolicity (R^4 = N + T with two-sided tangent bounds
+    (1 - nu/4) ||w|| <= ||B(theta) w|| <= (1 + nu/4) ||w||, strictly dominated by normal rates
+    1 - nu/2 and 1 + nu/2 and exact (L, beta) counts) and nearby periodic/dense
+    orbits, and the exact local count of embedded invariant C^1 two-tori in the
+    scaled tube box (2.15). In SimpleII (hypothesis of theorem_2_2),
+    FastData.observed certifies trajectory-integral agreement on the cycle locus
+    D = 0, matching paper/cycles.tex eq. (2.2) and line 96 so no off-locus drift
+    extension is required.
   authors: ["Haibo Lu"]
   responsible_maintainers: ["Haibo Lu"]
   license: "Apache-2.0"
@@ -68,16 +78,18 @@ automation:
       tool_setup: "Lean 4.36.0, pinned Mathlib and local source ports (Breakpoints 01-07)."
     - method: agent
       framework: "Antigravity"
-      tool_setup: "Lean 4.36.0, pinned Mathlib and local source ports (Breakpoints 08-14)."
+      tool_setup: "Lean 4.36.0, pinned Mathlib and local source ports (Breakpoints 08-15)."
   notes: >-
     Agent-written formalization of the named human author's mathematics at the
     author's request. No AI system is listed in authors or
-    responsible_maintainers. Prepared for Palomar; no official registration is claimed.
+    responsible_maintainers. Local draft metadata; not an official Palomar
+    submission.
 review:
   status: "unchecked"
   notes: >-
     No independent human mathematical peer review or Palomar official precheck is
-    claimed. Local complete Comparator, Lean, con-ron, and nanoda check results are described in the accompanying README; official verification remains separate.
+    claimed. See FORMALIZATION-REPORT.md for local kernel, con-ron, nanoda_bin,
+    and Comparator verification boundaries.
 alignment:
   statements:
     - source: "Eq. (2.2)"

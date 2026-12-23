@@ -22,7 +22,7 @@ flow, and lifts periodic and Denjoy-dense orbits to the tori.
 noncomputable section
 
 open Set Filter Topology Real
-open scoped ContDiff
+open scoped ContDiff BoundedContinuousFunction
 
 namespace ToralFSN
 
@@ -138,29 +138,36 @@ theorem unscalePar_bounds {crit : ℝ → ℝ} {cf : Coeff} {ε₀ c₀ δ_s c_s
       (cf.rho * cf.cubic * (par.1 - crit par.2)) / par.2 by ring]
     exact div_neg_of_neg_of_pos hsign hεp
 
-/-- Normal hyperbolicity of the suspended two-torus for the 4D variational flow:
-a continuous `2π`-periodic 2D normal bundle `N` transverse to the torus tangent plane
-`(∂_θ γ, sys.speed)`, invariant modulo the tangent plane under the linearized one-turn
-flow, with uniform contraction/expansion rates matching `stableDim`. -/
+/-- Normal hyperbolicity of the suspended two-torus along the 4D variational return flow:
+a continuous `2π`-periodic invariant splitting `ℝ⁴ = N(θ) ⊕ T(θ)` along the section trace
+`chart.embed (par.1, γ θ)` into a 2D normal bundle `N` and the 2D torus tangent bundle `T`
+(spanned by `∂_θ (chart.embed (par.1, γ θ))` and `sys.speed`), with two-sided tangent bounds
+`(1 - ν / 4) ‖w‖ ≤ ‖B θ w‖ ≤ (1 + ν / 4) ‖w‖` strictly dominated by the normal contraction
+`≤ 1 - ν / 2` (`stableDim` directions) and normal expansion `≥ 1 + ν / 2`
+(`2 - stableDim` directions). -/
 def TorusNormalHyperbolicity {sys : System} {cyc : Cycle sys} (chart : Chart)
     (ret : Return cyc chart) (par : Params) (γ : ℝ → Sect) (Θ : ℝ → ℝ) (stableDim : ℕ) : Prop :=
-  ∃ (N : ℝ → Normal →L[ℝ] State) (A : ℝ → Normal →L[ℝ] Normal) (ν τLo τHi : ℝ),
-    0 < ν ∧ ν < 1 / 2 ∧ 0 < τLo ∧
+  ∃ (N : ℝ → Normal →L[ℝ] State) (A B : ℝ → Normal →L[ℝ] Normal) (s_f ν τLo τHi : ℝ),
+    0 < s_f ∧ 0 < ν ∧ ν < 1 / 2 ∧ 0 < τLo ∧
     (∀ θ, τLo ≤ ret.duration (par, γ θ) ∧ ret.duration (par, γ θ) ≤ τHi) ∧
-    Continuous N ∧
-    (∀ θ, N (θ + 2 * Real.pi) = N θ) ∧
-    (∀ (θ : ℝ) (v : Normal) (c₁ c₂ : ℝ),
-      N θ v + c₁ • fderiv ℝ (fun q => chart.embed (par.1, q)) (γ θ) (deriv γ θ) +
-        c₂ • sys.speed (par, chart.embed (par.1, γ θ)) = 0 →
-      v = 0 ∧ c₁ = 0 ∧ c₂ = 0) ∧
-    (∀ θ v, ∃ (V : ℝ → State) (c₁ c₂ : ℝ),
-      V 0 = N θ v ∧
-      (∀ t ∈ Icc 0 (ret.duration (par, γ θ)),
-        HasDerivAt V (fderiv ℝ (fun st => sys.speed (par, st)) (ret.path (par, γ θ) t) (V t)) t) ∧
-      V (ret.duration (par, γ θ)) =
-        N (Θ θ) (A θ v) +
-        c₁ • fderiv ℝ (fun q => chart.embed (par.1, q)) (γ (Θ θ)) (deriv γ (Θ θ)) +
-        c₂ • sys.speed (par, chart.embed (par.1, γ (Θ θ)))) ∧
+    Continuous N ∧ (∀ θ, N (θ + 2 * Real.pi) = N θ) ∧
+    Continuous A ∧ (∀ θ, A (θ + 2 * Real.pi) = A θ) ∧
+    Continuous B ∧ (∀ θ, B (θ + 2 * Real.pi) = B θ) ∧
+    (let T_frame : ℝ → Normal → State := fun θ w =>
+       w.1 • fderiv ℝ (fun q => chart.embed (par.1, q)) (γ θ) (deriv γ θ) +
+       (w.2 * s_f) • sys.speed (par, chart.embed (par.1, γ θ))
+     (∀ (θ : ℝ) (v w : Normal), N θ v + T_frame θ w = 0 → v = 0 ∧ w = 0) ∧
+     (∀ θ w, ∃ V : ℝ → State,
+       V 0 = T_frame θ w ∧
+       (∀ t ∈ Icc 0 (ret.duration (par, γ θ)),
+         HasDerivAt V (fderiv ℝ (fun st => sys.speed (par, st)) (ret.path (par, γ θ) t) (V t)) t) ∧
+       V (ret.duration (par, γ θ)) = T_frame (Θ θ) (B θ w)) ∧
+     (∀ θ v, ∃ V : ℝ → State,
+       V 0 = N θ v ∧
+       (∀ t ∈ Icc 0 (ret.duration (par, γ θ)),
+         HasDerivAt V (fderiv ℝ (fun st => sys.speed (par, st)) (ret.path (par, γ θ) t) (V t)) t) ∧
+       V (ret.duration (par, γ θ)) = N (Θ θ) (A θ v))) ∧
+    (∀ θ w, (1 - ν / 4) * ‖w‖ ≤ ‖B θ w‖ ∧ ‖B θ w‖ ≤ (1 + ν / 4) * ‖w‖) ∧
     (stableDim = 2 → ∀ θ v, ‖A θ v‖ ≤ (1 - ν / 2) * ‖v‖) ∧
     (stableDim = 0 → ∀ θ v, (1 + ν / 2) * ‖v‖ ≤ ‖A θ v‖) ∧
     (stableDim = 1 →
@@ -1823,6 +1830,479 @@ private lemma susp_periodic_and_dense {sys : System} {cyc : Cycle sys} {chart : 
     rw [hg_eq, dist_comm]
     exact hq_close (by simpa [hang_iter n] using hn_close)
 
+/-! ### Helpers for invariant dominated splitting via Banach fixed point -/
+
+private def perContSet (E : Type*) [NormedAddCommGroup E] : Set (ℝ →ᵇ E) :=
+  {f | ∀ θ, f (θ + 2 * Real.pi) = f θ}
+
+private theorem isClosed_perContSet (E : Type*) [NormedAddCommGroup E] :
+    IsClosed (perContSet E) := by
+  have : perContSet E = ⋂ θ : ℝ, {f : ℝ →ᵇ E | f (θ + 2 * Real.pi) = f θ} := by
+    ext f; simp [perContSet]
+  rw [this]
+  have hev : ∀ x : ℝ, Continuous (fun f : ℝ →ᵇ E => f x) := fun x =>
+    (LipschitzWith.of_dist_le_mul (K := 1) fun f g => by
+      simpa [NNReal.coe_one, one_mul] using BoundedContinuousFunction.dist_coe_le_dist x).continuous
+  exact isClosed_iInter fun θ => isClosed_eq (hev (θ + 2 * Real.pi)) (hev θ)
+
+private theorem perCont_bound {E : Type*} [NormedAddCommGroup E] (f : ℝ → E)
+    (hc : Continuous f) (hp : ∀ θ, f (θ + 2 * Real.pi) = f θ) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ θ, ‖f θ‖ ≤ M := by
+  have h2pi := Real.two_pi_pos
+  have hne : (Icc (0 : ℝ) (2 * Real.pi)).Nonempty := ⟨0, le_rfl, h2pi.le⟩
+  obtain ⟨θm, _, hmax⟩ := isCompact_Icc.exists_isMaxOn hne hc.norm.continuousOn
+  refine ⟨‖f θm‖, norm_nonneg _, fun θ => ?_⟩
+  let u := Int.fract (θ / (2 * Real.pi)) * (2 * Real.pi)
+  have hu_mem : u ∈ Icc (0 : ℝ) (2 * Real.pi) :=
+    ⟨mul_nonneg (Int.fract_nonneg _) h2pi.le,
+     by nlinarith [Int.fract_lt_one (θ / (2 * Real.pi))]⟩
+  have hθ : θ = u + (⌊θ / (2 * Real.pi)⌋ : ℝ) * (2 * Real.pi) := by
+    dsimp only [u]; rw [Int.fract]; field_simp [h2pi.ne']; ring
+  rw [hθ, per_add_zsmul hp]
+  exact isMaxOn_iff.mp hmax u hu_mem
+
+private def perCont_mk {E : Type*} [NormedAddCommGroup E] (f : ℝ → E)
+    (hc : Continuous f) (hp : ∀ θ, f (θ + 2 * Real.pi) = f θ) :
+    {g : ℝ →ᵇ E // g ∈ perContSet E} :=
+  let h := perCont_bound f hc hp
+  let M := h.choose
+  let hM := h.choose_spec
+  ⟨BoundedContinuousFunction.mkOfBound ⟨f, hc⟩ (2 * M) fun x y => by
+    rw [dist_eq_norm]
+    calc ‖f x - f y‖ ≤ ‖f x‖ + ‖f y‖ := norm_sub_le _ _
+      _ ≤ M + M := add_le_add (hM.2 x) (hM.2 y)
+      _ = 2 * M := by ring,
+   fun θ => by
+    simp only [BoundedContinuousFunction.mkOfBound_coe, ContinuousMap.coe_mk]
+    exact hp θ⟩
+
+private theorem invert_expanding_mat (A : ℝ → Normal →L[ℝ] Normal)
+    (hAc : Continuous A) (hAp : ∀ θ, A (θ + 2 * Real.pi) = A θ)
+    {c : ℝ} (hc : 0 < c) (hexp : ∀ θ v, c * ‖v‖ ≤ ‖A θ v‖) :
+    ∃ A_inv : ℝ → Normal →L[ℝ] Normal,
+      Continuous A_inv ∧ (∀ θ, A_inv (θ + 2 * Real.pi) = A_inv θ) ∧
+      (∀ θ u, A θ (A_inv θ u) = u) ∧ (∀ θ v, A_inv θ (A θ v) = v) ∧
+      (∀ θ u, ‖A_inv θ u‖ ≤ c⁻¹ * ‖u‖) := by
+  let a11 : ℝ → ℝ := fun θ => (A θ (1, 0)).1
+  let a12 : ℝ → ℝ := fun θ => (A θ (0, 1)).1
+  let a21 : ℝ → ℝ := fun θ => (A θ (1, 0)).2
+  let a22 : ℝ → ℝ := fun θ => (A θ (0, 1)).2
+  let det : ℝ → ℝ := fun θ => a11 θ * a22 θ - a12 θ * a21 θ
+  have hmat : ∀ θ (v : Normal), A θ v =
+      (a11 θ * v.1 + a12 θ * v.2, a21 θ * v.1 + a22 θ * v.2) := fun θ v => by
+    have hv : v = v.1 • ((1 : ℝ), (0 : ℝ)) + v.2 • ((0 : ℝ), (1 : ℝ)) := by ext <;> simp
+    conv_lhs => rw [hv]
+    rw [map_add, map_smul, map_smul]
+    ext <;> simp [a11, a12, a21, a22] <;> ring
+  have hdet_ne : ∀ θ, det θ ≠ 0 := fun θ hd => by
+    have hker : ∀ v : Normal, A θ v = 0 → v = 0 := fun v hv => by
+      have h0 := hexp θ v
+      rw [hv, norm_zero] at h0
+      exact norm_le_zero_iff.mp (by nlinarith)
+    by_cases h1 : a11 θ = 0 ∧ a21 θ = 0
+    · exact one_ne_zero (congrArg Prod.fst (hker (1, 0) (by rw [hmat]; simp [h1.1, h1.2])))
+    · have hv : A θ (-(a12 θ), a11 θ) = 0 := by
+        rw [hmat]; refine Prod.ext ?_ ?_
+        · change a11 θ * -(a12 θ) + a12 θ * a11 θ = 0; ring
+        · change a21 θ * -(a12 θ) + a22 θ * a11 θ = 0
+          dsimp only [det] at hd; linear_combination hd
+      have h2 := hker (-(a12 θ), a11 θ) hv
+      have ha12 : a12 θ = 0 := by simpa using congrArg Prod.fst h2
+      have ha11 : a11 θ = 0 := by simpa using congrArg Prod.snd h2
+      have ha21_ne : a21 θ ≠ 0 := fun h => h1 ⟨ha11, h⟩
+      have hv2 : A θ (-(a22 θ), a21 θ) = 0 := by
+        rw [hmat]; ext
+        · simp [ha11, ha12]
+        · simp [ha11, ha12]; ring
+      exact ha21_ne (by simpa using congrArg Prod.snd (hker (-(a22 θ), a21 θ) hv2))
+  let A_inv : ℝ → Normal →L[ℝ] Normal := fun θ =>
+    (det θ)⁻¹ • (((a22 θ) • ContinuousLinearMap.fst ℝ ℝ ℝ - (a12 θ) • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
+      ((-(a21 θ)) • ContinuousLinearMap.fst ℝ ℝ ℝ + (a11 θ) • ContinuousLinearMap.snd ℝ ℝ ℝ))
+  have hc11 : Continuous a11 := continuous_fst.comp (hAc.clm_apply continuous_const)
+  have hc12 : Continuous a12 := continuous_fst.comp (hAc.clm_apply continuous_const)
+  have hc21 : Continuous a21 := continuous_snd.comp (hAc.clm_apply continuous_const)
+  have hc22 : Continuous a22 := continuous_snd.comp (hAc.clm_apply continuous_const)
+  have hcdet : Continuous det := (hc11.mul hc22).sub (hc12.mul hc21)
+  have hprod_cont : ∀ {f g : ℝ → Normal →L[ℝ] ℝ}, Continuous f → Continuous g →
+      Continuous (fun θ => (f θ).prod (g θ)) := fun {f g} hf hg => by
+    have : (fun θ => (f θ).prod (g θ)) = fun θ =>
+        (ContinuousLinearMap.inl ℝ ℝ ℝ).comp (f θ) + (ContinuousLinearMap.inr ℝ ℝ ℝ).comp (g θ) := by
+      funext θ; ext v <;> simp
+    rw [this]; exact (continuous_const.clm_comp hf).add (continuous_const.clm_comp hg)
+  have hinv_cont : Continuous A_inv :=
+    (hcdet.inv₀ hdet_ne).smul
+      (hprod_cont ((hc22.smul continuous_const).sub (hc12.smul continuous_const))
+        ((hc21.neg.smul continuous_const).add (hc11.smul continuous_const)))
+  have hinv_per : ∀ θ, A_inv (θ + 2 * Real.pi) = A_inv θ := fun θ => by
+    simp only [A_inv, det, a11, a12, a21, a22, hAp]
+  have hright : ∀ θ u, A θ (A_inv θ u) = u := fun θ u => by
+    rw [hmat]; have hd := hdet_ne θ
+    ext <;> simp only [A_inv, ContinuousLinearMap.smul_apply, ContinuousLinearMap.prod_apply,
+      ContinuousLinearMap.sub_apply, ContinuousLinearMap.add_apply,
+      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+      Prod.smul_fst, Prod.smul_snd, smul_eq_mul] <;> field_simp [hd] <;> dsimp only [det] <;> ring
+  have hleft : ∀ θ v, A_inv θ (A θ v) = v := fun θ v => by
+    rw [hmat]; have hd := hdet_ne θ
+    ext <;> simp only [A_inv, ContinuousLinearMap.smul_apply, ContinuousLinearMap.prod_apply,
+      ContinuousLinearMap.sub_apply, ContinuousLinearMap.add_apply,
+      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+      Prod.smul_fst, Prod.smul_snd, smul_eq_mul] <;> field_simp [hd] <;> dsimp only [det] <;> ring
+  have hbd : ∀ θ u, ‖A_inv θ u‖ ≤ c⁻¹ * ‖u‖ := fun θ u => by
+    have h := hexp θ (A_inv θ u)
+    rw [hright] at h
+    exact (le_inv_mul_iff₀ hc).mpr h
+  exact ⟨A_inv, hinv_cont, hinv_per, hright, hleft, hbd⟩
+
+private theorem solve_cohom_stable
+    {A B B_inv C : ℝ → Normal →L[ℝ] Normal} {Θ : ℝ → ℝ} {ν : ℝ}
+    (hν : 0 < ν) (hν2 : ν < 1 / 2)
+    (hΘc : Continuous Θ) (hΘp : ∀ θ, Θ (θ + 2 * Real.pi) = Θ θ + 2 * Real.pi)
+    (hAc : Continuous A) (hAp : ∀ θ, A (θ + 2 * Real.pi) = A θ)
+    (hBc : Continuous B) (hBp : ∀ θ, B (θ + 2 * Real.pi) = B θ)
+    (hBic : Continuous B_inv) (hBip : ∀ θ, B_inv (θ + 2 * Real.pi) = B_inv θ)
+    (hCc : Continuous C) (hCp : ∀ θ, C (θ + 2 * Real.pi) = C θ)
+    (hBBi : ∀ θ w, B θ (B_inv θ w) = w)
+    (hA_bd : ∀ θ v, ‖A θ v‖ ≤ (1 - ν / 2) * ‖v‖)
+    (hBi_bd : ∀ θ w, ‖B_inv θ w‖ ≤ (1 - ν / 4)⁻¹ * ‖w‖) :
+    ∃ L : ℝ → Normal →L[ℝ] Normal,
+      Continuous L ∧ (∀ θ, L (θ + 2 * Real.pi) = L θ) ∧
+      (∀ θ v, B θ (L θ v) + C θ v = L (Θ θ) (A θ v)) := by
+  letI : CompleteSpace {g : ℝ →ᵇ (Normal →L[ℝ] Normal) // g ∈ perContSet (Normal →L[ℝ] Normal)} :=
+    (isClosed_perContSet (Normal →L[ℝ] Normal)).completeSpace_coe
+  letI : Nonempty {g : ℝ →ᵇ (Normal →L[ℝ] Normal) // g ∈ perContSet (Normal →L[ℝ] Normal)} :=
+    ⟨⟨0, fun _ => rfl⟩⟩
+  let op : (ℝ →ᵇ (Normal →L[ℝ] Normal)) → ℝ → (Normal →L[ℝ] Normal) :=
+    fun L θ => (B_inv θ).comp ((L (Θ θ)).comp (A θ) - C θ)
+  let T : {g : ℝ →ᵇ (Normal →L[ℝ] Normal) // g ∈ perContSet (Normal →L[ℝ] Normal)} →
+      {g : ℝ →ᵇ (Normal →L[ℝ] Normal) // g ∈ perContSet (Normal →L[ℝ] Normal)} :=
+    fun L => perCont_mk (op L.1)
+      (hBic.clm_comp (((L.1.continuous.comp hΘc).clm_comp hAc).sub hCc))
+      (fun θ => by simp only [op, hBip, hΘp, hAp, hCp]; rw [L.2 (Θ θ)])
+  let K : NNReal := ⟨(1 - ν / 2) / (1 - ν / 4), div_nonneg (by linarith) (by linarith)⟩
+  have hK_lt : K < 1 := by
+    change (1 - ν / 2) / (1 - ν / 4) < 1
+    exact (div_lt_one (by linarith)).mpr (by linarith)
+  have hT_contr : ContractingWith K T := by
+    refine ⟨hK_lt, LipschitzWith.of_dist_le_mul fun L₁ L₂ => ?_⟩
+    change dist (T L₁).1 (T L₂).1 ≤ ((1 - ν / 2) / (1 - ν / 4)) * dist L₁.1 L₂.1
+    refine (BoundedContinuousFunction.dist_le (mul_nonneg K.2 dist_nonneg)).mpr fun θ => ?_
+    change dist ((B_inv θ).comp ((L₁.1 (Θ θ)).comp (A θ) - C θ))
+                ((B_inv θ).comp ((L₂.1 (Θ θ)).comp (A θ) - C θ)) ≤ _
+    rw [dist_eq_norm]
+    have hdiff : (B_inv θ).comp ((L₁.1 (Θ θ)).comp (A θ) - C θ) -
+        (B_inv θ).comp ((L₂.1 (Θ θ)).comp (A θ) - C θ) =
+        (B_inv θ).comp ((L₁.1 (Θ θ) - L₂.1 (Θ θ)).comp (A θ)) := by
+      apply ContinuousLinearMap.ext; intro v
+      simp only [sub_apply, ContinuousLinearMap.comp_apply, map_sub]
+      rw [sub_sub_sub_cancel_right]
+    rw [hdiff]
+    have hA_op : ‖A θ‖ ≤ 1 - ν / 2 := ContinuousLinearMap.opNorm_le_bound _ (by linarith) (hA_bd θ)
+    have hBi_op : ‖B_inv θ‖ ≤ (1 - ν / 4)⁻¹ :=
+      ContinuousLinearMap.opNorm_le_bound _ (inv_nonneg.mpr (by linarith)) (hBi_bd θ)
+    have hpt : ‖L₁.1 (Θ θ) - L₂.1 (Θ θ)‖ ≤ dist L₁.1 L₂.1 := by
+      rw [← dist_eq_norm]; exact BoundedContinuousFunction.dist_coe_le_dist (Θ θ)
+    calc ‖(B_inv θ).comp ((L₁.1 (Θ θ) - L₂.1 (Θ θ)).comp (A θ))‖
+        ≤ ‖B_inv θ‖ * ‖(L₁.1 (Θ θ) - L₂.1 (Θ θ)).comp (A θ)‖ := ContinuousLinearMap.opNorm_comp_le _ _
+      _ ≤ ‖B_inv θ‖ * (‖L₁.1 (Θ θ) - L₂.1 (Θ θ)‖ * ‖A θ‖) :=
+          mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _) (norm_nonneg _)
+      _ ≤ (1 - ν / 4)⁻¹ * (dist L₁.1 L₂.1 * (1 - ν / 2)) :=
+          mul_le_mul hBi_op (mul_le_mul hpt hA_op (norm_nonneg _) dist_nonneg)
+            (by positivity) (inv_nonneg.mpr (by linarith))
+      _ = ((1 - ν / 2) / (1 - ν / 4)) * dist L₁.1 L₂.1 := by ring
+  obtain ⟨L, hfp, _, _⟩ := hT_contr.exists_fixedPoint ⟨0, fun _ => rfl⟩ (edist_ne_top _ _)
+  refine ⟨L.1, L.1.continuous, L.2, fun θ v => ?_⟩
+  have heq : L.1 θ = (B_inv θ).comp ((L.1 (Θ θ)).comp (A θ) - C θ) := by
+    have := congrArg (fun x => x.1 θ) hfp
+    simpa [T, perCont_mk, op] using this.symm
+  have h1 := congrArg (fun M : Normal →L[ℝ] Normal => B θ (M v)) heq
+  simp only [ContinuousLinearMap.comp_apply, sub_apply, hBBi] at h1
+  rw [h1]; abel
+
+private theorem solve_cohom_unstable
+    {A A_inv B C : ℝ → Normal →L[ℝ] Normal} {Θ Ψ : ℝ → ℝ} {ν : ℝ}
+    (hν : 0 < ν) (hν2 : ν < 1 / 2)
+    (hΨc : Continuous Ψ) (hΨp : ∀ φ, Ψ (φ + 2 * Real.pi) = Ψ φ + 2 * Real.pi)
+    (hΨΘ : ∀ θ, Ψ (Θ θ) = θ)
+    (hBc : Continuous B) (hBp : ∀ θ, B (θ + 2 * Real.pi) = B θ)
+    (hAic : Continuous A_inv) (hAip : ∀ θ, A_inv (θ + 2 * Real.pi) = A_inv θ)
+    (hCc : Continuous C) (hCp : ∀ θ, C (θ + 2 * Real.pi) = C θ)
+    (hAiA : ∀ θ v, A_inv θ (A θ v) = v)
+    (hB_bd : ∀ θ w, ‖B θ w‖ ≤ (1 + ν / 4) * ‖w‖)
+    (hAi_bd : ∀ θ u, ‖A_inv θ u‖ ≤ (1 + ν / 2)⁻¹ * ‖u‖) :
+    ∃ L : ℝ → Normal →L[ℝ] Normal,
+      Continuous L ∧ (∀ θ, L (θ + 2 * Real.pi) = L θ) ∧
+      (∀ θ v, B θ (L θ v) + C θ v = L (Θ θ) (A θ v)) := by
+  letI : CompleteSpace {g : ℝ →ᵇ (Normal →L[ℝ] Normal) // g ∈ perContSet (Normal →L[ℝ] Normal)} :=
+    (isClosed_perContSet (Normal →L[ℝ] Normal)).completeSpace_coe
+  letI : Nonempty {g : ℝ →ᵇ (Normal →L[ℝ] Normal) // g ∈ perContSet (Normal →L[ℝ] Normal)} :=
+    ⟨⟨0, fun _ => rfl⟩⟩
+  let op : (ℝ →ᵇ (Normal →L[ℝ] Normal)) → ℝ → (Normal →L[ℝ] Normal) :=
+    fun L φ => ((B (Ψ φ)).comp (L (Ψ φ)) + C (Ψ φ)).comp (A_inv (Ψ φ))
+  let T : {g : ℝ →ᵇ (Normal →L[ℝ] Normal) // g ∈ perContSet (Normal →L[ℝ] Normal)} →
+      {g : ℝ →ᵇ (Normal →L[ℝ] Normal) // g ∈ perContSet (Normal →L[ℝ] Normal)} :=
+    fun L => perCont_mk (op L.1)
+      ((((hBc.comp hΨc).clm_comp (L.1.continuous.comp hΨc)).add (hCc.comp hΨc)).clm_comp (hAic.comp hΨc))
+      (fun φ => by simp only [op, hΨp, hBp, hCp, hAip]; rw [L.2 (Ψ φ)])
+  let K : NNReal := ⟨(1 + ν / 4) / (1 + ν / 2), div_nonneg (by linarith) (by linarith)⟩
+  have hK_lt : K < 1 := by
+    change (1 + ν / 4) / (1 + ν / 2) < 1
+    exact (div_lt_one (by linarith)).mpr (by linarith)
+  have hT_contr : ContractingWith K T := by
+    refine ⟨hK_lt, LipschitzWith.of_dist_le_mul fun L₁ L₂ => ?_⟩
+    change dist (T L₁).1 (T L₂).1 ≤ ((1 + ν / 4) / (1 + ν / 2)) * dist L₁.1 L₂.1
+    refine (BoundedContinuousFunction.dist_le (mul_nonneg K.2 dist_nonneg)).mpr fun φ => ?_
+    change dist (((B (Ψ φ)).comp (L₁.1 (Ψ φ)) + C (Ψ φ)).comp (A_inv (Ψ φ)))
+                (((B (Ψ φ)).comp (L₂.1 (Ψ φ)) + C (Ψ φ)).comp (A_inv (Ψ φ))) ≤ _
+    rw [dist_eq_norm]
+    have hdiff : ((B (Ψ φ)).comp (L₁.1 (Ψ φ)) + C (Ψ φ)).comp (A_inv (Ψ φ)) -
+        ((B (Ψ φ)).comp (L₂.1 (Ψ φ)) + C (Ψ φ)).comp (A_inv (Ψ φ)) =
+        ((B (Ψ φ)).comp (L₁.1 (Ψ φ) - L₂.1 (Ψ φ))).comp (A_inv (Ψ φ)) := by
+      apply ContinuousLinearMap.ext; intro v
+      simp only [sub_apply, add_apply, ContinuousLinearMap.comp_apply, map_sub]
+      rw [add_sub_add_right_eq_sub]
+    rw [hdiff]
+    have hB_op : ‖B (Ψ φ)‖ ≤ 1 + ν / 4 :=
+      ContinuousLinearMap.opNorm_le_bound _ (by linarith) (hB_bd (Ψ φ))
+    have hAi_op : ‖A_inv (Ψ φ)‖ ≤ (1 + ν / 2)⁻¹ :=
+      ContinuousLinearMap.opNorm_le_bound _ (inv_nonneg.mpr (by linarith)) (hAi_bd (Ψ φ))
+    have hpt : ‖L₁.1 (Ψ φ) - L₂.1 (Ψ φ)‖ ≤ dist L₁.1 L₂.1 := by
+      rw [← dist_eq_norm]; exact BoundedContinuousFunction.dist_coe_le_dist (Ψ φ)
+    calc ‖((B (Ψ φ)).comp (L₁.1 (Ψ φ) - L₂.1 (Ψ φ))).comp (A_inv (Ψ φ))‖
+        ≤ ‖(B (Ψ φ)).comp (L₁.1 (Ψ φ) - L₂.1 (Ψ φ))‖ * ‖A_inv (Ψ φ)‖ :=
+          ContinuousLinearMap.opNorm_comp_le _ _
+      _ ≤ (‖B (Ψ φ)‖ * ‖L₁.1 (Ψ φ) - L₂.1 (Ψ φ)‖) * ‖A_inv (Ψ φ)‖ :=
+          mul_le_mul_of_nonneg_right (ContinuousLinearMap.opNorm_comp_le _ _) (norm_nonneg _)
+      _ ≤ ((1 + ν / 4) * dist L₁.1 L₂.1) * (1 + ν / 2)⁻¹ :=
+          mul_le_mul (mul_le_mul hB_op hpt (norm_nonneg _) (by linarith)) hAi_op
+            (norm_nonneg _) (by positivity)
+      _ = ((1 + ν / 4) / (1 + ν / 2)) * dist L₁.1 L₂.1 := by ring
+  obtain ⟨L, hfp, _, _⟩ := hT_contr.exists_fixedPoint ⟨0, fun _ => rfl⟩ (edist_ne_top _ _)
+  refine ⟨L.1, L.1.continuous, L.2, fun θ v => ?_⟩
+  have heq : L.1 (Θ θ) = ((B θ).comp (L.1 θ) + C θ).comp (A_inv θ) := by
+    have := congrArg (fun x => x.1 (Θ θ)) hfp
+    simpa [T, perCont_mk, op, hΨΘ] using this.symm
+  have h1 := congrArg (fun M : Normal →L[ℝ] Normal => M (A θ v)) heq
+  simp only [ContinuousLinearMap.comp_apply, add_apply, hAiA] at h1
+  exact h1.symm
+
+private theorem solve_cohom_mixed
+    {A B B_inv C : ℝ → Normal →L[ℝ] Normal} {Θ Ψ : ℝ → ℝ} {ν : ℝ}
+    {vs vu : ℝ → Normal}
+    (hν : 0 < ν) (hν2 : ν < 1 / 2)
+    (hΘc : Continuous Θ) (hΘp : ∀ θ, Θ (θ + 2 * Real.pi) = Θ θ + 2 * Real.pi)
+    (hΨc : Continuous Ψ) (hΨp : ∀ φ, Ψ (φ + 2 * Real.pi) = Ψ φ + 2 * Real.pi)
+    (hΨΘ : ∀ θ, Ψ (Θ θ) = θ)
+    (hAc : Continuous A) (hAp : ∀ θ, A (θ + 2 * Real.pi) = A θ)
+    (hBc : Continuous B) (hBp : ∀ θ, B (θ + 2 * Real.pi) = B θ)
+    (hBic : Continuous B_inv) (hBip : ∀ θ, B_inv (θ + 2 * Real.pi) = B_inv θ)
+    (hCc : Continuous C) (hCp : ∀ θ, C (θ + 2 * Real.pi) = C θ)
+    (hBBi : ∀ θ w, B θ (B_inv θ w) = w)
+    (hB_bd : ∀ θ w, ‖B θ w‖ ≤ (1 + ν / 4) * ‖w‖)
+    (hBi_bd : ∀ θ w, ‖B_inv θ w‖ ≤ (1 - ν / 4)⁻¹ * ‖w‖)
+    (hvs_c : Continuous vs) (hvu_c : Continuous vu)
+    (hvs_p : ∀ θ, vs (θ + 2 * Real.pi) = vs θ) (hvu_p : ∀ θ, vu (θ + 2 * Real.pi) = vu θ)
+    (hdet_ge : ∀ θ, 3 / 4 ≤ |(vs θ).1 * (vu θ).2 - (vs θ).2 * (vu θ).1|)
+    (hms : ∀ θ, ∃ μ : ℝ, |μ| ≤ 1 - ν / 2 ∧ A θ (vs θ) = μ • vs (Θ θ))
+    (hmu : ∀ θ, ∃ μ : ℝ, 1 + ν / 2 ≤ μ ∧ A θ (vu θ) = μ • vu (Θ θ)) :
+    ∃ L : ℝ → Normal →L[ℝ] Normal,
+      Continuous L ∧ (∀ θ, L (θ + 2 * Real.pi) = L θ) ∧
+      (∀ θ v, B θ (L θ v) + C θ v = L (Θ θ) (A θ v)) := by
+  let dot2 : Normal → Normal → ℝ := fun u v => u.1 * v.1 + u.2 * v.2
+  have hvs_ne : ∀ θ, vs θ ≠ 0 := fun θ h => by
+    have := hdet_ge θ; rw [h] at this; norm_num at this
+  have hvu_ne : ∀ θ, vu θ ≠ 0 := fun θ h => by
+    have := hdet_ge θ; rw [h] at this; norm_num at this
+  have hdot_pos : ∀ v : Normal, v ≠ 0 → 0 < dot2 v v := fun v hv => by
+    by_contra h; push Not at h
+    have h1 : v.1 = 0 := by nlinarith [sq_nonneg v.1, sq_nonneg v.2]
+    have h2 : v.2 = 0 := by nlinarith [sq_nonneg v.1, sq_nonneg v.2]
+    exact hv (Prod.ext h1 h2)
+  let μs : ℝ → ℝ := fun θ => dot2 (A θ (vs θ)) (vs (Θ θ)) / dot2 (vs (Θ θ)) (vs (Θ θ))
+  let μu : ℝ → ℝ := fun θ => dot2 (A θ (vu θ)) (vu (Θ θ)) / dot2 (vu (Θ θ)) (vu (Θ θ))
+  have hμs_eq : ∀ θ, A θ (vs θ) = μs θ • vs (Θ θ) ∧ |μs θ| ≤ 1 - ν / 2 := fun θ => by
+    obtain ⟨μ, hμ, he⟩ := hms θ
+    have hd_pos := hdot_pos (vs (Θ θ)) (hvs_ne (Θ θ))
+    have hμ_val : μs θ = μ := by
+      dsimp only [μs]; rw [he]
+      have hsm : dot2 (μ • vs (Θ θ)) (vs (Θ θ)) = μ * dot2 (vs (Θ θ)) (vs (Θ θ)) := by
+        simp only [dot2, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
+      rw [hsm, mul_div_cancel_right₀ _ hd_pos.ne']
+    rw [hμ_val]; exact ⟨he, hμ⟩
+  have hμu_eq : ∀ θ, A θ (vu θ) = μu θ • vu (Θ θ) ∧ 1 + ν / 2 ≤ μu θ := fun θ => by
+    obtain ⟨μ, hμ, he⟩ := hmu θ
+    have hd_pos := hdot_pos (vu (Θ θ)) (hvu_ne (Θ θ))
+    have hμ_val : μu θ = μ := by
+      dsimp only [μu]; rw [he]
+      have hsm : dot2 (μ • vu (Θ θ)) (vu (Θ θ)) = μ * dot2 (vu (Θ θ)) (vu (Θ θ)) := by
+        simp only [dot2, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
+      rw [hsm, mul_div_cancel_right₀ _ hd_pos.ne']
+    rw [hμ_val]; exact ⟨he, hμ⟩
+  have hμs_c : Continuous μs := by
+    have hAv := hAc.clm_apply hvs_c
+    have hvΘ := hvs_c.comp hΘc
+    exact ((hAv.fst.mul hvΘ.fst).add (hAv.snd.mul hvΘ.snd)).div
+      ((hvΘ.fst.mul hvΘ.fst).add (hvΘ.snd.mul hvΘ.snd))
+      (fun θ => (hdot_pos _ (hvs_ne (Θ θ))).ne')
+  have hμu_c : Continuous μu := by
+    have hAv := hAc.clm_apply hvu_c
+    have hvΘ := hvu_c.comp hΘc
+    exact ((hAv.fst.mul hvΘ.fst).add (hAv.snd.mul hvΘ.snd)).div
+      ((hvΘ.fst.mul hvΘ.fst).add (hvΘ.snd.mul hvΘ.snd))
+      (fun θ => (hdot_pos _ (hvu_ne (Θ θ))).ne')
+  have hμs_p : ∀ θ, μs (θ + 2 * Real.pi) = μs θ := fun θ => by
+    simp only [μs, hAp, hvs_p, hΘp]
+  have hμu_p : ∀ θ, μu (θ + 2 * Real.pi) = μu θ := fun θ => by
+    simp only [μu, hAp, hvu_p, hΘp]
+  letI : CompleteSpace {g : ℝ →ᵇ Normal // g ∈ perContSet Normal} :=
+    (isClosed_perContSet Normal).completeSpace_coe
+  letI : Nonempty {g : ℝ →ᵇ Normal // g ∈ perContSet Normal} :=
+    ⟨⟨0, fun _ => rfl⟩⟩
+  -- Solve `B θ (ls θ) + C θ (vs θ) = μs θ • ls (Θ θ)`
+  let ops : (ℝ →ᵇ Normal) → ℝ → Normal := fun l θ => B_inv θ (μs θ • l (Θ θ) - C θ (vs θ))
+  let Ts : {g : ℝ →ᵇ Normal // g ∈ perContSet Normal} → {g : ℝ →ᵇ Normal // g ∈ perContSet Normal} :=
+    fun l => perCont_mk (ops l.1)
+      (hBic.clm_apply ((hμs_c.smul (l.1.continuous.comp hΘc)).sub (hCc.clm_apply hvs_c)))
+      (fun θ => by simp only [ops, hBip, hμs_p, hΘp, hCp, hvs_p]; rw [l.2 (Θ θ)])
+  let Ks : NNReal := ⟨(1 - ν / 2) / (1 - ν / 4), div_nonneg (by linarith) (by linarith)⟩
+  have hKs_lt : Ks < 1 := by
+    change (1 - ν / 2) / (1 - ν / 4) < 1; exact (div_lt_one (by linarith)).mpr (by linarith)
+  have hTs_contr : ContractingWith Ks Ts := by
+    refine ⟨hKs_lt, LipschitzWith.of_dist_le_mul fun l₁ l₂ => ?_⟩
+    change dist (Ts l₁).1 (Ts l₂).1 ≤ ((1 - ν / 2) / (1 - ν / 4)) * dist l₁.1 l₂.1
+    refine (BoundedContinuousFunction.dist_le (mul_nonneg Ks.2 dist_nonneg)).mpr fun θ => ?_
+    change dist (B_inv θ (μs θ • l₁.1 (Θ θ) - C θ (vs θ)))
+                (B_inv θ (μs θ • l₂.1 (Θ θ) - C θ (vs θ))) ≤ _
+    rw [dist_eq_norm, ← map_sub]
+    have hsub : (μs θ • l₁.1 (Θ θ) - C θ (vs θ)) - (μs θ • l₂.1 (Θ θ) - C θ (vs θ)) =
+        μs θ • (l₁.1 (Θ θ) - l₂.1 (Θ θ)) := by rw [smul_sub]; abel
+    rw [hsub]
+    have hpt : ‖l₁.1 (Θ θ) - l₂.1 (Θ θ)‖ ≤ dist l₁.1 l₂.1 := by
+      rw [← dist_eq_norm]; exact BoundedContinuousFunction.dist_coe_le_dist (Θ θ)
+    calc ‖B_inv θ (μs θ • (l₁.1 (Θ θ) - l₂.1 (Θ θ)))‖
+        ≤ (1 - ν / 4)⁻¹ * ‖μs θ • (l₁.1 (Θ θ) - l₂.1 (Θ θ))‖ := hBi_bd θ _
+      _ = (1 - ν / 4)⁻¹ * (|μs θ| * ‖l₁.1 (Θ θ) - l₂.1 (Θ θ)‖) := by rw [norm_smul, Real.norm_eq_abs]
+      _ ≤ (1 - ν / 4)⁻¹ * ((1 - ν / 2) * dist l₁.1 l₂.1) :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul (hμs_eq θ).2 hpt (norm_nonneg _) (by linarith))
+            (inv_nonneg.mpr (by linarith))
+      _ = ((1 - ν / 2) / (1 - ν / 4)) * dist l₁.1 l₂.1 := by ring
+  obtain ⟨ls, hls_fp, _, _⟩ := hTs_contr.exists_fixedPoint ⟨0, fun _ => rfl⟩ (edist_ne_top _ _)
+  have hls_eq : ∀ θ, B θ (ls.1 θ) + C θ (vs θ) = μs θ • ls.1 (Θ θ) := fun θ => by
+    have h := congrArg (fun x => x.1 θ) hls_fp
+    have he : ls.1 θ = B_inv θ (μs θ • ls.1 (Θ θ) - C θ (vs θ)) := by
+      change (Ts ls).1 θ = ls.1 θ at h
+      exact h.symm
+    have h1 := congrArg (B θ) he
+    rw [hBBi] at h1
+    rw [h1]; abel
+  -- Solve `B θ (lu θ) + C θ (vu θ) = μu θ • lu (Θ θ)`
+  let opu : (ℝ →ᵇ Normal) → ℝ → Normal := fun l φ => (μu (Ψ φ))⁻¹ • (B (Ψ φ) (l (Ψ φ)) + C (Ψ φ) (vu (Ψ φ)))
+  let Tu : {g : ℝ →ᵇ Normal // g ∈ perContSet Normal} → {g : ℝ →ᵇ Normal // g ∈ perContSet Normal} :=
+    fun l => perCont_mk (opu l.1)
+      (((hμu_c.comp hΨc).inv₀ (fun φ => by
+        change μu (Ψ φ) ≠ 0; have := (hμu_eq (Ψ φ)).2; linarith)).smul
+        (((hBc.comp hΨc).clm_apply (l.1.continuous.comp hΨc)).add
+          ((hCc.comp hΨc).clm_apply (hvu_c.comp hΨc))))
+      (fun φ => by simp only [opu, hΨp, hμu_p, hBp, hCp, hvu_p]; rw [l.2 (Ψ φ)])
+  let Ku : NNReal := ⟨(1 + ν / 4) / (1 + ν / 2), div_nonneg (by linarith) (by linarith)⟩
+  have hKu_lt : Ku < 1 := by
+    change (1 + ν / 4) / (1 + ν / 2) < 1; exact (div_lt_one (by linarith)).mpr (by linarith)
+  have hTu_contr : ContractingWith Ku Tu := by
+    refine ⟨hKu_lt, LipschitzWith.of_dist_le_mul fun l₁ l₂ => ?_⟩
+    change dist (Tu l₁).1 (Tu l₂).1 ≤ ((1 + ν / 4) / (1 + ν / 2)) * dist l₁.1 l₂.1
+    refine (BoundedContinuousFunction.dist_le (mul_nonneg Ku.2 dist_nonneg)).mpr fun φ => ?_
+    change dist ((μu (Ψ φ))⁻¹ • (B (Ψ φ) (l₁.1 (Ψ φ)) + C (Ψ φ) (vu (Ψ φ))))
+                ((μu (Ψ φ))⁻¹ • (B (Ψ φ) (l₂.1 (Ψ φ)) + C (Ψ φ) (vu (Ψ φ)))) ≤ _
+    rw [dist_eq_norm, ← smul_sub,
+      show (B (Ψ φ) (l₁.1 (Ψ φ)) + C (Ψ φ) (vu (Ψ φ))) -
+        (B (Ψ φ) (l₂.1 (Ψ φ)) + C (Ψ φ) (vu (Ψ φ))) = B (Ψ φ) (l₁.1 (Ψ φ) - l₂.1 (Ψ φ)) by
+        rw [map_sub]; abel]
+    have hμpos : 0 < μu (Ψ φ) := by linarith [(hμu_eq (Ψ φ)).2]
+    have hinv_le : (μu (Ψ φ))⁻¹ ≤ (1 + ν / 2)⁻¹ :=
+      (inv_le_inv₀ hμpos (by linarith)).mpr (hμu_eq (Ψ φ)).2
+    have hpt : ‖l₁.1 (Ψ φ) - l₂.1 (Ψ φ)‖ ≤ dist l₁.1 l₂.1 := by
+      rw [← dist_eq_norm]; exact BoundedContinuousFunction.dist_coe_le_dist (Ψ φ)
+    calc ‖(μu (Ψ φ))⁻¹ • B (Ψ φ) (l₁.1 (Ψ φ) - l₂.1 (Ψ φ))‖
+        = (μu (Ψ φ))⁻¹ * ‖B (Ψ φ) (l₁.1 (Ψ φ) - l₂.1 (Ψ φ))‖ := by
+          rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hμpos)]
+      _ ≤ (1 + ν / 2)⁻¹ * ((1 + ν / 4) * dist l₁.1 l₂.1) :=
+          mul_le_mul hinv_le
+            (le_trans (hB_bd (Ψ φ) _) (mul_le_mul_of_nonneg_left hpt (by linarith)))
+            (norm_nonneg _) (inv_nonneg.mpr (by linarith))
+      _ = ((1 + ν / 4) / (1 + ν / 2)) * dist l₁.1 l₂.1 := by ring
+  obtain ⟨lu, hlu_fp, _, _⟩ := hTu_contr.exists_fixedPoint ⟨0, fun _ => rfl⟩ (edist_ne_top _ _)
+  have hlu_eq : ∀ θ, B θ (lu.1 θ) + C θ (vu θ) = μu θ • lu.1 (Θ θ) := fun θ => by
+    have h := congrArg (fun x => x.1 (Θ θ)) hlu_fp
+    have he : lu.1 (Θ θ) = (μu θ)⁻¹ • (B θ (lu.1 θ) + C θ (vu θ)) := by
+      change (Tu lu).1 (Θ θ) = lu.1 (Θ θ) at h
+      simpa [Tu, perCont_mk, opu, hΨΘ] using h.symm
+    have hμne : μu θ ≠ 0 := by linarith [(hμu_eq θ).2]
+    rw [he, smul_smul, mul_inv_cancel₀ hμne, one_smul]
+  -- Assemble `L θ` in the basis `(vs θ, vu θ)` via 2×2 Cramer's rule
+  let det2 : ℝ → ℝ := fun θ => (vs θ).1 * (vu θ).2 - (vs θ).2 * (vu θ).1
+  have hdet2_ne : ∀ θ, det2 θ ≠ 0 := fun θ hd => by
+    have := hdet_ge θ; change 3 / 4 ≤ |det2 θ| at this; rw [hd, abs_zero] at this; norm_num at this
+  let α : ℝ → Normal →L[ℝ] ℝ := fun θ =>
+    (det2 θ)⁻¹ • ((vu θ).2 • ContinuousLinearMap.fst ℝ ℝ ℝ - (vu θ).1 • ContinuousLinearMap.snd ℝ ℝ ℝ)
+  let β : ℝ → Normal →L[ℝ] ℝ := fun θ =>
+    (det2 θ)⁻¹ • ((-(vs θ).2) • ContinuousLinearMap.fst ℝ ℝ ℝ + (vs θ).1 • ContinuousLinearMap.snd ℝ ℝ ℝ)
+  let L : ℝ → Normal →L[ℝ] Normal := fun θ => (α θ).smulRight (ls.1 θ) + (β θ).smulRight (lu.1 θ)
+  have hcdet2 : Continuous det2 := (hvs_c.fst.mul hvu_c.snd).sub (hvs_c.snd.mul hvu_c.fst)
+  have hαc : Continuous α :=
+    (hcdet2.inv₀ hdet2_ne).smul
+      ((hvu_c.snd.smul continuous_const).sub (hvu_c.fst.smul continuous_const))
+  have hβc : Continuous β :=
+    (hcdet2.inv₀ hdet2_ne).smul
+      ((hvs_c.snd.neg.smul continuous_const).add (hvs_c.fst.smul continuous_const))
+  have hLc : Continuous L := by
+    have hsm : ∀ (f : ℝ → Normal →L[ℝ] ℝ) (v : ℝ → Normal), Continuous f → Continuous v →
+        Continuous (fun θ => (f θ).smulRight (v θ)) := fun f v hf hv => by
+      have : (fun θ => (f θ).smulRight (v θ)) = fun θ =>
+          (ContinuousLinearMap.smulRightL ℝ Normal Normal).flip (v θ) (f θ) := by
+        funext θ; apply ContinuousLinearMap.ext; intro w; rfl
+      rw [this]
+      exact (((ContinuousLinearMap.smulRightL ℝ Normal Normal).flip).continuous.comp hv).clm_apply hf
+    exact (hsm α ls.1 hαc ls.1.continuous).add (hsm β lu.1 hβc lu.1.continuous)
+  have hLp : ∀ θ, L (θ + 2 * Real.pi) = L θ := fun θ => by
+    simp only [L, α, β, det2, hvs_p, hvu_p]; rw [ls.2 θ, lu.2 θ]
+  have hdecomp : ∀ θ (v : Normal), v = α θ v • vs θ + β θ v • vu θ := fun θ v => by
+    have hd := hdet2_ne θ
+    ext <;> simp only [α, β, ContinuousLinearMap.smul_apply, ContinuousLinearMap.sub_apply,
+      ContinuousLinearMap.add_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+      Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul] <;>
+      field_simp [hd] <;> dsimp only [det2] <;> ring
+  have hL_vs : ∀ θ, L θ (vs θ) = ls.1 θ := fun θ => by
+    have hd := hdet2_ne θ
+    have hα1 : α θ (vs θ) = 1 := by
+      simp only [α, ContinuousLinearMap.smul_apply, ContinuousLinearMap.sub_apply,
+        ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
+      field_simp [hd]; dsimp only [det2]; ring
+    have hβ0 : β θ (vs θ) = 0 := by
+      simp only [β, ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
+        ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
+      field_simp [hd]; ring
+    simp [L, hα1, hβ0]
+  have hL_vu : ∀ θ, L θ (vu θ) = lu.1 θ := fun θ => by
+    have hd := hdet2_ne θ
+    have hα0 : α θ (vu θ) = 0 := by
+      simp only [α, ContinuousLinearMap.smul_apply, ContinuousLinearMap.sub_apply,
+        ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
+      field_simp [hd]; ring
+    have hβ1 : β θ (vu θ) = 1 := by
+      simp only [β, ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
+        ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
+      field_simp [hd]; dsimp only [det2]; ring
+    simp [L, hα0, hβ1]
+  refine ⟨L, hLc, hLp, fun θ v => ?_⟩
+  conv_lhs => rw [hdecomp θ v]
+  conv_rhs => rw [hdecomp θ v]
+  simp only [map_add, map_smul, hL_vs, hL_vu, (hμs_eq θ).1, (hμu_eq θ).1]
+  calc α θ v • B θ (ls.1 θ) + β θ v • B θ (lu.1 θ) + (α θ v • C θ (vs θ) + β θ v • C θ (vu θ))
+      = α θ v • (B θ (ls.1 θ) + C θ (vs θ)) + β θ v • (B θ (lu.1 θ) + C θ (vu θ)) := by
+        simp only [smul_add]; abel
+    _ = α θ v • (μs θ • ls.1 (Θ θ)) + β θ v • (μu θ • lu.1 (Θ θ)) := by
+        rw [hls_eq, hlu_eq]
+
 private theorem susp_normalHyperbolicity {sys : System} {cyc : Cycle sys} {chart : Chart}
     {raw : Raw} {m : Sect → ℝ} {cf : Coeff} {branch : Params → Sect}
     {rate : Params → ℝ} {crit : ℝ → ℝ}
@@ -2032,13 +2512,16 @@ private theorem susp_normalHyperbolicity {sys : System} {cyc : Cycle sys} {chart
         (0, M.normalMat θ v) + (fderiv ℝ M.f₁ (θ, h θ) (0, v)) • (1, deriv (h : ℝ → Normal) (Θ θ)) := by
       rw [M.normalMat_apply, ← hΘ_eq θ]; ext <;> simp <;> ring
     rw [huniq, hsplit, map_add, map_smul, ← hderiv_γ (Θ θ)]
-  have hflow_cocycle : ∀ θ v, ∃ (V : ℝ → State) (c₁ c₂ : ℝ),
+  have hflow_cocycle : ∀ θ v, ∃ V : ℝ → State,
       V 0 = N θ v ∧
       (∀ t ∈ Icc 0 (ret.duration (par, γ θ)),
         HasDerivAt V (fderiv ℝ (fun st => sys.speed (par, st)) (ret.path (par, γ θ) t) (V t)) t) ∧
       V (ret.duration (par, γ θ)) =
-        N (Θ θ) (M.normalMat θ v) + c₁ • E (Θ θ) (deriv γ (Θ θ)) +
-        c₂ • sys.speed (par, chart.embed (par.1, γ (Θ θ))) := by
+        N (Θ θ) (M.normalMat θ v) +
+        (fderiv ℝ M.f₁ (θ, h θ) (0, v)) • E (Θ θ) (deriv γ (Θ θ)) +
+        (-(fderiv ℝ (fun q => ret.duration (par, q)) (γ θ)
+          (fderiv ℝ (wc.chartMap p) (θ, h θ) (0, v)))) •
+          sys.speed (par, chart.embed (par.1, γ (Θ θ))) := by
     intro θ v
     let w := fderiv ℝ (wc.chartMap p) (θ, h θ) (0, v)
     let V : ℝ → State := fun t => fderiv ℝ (fun q => ret.path (par, q) t) (γ θ) w
@@ -2105,16 +2588,462 @@ private theorem susp_normalHyperbolicity {sys : System} {cyc : Cycle sys} {chart
         sys.speed (par, chart.embed (par.1, γ (Θ θ))) =
         N (Θ θ) (M.normalMat θ v) + (fderiv ℝ M.f₁ (θ, h θ) (0, v)) • E (Θ θ) (deriv γ (Θ θ)) := by
       rw [← hLHS_exp, ← hRHS_exp]; exact heq_fderiv
-    refine ⟨V, fderiv ℝ M.f₁ (θ, h θ) (0, v),
-      -(fderiv ℝ (fun q => ret.duration (par, q)) (γ θ) w), hV0,
+    refine ⟨V, hV0,
       fun t ht => hVode t ⟨by linarith [cyc.positive, ht.1], by linarith [cyc.positive, ht.2]⟩, ?_⟩
     rw [neg_smul, ← sub_eq_add_neg]
     exact eq_sub_of_add_eq hcomb
+  -- Build the 2D torus tangent frame `T_frame(θ) (a, b) = a • T_circ θ + (b * s_f) • T_flow θ`
+  let T_circ : ℝ → State := fun θ => E θ (deriv γ θ)
+  let T_flow : ℝ → State := fun θ => sys.speed (par, chart.embed (par.1, γ θ))
+  let κ : ℝ → ℝ := fun θ => deriv (fun φ => ret.duration (par, γ φ)) θ
+  have hΘ_cd : ContDiff ℝ 2 Θ := by
+    have : Θ = M.theta h := funext hΘ_eq
+    rw [this]; exact M.theta_fixedGraph_contDiff.1
+  have hΘ_per : ∀ θ, Θ (θ + 2 * Real.pi) = Θ θ + 2 * Real.pi :=
+    wc.Θ_per p hδp hδl hvp hvl hsign
+  have hΘ'_cont : Continuous (deriv Θ) := hΘ_cd.continuous_deriv (by norm_num)
+  have hΘ'_per : ∀ θ, deriv Θ (θ + 2 * Real.pi) = deriv Θ θ := fun θ => by
+    have h1 : HasDerivAt (fun x => Θ (x + 2 * Real.pi)) (deriv Θ (θ + 2 * Real.pi) * 1) θ :=
+      (hΘ_cd.differentiable (by norm_num) (θ + 2 * Real.pi)).hasDerivAt.comp θ
+        ((hasDerivAt_id θ).add_const (2 * Real.pi))
+    rw [mul_one] at h1
+    have h2 : HasDerivAt (fun x => Θ x + 2 * Real.pi) (deriv Θ θ) θ :=
+      (hΘ_cd.differentiable (by norm_num) θ).hasDerivAt.add_const (2 * Real.pi)
+    have heq : (fun x => Θ (x + 2 * Real.pi)) = fun x => Θ x + 2 * Real.pi := funext hΘ_per
+    rw [heq] at h1
+    exact h1.unique h2
+  have hΘ'_bd : ∀ θ, |deriv Θ θ - 1| ≤ M.b := fun θ => by
+    have hγ_d : HasDerivAt (fun t : ℝ => (t, h t)) (1, deriv (h : ℝ → Normal) θ) θ :=
+      (hasDerivAt_id θ).prodMk (hh_cd.differentiable (by norm_num) θ).hasDerivAt
+    have hf_d : HasDerivAt (fun t => M.f₁ (t, h t))
+        (fderiv ℝ M.f₁ (θ, h θ) (1, deriv (h : ℝ → Normal) θ)) θ :=
+      (M.hf₁_smooth.differentiable (by norm_num) _).hasFDerivAt.comp_hasDerivAt θ hγ_d
+    have hth_d : deriv Θ θ = 1 + fderiv ℝ M.f₁ (θ, h θ) (1, deriv (h : ℝ → Normal) θ) := by
+      have : Θ = M.theta h := funext hΘ_eq
+      rw [this]; exact (((hasDerivAt_id θ).add_const M.θ₀).add hf_d).deriv
+    have hnorm : ‖((1, deriv (h : ℝ → Normal) θ) : ℝ × Normal)‖ ≤ 1 := by
+      rw [Prod.norm_def, norm_one]; exact max_le le_rfl (M.fixedGraph_contDiff.2.1 θ)
+    have hfb : ‖fderiv ℝ M.f₁ (θ, h θ)‖ ≤ M.b := by
+      simpa [norm_iteratedFDeriv_one] using M.hf₁_bd 1 (by omega) (θ, h θ) (M.fixedGraph_mem.2.1 θ)
+    rw [hth_d, add_sub_cancel_left]
+    calc |fderiv ℝ M.f₁ (θ, h θ) (1, deriv (h : ℝ → Normal) θ)|
+        = ‖fderiv ℝ M.f₁ (θ, h θ) (1, deriv (h : ℝ → Normal) θ)‖ := (Real.norm_eq_abs _).symm
+      _ ≤ ‖fderiv ℝ M.f₁ (θ, h θ)‖ * ‖((1, deriv (h : ℝ → Normal) θ) : ℝ × Normal)‖ :=
+          ContinuousLinearMap.le_opNorm _ _
+      _ ≤ M.b * 1 := mul_le_mul hfb hnorm (norm_nonneg _) M.hb_nonneg
+      _ = M.b := mul_one M.b
+  have hκ_eq : ∀ θ, κ θ = fderiv ℝ (fun q => ret.duration (par, q)) (γ θ) (deriv γ θ) := fun θ => by
+    have hd1 := ((env.hdur_cd (par, γ θ) (hγ_bd θ)).comp (γ θ)
+      (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt (by simp) |>.hasFDerivAt
+    exact (hd1.comp_hasDerivAt θ (hγ_cd.differentiable (by norm_num) θ).hasDerivAt).deriv
+  have hκ_cont : Continuous κ := by
+    have : κ = fun θ => fderiv ℝ (fun q => ret.duration (par, q)) (γ θ) (deriv γ θ) := funext hκ_eq
+    rw [this, continuous_iff_continuousAt]; intro θ
+    have hf1 : ContinuousAt (fun x => fderiv ℝ (fun q => ret.duration (par, q)) (γ x)) θ :=
+      (((env.hdur_cd (par, γ θ) (hγ_bd θ)).comp (γ θ)
+        (contDiffAt_const.prodMk contDiffAt_id)).fderiv_right (m := (1 : ℕ∞ω)) (by simp)).continuousAt.comp_of_eq
+        hγ_cd.continuous.continuousAt rfl
+    exact hf1.clm_apply (hγ_cd.continuous_deriv (by norm_num)).continuousAt
+  have hκ_per : ∀ θ, κ (θ + 2 * Real.pi) = κ θ := fun θ => by
+    have h1 : (fun φ => ret.duration (par, γ φ)) ∘ (fun φ => φ + 2 * Real.pi) =
+        fun φ => ret.duration (par, γ φ) := funext fun φ => by simp [hγ_per]
+    have hd : HasDerivAt (fun φ => ret.duration (par, γ φ)) (κ (θ + 2 * Real.pi)) (θ + 2 * Real.pi) :=
+      (((env.hdur_cd (par, γ (θ + 2 * Real.pi)) (hγ_bd _)).comp (γ (θ + 2 * Real.pi))
+        (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt
+          (θ + 2 * Real.pi) (hγ_cd.differentiable (by norm_num) _).hasDerivAt |>.differentiableAt.hasDerivAt
+    have hd_s : HasDerivAt ((fun φ => ret.duration (par, γ φ)) ∘ (fun φ => φ + 2 * Real.pi))
+        (κ (θ + 2 * Real.pi)) θ := by
+      simpa using hd.comp θ ((hasDerivAt_id θ).add_const (2 * Real.pi))
+    rw [h1] at hd_s
+    have hd_0 : HasDerivAt (fun φ => ret.duration (par, γ φ)) (κ θ) θ :=
+      (((env.hdur_cd (par, γ θ) (hγ_bd θ)).comp (γ θ)
+        (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt
+          θ (hγ_cd.differentiable (by norm_num) θ).hasDerivAt |>.differentiableAt.hasDerivAt
+    exact hd_s.unique hd_0
+  obtain ⟨K_τ, hKτ_nn, hKτ_bd⟩ := perCont_bound κ hκ_cont hκ_per
+  let s_f : ℝ := 1 + 16 * K_τ / M.ν
+  have hs_f_pos : 0 < s_f := by positivity [M.hν_pos]
+  have hκ_div_bd : ∀ θ, |κ θ / s_f| ≤ M.ν / 16 := fun θ => by
+    rw [abs_div, abs_of_pos hs_f_pos, div_le_iff₀ hs_f_pos]
+    have h1 : |κ θ| ≤ K_τ := by simpa [Real.norm_eq_abs] using hKτ_bd θ
+    have h2 : M.ν / 16 * s_f = M.ν / 16 + K_τ := by
+      dsimp only [s_f]; field_simp [M.hν_pos.ne']
+    linarith [M.hν_pos]
+  let B : ℝ → Normal →L[ℝ] Normal := fun θ =>
+    (deriv Θ θ • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
+      (ContinuousLinearMap.snd ℝ ℝ ℝ - (κ θ / s_f) • ContinuousLinearMap.fst ℝ ℝ ℝ)
+  let B_inv : ℝ → Normal →L[ℝ] Normal := fun θ =>
+    ((deriv Θ θ)⁻¹ • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
+      (ContinuousLinearMap.snd ℝ ℝ ℝ + ((κ θ / s_f) * (deriv Θ θ)⁻¹) • ContinuousLinearMap.fst ℝ ℝ ℝ)
+  have hΘ'_pos : ∀ θ, 1 - M.ν / 100 ≤ deriv Θ θ ∧ deriv Θ θ ≤ 1 + M.ν / 100 := fun θ => by
+    have h := abs_le.mp (hΘ'_bd θ); have hb := M.b_le_ν_div100
+    exact ⟨by linarith, by linarith⟩
+  have hΘ'_ne : ∀ θ, deriv Θ θ ≠ 0 := fun θ => by linarith [(hΘ'_pos θ).1, M.hν_lt]
+  have hprod_cont : ∀ {f g : ℝ → Normal →L[ℝ] ℝ}, Continuous f → Continuous g →
+      Continuous (fun θ => (f θ).prod (g θ)) := fun {f g} hf hg => by
+    have : (fun θ => (f θ).prod (g θ)) = fun θ =>
+        (ContinuousLinearMap.inl ℝ ℝ ℝ).comp (f θ) + (ContinuousLinearMap.inr ℝ ℝ ℝ).comp (g θ) := by
+      funext θ; ext v <;> simp
+    rw [this]; exact (continuous_const.clm_comp hf).add (continuous_const.clm_comp hg)
+  have hB_cont : Continuous B :=
+    hprod_cont (hΘ'_cont.smul continuous_const)
+      (continuous_const.sub ((hκ_cont.div_const s_f).smul continuous_const))
+  have hB_per : ∀ θ, B (θ + 2 * Real.pi) = B θ := fun θ => by
+    simp only [B, hΘ'_per, hκ_per]
+  have hBi_cont : Continuous B_inv :=
+    hprod_cont ((hΘ'_cont.inv₀ hΘ'_ne).smul continuous_const)
+      (continuous_const.add (((hκ_cont.div_const s_f).mul (hΘ'_cont.inv₀ hΘ'_ne)).smul continuous_const))
+  have hBi_per : ∀ θ, B_inv (θ + 2 * Real.pi) = B_inv θ := fun θ => by
+    simp only [B_inv, hΘ'_per, hκ_per]
+  have hBBi : ∀ θ w, B θ (B_inv θ w) = w := fun θ w => by
+    have hne := hΘ'_ne θ
+    ext <;> simp only [B, B_inv, ContinuousLinearMap.prod_apply, ContinuousLinearMap.smul_apply,
+      ContinuousLinearMap.sub_apply, ContinuousLinearMap.add_apply,
+      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul] <;>
+      field_simp [hne] <;> ring
+  have hB_bd : ∀ θ w, (1 - M.ν / 4) * ‖w‖ ≤ ‖B θ w‖ ∧ ‖B θ w‖ ≤ (1 + M.ν / 4) * ‖w‖ := fun θ w => by
+    have hθ_lo := (hΘ'_pos θ).1; have hθ_hi := (hΘ'_pos θ).2
+    have hθ_p : 0 < deriv Θ θ := by linarith [M.hν_lt]
+    have hνp := M.hν_pos; have hν2 := M.hν_lt
+    have hw_norm : ‖w‖ = max |w.1| |w.2| := by rw [Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs]
+    have hBw_norm : ‖B θ w‖ = max (deriv Θ θ * |w.1|) |w.2 - (κ θ / s_f) * w.1| := by
+      simp only [B, ContinuousLinearMap.prod_apply, ContinuousLinearMap.smul_apply,
+        ContinuousLinearMap.sub_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+        smul_eq_mul, Prod.norm_def, Real.norm_eq_abs, abs_mul, abs_of_pos hθ_p]
+    rw [hw_norm, hBw_norm]
+    have hterm : |(κ θ / s_f) * w.1| ≤ M.ν / 16 * |w.1| := by
+      rw [abs_mul]; exact mul_le_mul_of_nonneg_right (hκ_div_bd θ) (abs_nonneg _)
+    have h2_hi : |w.2 - (κ θ / s_f) * w.1| ≤ |w.2| + M.ν / 16 * |w.1| := by
+      have := abs_sub w.2 ((κ θ / s_f) * w.1); linarith
+    have h2_lo : |w.2| - M.ν / 16 * |w.1| ≤ |w.2 - (κ θ / s_f) * w.1| := by
+      have := abs_sub_abs_le_abs_sub w.2 ((κ θ / s_f) * w.1); linarith
+    constructor
+    · rcases le_total |w.1| |w.2| with hle | hle
+      · rw [max_eq_right hle]
+        exact le_trans (by nlinarith [abs_nonneg w.1, abs_nonneg w.2]) (le_max_right _ _)
+      · rw [max_eq_left hle]
+        exact le_trans (by nlinarith [abs_nonneg w.1]) (le_max_left _ _)
+    · exact max_le
+        (by nlinarith [le_max_left |w.1| |w.2|, abs_nonneg w.1])
+        (by nlinarith [le_max_left |w.1| |w.2|, le_max_right |w.1| |w.2|, abs_nonneg w.1, abs_nonneg w.2])
+  have hBi_bd : ∀ θ w, ‖B_inv θ w‖ ≤ (1 - M.ν / 4)⁻¹ * ‖w‖ := fun θ w => by
+    have h := (hB_bd θ (B_inv θ w)).1
+    rw [hBBi] at h
+    exact (le_inv_mul_iff₀ (by linarith [M.hν_lt])).mpr h
+  -- Exact variational transport of `T_frame`
+  let T_frame : ℝ → Normal → State := fun θ w => w.1 • T_circ θ + (w.2 * s_f) • T_flow θ
+  have hT_flow_ode : ∀ θ,
+      let V : ℝ → State := fun t => sys.speed (par, ret.path (par, γ θ) t)
+      V 0 = T_flow θ ∧
+      (∀ t ∈ Icc 0 (ret.duration (par, γ θ)),
+        HasDerivAt V (fderiv ℝ (fun st => sys.speed (par, st)) (ret.path (par, γ θ) t) (V t)) t) ∧
+      V (ret.duration (par, γ θ)) = T_flow (Θ θ) := fun θ => by
+    have hseg := env.hseg (par, γ θ) (hγ_bd θ)
+    have hdur := env.hdur_bd (par, γ θ) (hγ_bd θ)
+    refine ⟨by change sys.speed (par, ret.path (par, γ θ) 0) = _; rw [hseg.start]; rfl, ?_, ?_⟩
+    · intro t ht
+      have ht_win : t ∈ cyc.window := ⟨by linarith [cyc.positive, ht.1], by linarith [cyc.positive, ht.2, hdur.2]⟩
+      have hmem : (par, ret.path (par, γ θ) t) ∈ sys.dom := (hseg.inside t ht_win).1
+      have hsp_cd : ContDiffAt ℝ ∞ (fun st : State => sys.speed (par, st)) (ret.path (par, γ θ) t) := by
+        have hdom_cd : ContDiffAt ℝ ∞ sys.speed (par, ret.path (par, γ θ) t) :=
+          (sys.smoothFast.contDiffAt (sys.opened.mem_nhds hmem)).prodMk
+            (contDiffAt_fst.snd.smul (sys.smoothSlow.contDiffAt (sys.opened.mem_nhds hmem)))
+        exact hdom_cd.comp (ret.path (par, γ θ) t) (contDiffAt_const.prodMk contDiffAt_id)
+      exact (hsp_cd.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt t (hseg.moves t ht_win)
+    · change sys.speed (par, ret.path (par, γ θ) (ret.duration (par, γ θ))) = _
+      rw [env.hland (par, γ θ) (hγ_bd θ), Chart.exit, hγ_inv θ]
+  have hT_circ_ode : ∀ θ,
+      ∃ V : ℝ → State,
+        V 0 = T_circ θ ∧
+        (∀ t ∈ Icc 0 (ret.duration (par, γ θ)),
+          HasDerivAt V (fderiv ℝ (fun st => sys.speed (par, st)) (ret.path (par, γ θ) t) (V t)) t) ∧
+        V (ret.duration (par, γ θ)) = deriv Θ θ • T_circ (Θ θ) - κ θ • T_flow (Θ θ) := fun θ => by
+    let w := deriv γ θ
+    let V : ℝ → State := fun t => fderiv ℝ (fun q => ret.path (par, q) t) (γ θ) w
+    have hnear_q : ∀ᶠ q in 𝓝 (γ θ), ‖(par, q)‖ ≤ env.r_env := by
+      have hmem : (par, γ θ) ∈ Metric.ball (0 : Input) env.r_env := by
+        rw [Metric.mem_ball, dist_zero_right]; exact hγ_lt θ
+      filter_upwards [(continuous_const.prodMk continuous_id).continuousAt.eventually
+        (Metric.isOpen_ball.mem_nhds hmem)] with q hq
+      exact (by simpa [Metric.mem_ball, dist_zero_right] using hq : ‖(par, q)‖ < env.r_env).le
+    have hstart_ev : ∀ᶠ q in 𝓝 (γ θ), ret.path (par, q) 0 = chart.embed (par.1, q) :=
+      hnear_q.mono fun q hq => (env.hseg (par, q) hq).start
+    have hode_ev : ∀ᶠ q in 𝓝 (γ θ), ∀ t ∈ Icc (-cyc.period / 4) (3 * cyc.period / 2),
+        HasDerivAt (ret.path (par, q)) (sys.speed (par, ret.path (par, q) t)) t :=
+      hnear_q.mono fun q hq t ht => (env.hseg (par, q) hq).moves t
+        ⟨by linarith [cyc.positive, ht.1], by linarith [cyc.positive, ht.2]⟩
+    have hwin_sub : Icc (-cyc.period / 4) (3 * cyc.period / 2) ⊆ Icc (-cyc.period / 2) (7 * cyc.period / 4) :=
+      fun t ht => ⟨by linarith [cyc.positive, ht.1], by linarith [cyc.positive, ht.2]⟩
+    obtain ⟨hV0, hVode⟩ := ret_path_variational_ode ret (env.hseg (par, γ θ) (hγ_bd θ))
+      (fun t ht => env.hpath_cd (par, γ θ) (hγ_bd θ) t (hwin_sub ht)) hstart_ev hode_ev w
+    let τθ := ret.duration (par, γ θ)
+    have hdur_θ := env.hdur_bd (par, γ θ) (hγ_bd θ)
+    have hτ_mem : τθ ∈ Icc (-cyc.period / 4) (3 * cyc.period / 2) :=
+      ⟨by linarith [cyc.positive], by linarith [cyc.positive]⟩
+    have hland_ev : (fun q => ret.path (par, q) (ret.duration (par, q))) =ᶠ[𝓝 (γ θ)]
+        (fun q => chart.embed (par.1, step ret.K par q)) :=
+      hnear_q.mono fun q hq => env.hland (par, q) hq
+    let Φ : Sect × ℝ → State := fun arg => ret.path (par, arg.1) arg.2
+    have hΦ_d := (((env.hpath_cd (par, γ θ) (hγ_bd θ) τθ (hwin_sub hτ_mem)).comp (γ θ, τθ)
+      ((contDiffAt_const.prodMk contDiffAt_fst).prodMk contDiffAt_snd)).differentiableAt (by simp)).hasFDerivAt
+    have hdur_d := ((env.hdur_cd (par, γ θ) (hγ_bd θ)).comp (γ θ)
+      (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt (by simp) |>.hasFDerivAt
+    have hL := (hΦ_d.comp (γ θ) ((hasFDerivAt_id (γ θ)).prodMk hdur_d)).congr_of_eventuallyEq hland_ev.symm
+    have hR : HasFDerivAt (fun q => chart.embed (par.1, step ret.K par q))
+        ((E (Θ θ)).comp (fderiv ℝ (step ret.K par) (γ θ))) (γ θ) := by
+      have hemb0 : HasFDerivAt (fun q => chart.embed (par.1, q)) (E (Θ θ)) (step ret.K par (γ θ)) := by
+        rw [hγ_inv θ]; exact ((env.hemb_cd (par, γ (Θ θ)) (hγ_bd _)).differentiableAt (by simp)).hasFDerivAt
+      exact hemb0.comp (γ θ) ((env.hstep_cd (par, γ θ) (hγ_bd θ)).differentiableAt (by simp)).hasFDerivAt
+    have heq_fderiv : fderiv ℝ Φ (γ θ, τθ) (w, fderiv ℝ (fun q => ret.duration (par, q)) (γ θ) w) =
+        E (Θ θ) (fderiv ℝ (step ret.K par) (γ θ) w) :=
+      DFunLike.congr_fun (hL.unique hR) w
+    have hq_d : HasFDerivAt (fun q => ret.path (par, q) τθ)
+        ((fderiv ℝ Φ (γ θ, τθ)).comp (ContinuousLinearMap.inl ℝ Sect ℝ)) (γ θ) :=
+      HasFDerivAt.comp (g := Φ) (f := fun q : Sect => (q, τθ)) (γ θ) hΦ_d
+        ((hasFDerivAt_id (γ θ)).prodMk (hasFDerivAt_const τθ (γ θ)))
+    have ht_d : HasDerivAt (ret.path (par, γ θ)) (fderiv ℝ Φ (γ θ, τθ) (0, 1)) τθ :=
+      hΦ_d.comp_hasDerivAt τθ ((hasDerivAt_const τθ (γ θ)).prodMk (hasDerivAt_id τθ))
+    have ht_ode := (env.hseg (par, γ θ) (hγ_bd θ)).moves τθ
+      ⟨by linarith [cyc.positive, hdur_θ.1], by linarith [cyc.positive, hdur_θ.2]⟩
+    have hsp_eq : fderiv ℝ Φ (γ θ, τθ) (0, 1) = T_flow (Θ θ) := by
+      have h1 := ht_d.unique ht_ode
+      rw [h1]; dsimp only [T_flow]
+      rw [show ret.path (par, γ θ) τθ = chart.embed (par.1, γ (Θ θ)) by
+        rw [env.hland (par, γ θ) (hγ_bd θ), Chart.exit, hγ_inv]]
+    have hLHS_exp : fderiv ℝ Φ (γ θ, τθ) (w, fderiv ℝ (fun q => ret.duration (par, q)) (γ θ) w) =
+        V τθ + κ θ • T_flow (Θ θ) := by
+      have hspl : (w, fderiv ℝ (fun q => ret.duration (par, q)) (γ θ) w) =
+          (w, (0 : ℝ)) + (κ θ) • ((0 : Sect), (1 : ℝ)) := by
+        rw [hκ_eq θ]; exact Prod.ext (by simp) (by simp [w])
+      rw [hspl, map_add, map_smul, hsp_eq]
+      have h1 := DFunLike.congr_fun hq_d.fderiv w
+      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply] at h1
+      exact congrArg (· + κ θ • T_flow (Θ θ)) h1.symm
+    have hstep_γ : fderiv ℝ (step ret.K par) (γ θ) w = deriv Θ θ • deriv γ (Θ θ) := by
+      have h1 : HasDerivAt (fun φ => step ret.K par (γ φ))
+          (fderiv ℝ (step ret.K par) (γ θ) w) θ :=
+        ((env.hstep_cd (par, γ θ) (hγ_bd θ)).differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt
+          θ (hγ_cd.differentiable (by norm_num) θ).hasDerivAt
+      have h2 : HasDerivAt (fun φ => γ (Θ φ)) (deriv Θ θ • deriv γ (Θ θ)) θ :=
+        ((hγ_cd.differentiable (by norm_num) (Θ θ)).hasDerivAt).scomp θ
+          (hΘ_cd.differentiable (by norm_num) θ).hasDerivAt
+      have heq_f : (fun φ => step ret.K par (γ φ)) = fun φ => γ (Θ φ) := funext hγ_inv
+      rw [heq_f] at h1
+      exact h1.unique h2
+    refine ⟨V, hV0,
+      fun t ht => hVode t ⟨by linarith [cyc.positive, ht.1], by linarith [cyc.positive, ht.2]⟩, ?_⟩
+    have hcomb : V τθ + κ θ • T_flow (Θ θ) = deriv Θ θ • T_circ (Θ θ) := by
+      rw [← hLHS_exp, heq_fderiv, hstep_γ, map_smul]
+    exact eq_sub_of_add_eq hcomb
+  have hT_ode : ∀ θ w, ∃ V : ℝ → State,
+      V 0 = T_frame θ w ∧
+      (∀ t ∈ Icc 0 (ret.duration (par, γ θ)),
+        HasDerivAt V (fderiv ℝ (fun st => sys.speed (par, st)) (ret.path (par, γ θ) t) (V t)) t) ∧
+      V (ret.duration (par, γ θ)) = T_frame (Θ θ) (B θ w) := fun θ w => by
+    obtain ⟨Vc, hVc0, hVc_ode, hVc_end⟩ := hT_circ_ode θ
+    let Vf : ℝ → State := fun t => sys.speed (par, ret.path (par, γ θ) t)
+    obtain ⟨hVf0, hVf_ode, hVf_end⟩ := hT_flow_ode θ
+    dsimp only at hVf0 hVf_end
+    let V : ℝ → State := fun t => w.1 • Vc t + (w.2 * s_f) • Vf t
+    refine ⟨V, by dsimp only [V, Vf, T_frame]; rw [hVc0, hVf0], fun t ht => ?_, ?_⟩
+    · have h1 := ((hVc_ode t ht).const_smul w.1).add ((hVf_ode t ht).const_smul (w.2 * s_f))
+      exact h1.congr_deriv (by dsimp only [V, Vf]; simp only [map_add, map_smul])
+    · dsimp only [V, Vf]
+      rw [hVc_end, hVf_end]
+      simp only [T_frame, B, ContinuousLinearMap.prod_apply, smul_apply,
+        ContinuousLinearMap.sub_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+        smul_eq_mul, smul_sub, smul_smul]
+      have hcoef : (w.2 - κ θ / s_f * w.1) * s_f = w.2 * s_f - w.1 * κ θ := by
+        field_simp [hs_f_pos.ne']
+      rw [hcoef, sub_smul, mul_comm w.1 (deriv Θ θ)]; abel
+  -- Build continuous `2π`-periodic tangent remainder `C : ℝ → Normal →L[ℝ] Normal`
+  let c1_clm : ℝ → Normal →L[ℝ] ℝ := fun θ =>
+    (fderiv ℝ M.f₁ (θ, h θ)).comp (ContinuousLinearMap.inr ℝ ℝ Normal)
+  let c2_clm : ℝ → Normal →L[ℝ] ℝ := fun θ =>
+    -((fderiv ℝ (fun q => ret.duration (par, q)) (γ θ)).comp
+      ((fderiv ℝ (wc.chartMap p) (θ, h θ)).comp (ContinuousLinearMap.inr ℝ ℝ Normal)))
+  let C : ℝ → Normal →L[ℝ] Normal := fun θ => (c1_clm θ).prod (s_f⁻¹ • c2_clm θ)
+  have hc1_cont : Continuous c1_clm := by
+    rw [continuous_iff_continuousAt]; intro θ
+    have hf1 : ContinuousAt (fun x => fderiv ℝ M.f₁ (x, h x)) θ :=
+      ((M.hf₁_smooth.contDiffAt.fderiv_right (m := (1 : ℕ∞ω)) (by norm_num)).continuousAt.comp_of_eq
+        (continuousAt_id.prodMk hh_cd.continuous.continuousAt) rfl)
+    exact hf1.clm_comp continuousAt_const
+  have hc1_per : ∀ θ, c1_clm (θ + 2 * Real.pi) = c1_clm θ := fun θ => by
+    have hshift : (M.f₁ ∘ fun q : ℝ × Normal => q + (2 * Real.pi, 0)) = M.f₁ :=
+      funext fun q => by simpa [Prod.add_def] using M.hf₁_per q.1 q.2
+    have hpt : (θ, h θ) + (2 * Real.pi, 0) = (θ + 2 * Real.pi, h (θ + 2 * Real.pi)) := by
+      have hp : h (θ + 2 * Real.pi) = h θ := M.fixedGraph_mem.1 θ
+      exact Prod.ext rfl (by change h θ + 0 = h (θ + 2 * Real.pi); rw [add_zero, hp])
+    have hfd_per : fderiv ℝ M.f₁ (θ + 2 * Real.pi, h (θ + 2 * Real.pi)) = fderiv ℝ M.f₁ (θ, h θ) := by
+      have hd1' : HasFDerivAt (M.f₁ ∘ fun q : ℝ × Normal => q + (2 * Real.pi, 0))
+          (fderiv ℝ M.f₁ (θ + 2 * Real.pi, h (θ + 2 * Real.pi))) (θ, h θ) := by
+        have hcomp : HasFDerivAt M.f₁
+            (fderiv ℝ M.f₁ (θ + 2 * Real.pi, h (θ + 2 * Real.pi)))
+            ((θ, h θ) + (2 * Real.pi, 0)) := by
+          rw [hpt]; exact (M.hf₁_smooth.differentiable (by norm_num) _).hasFDerivAt
+        simpa using hcomp.comp (θ, h θ) ((hasFDerivAt_id (θ, h θ)).add_const (2 * Real.pi, 0))
+      rw [hshift] at hd1'
+      exact hd1'.unique (M.hf₁_smooth.differentiable (by norm_num) _).hasFDerivAt
+    dsimp only [c1_clm]; rw [hfd_per]
+  have hc2_cont : Continuous c2_clm := by
+    rw [continuous_iff_continuousAt]; intro θ
+    have hdd : ContinuousAt (fun x => fderiv ℝ (fun q => ret.duration (par, q)) (γ x)) θ :=
+      (((env.hdur_cd (par, γ θ) (hγ_bd θ)).comp (γ θ)
+        (contDiffAt_const.prodMk contDiffAt_id)).fderiv_right (m := (1 : ℕ∞ω)) (by simp)).continuousAt.comp_of_eq
+        hγ_cd.continuous.continuousAt rfl
+    have hcm : ContinuousAt (fun x => fderiv ℝ (wc.chartMap p) (x, h x)) θ :=
+      ((hcm_cd θ).fderiv_right (m := (1 : ℕ∞ω)) (by norm_num)).continuousAt.comp_of_eq
+        (continuousAt_id.prodMk hh_cd.continuous.continuousAt) rfl
+    exact (hdd.clm_comp (hcm.clm_comp continuousAt_const)).neg
+  have hc2_per : ∀ θ, c2_clm (θ + 2 * Real.pi) = c2_clm θ := fun θ => by
+    have hshift : (wc.chartMap p ∘ fun q : ℝ × Normal => q + (2 * Real.pi, 0)) = wc.chartMap p :=
+      funext fun q => by simpa [Prod.add_def] using wc.chartMap_per p q.1 q.2
+    have hpt : (θ, h θ) + (2 * Real.pi, 0) = (θ + 2 * Real.pi, h (θ + 2 * Real.pi)) := by
+      have hp : h (θ + 2 * Real.pi) = h θ := M.fixedGraph_mem.1 θ
+      exact Prod.ext rfl (by change h θ + 0 = h (θ + 2 * Real.pi); rw [add_zero, hp])
+    have hfd_per : fderiv ℝ (wc.chartMap p) (θ + 2 * Real.pi, h (θ + 2 * Real.pi)) =
+        fderiv ℝ (wc.chartMap p) (θ, h θ) := by
+      have hd1' : HasFDerivAt (wc.chartMap p ∘ fun q : ℝ × Normal => q + (2 * Real.pi, 0))
+          (fderiv ℝ (wc.chartMap p) (θ + 2 * Real.pi, h (θ + 2 * Real.pi))) (θ, h θ) := by
+        have hcomp : HasFDerivAt (wc.chartMap p)
+            (fderiv ℝ (wc.chartMap p) (θ + 2 * Real.pi, h (θ + 2 * Real.pi)))
+            ((θ, h θ) + (2 * Real.pi, 0)) := by
+          rw [hpt]; exact ((hcm_cd (θ + 2 * Real.pi)).differentiableAt (by norm_num)).hasFDerivAt
+        simpa using hcomp.comp (θ, h θ) ((hasFDerivAt_id (θ, h θ)).add_const (2 * Real.pi, 0))
+      rw [hshift] at hd1'
+      exact hd1'.unique ((hcm_cd θ).differentiableAt (by norm_num)).hasFDerivAt
+    dsimp only [c2_clm]; rw [hγ_per, hfd_per]
+  have hC_cont : Continuous C := hprod_cont hc1_cont ((continuous_const (y := s_f⁻¹)).smul hc2_cont)
+  have hC_per : ∀ θ, C (θ + 2 * Real.pi) = C θ := fun θ => by
+    simp only [C, hc1_per, hc2_per]
+  -- Solve the cohomological equation `B θ (L θ v) + C θ v = L (Θ θ) (M.normalMat θ v)`
   have hnh := wc.box_nh p hδp hδl hvp hvl hsign
-  exact ⟨N, M.normalMat, M.ν, 3 * cyc.period / 4, 5 * cyc.period / 4,
-    M.hν_pos, M.hν_lt, by linarith [cyc.positive],
+  let Ψ : ℝ → ℝ := M.thetaInv h M.fixedGraph_mem
+  have hΨ_cont : Continuous Ψ :=
+    (LipschitzWith.of_dist_le_mul (K := ⟨1 + 2 * M.b, by linarith [M.hb_nonneg]⟩)
+      fun s₁ s₂ => by
+        show |M.thetaInv h M.fixedGraph_mem s₁ - M.thetaInv h M.fixedGraph_mem s₂| ≤
+          (1 + 2 * M.b) * |s₁ - s₂|
+        exact M.thetaInv_lip h M.fixedGraph_mem s₁ s₂).continuous
+  have hΨ_per : ∀ φ, Ψ (φ + 2 * Real.pi) = Ψ φ + 2 * Real.pi :=
+    M.thetaInv_add_two_pi h M.fixedGraph_mem
+  have hΨΘ : ∀ θ, Ψ (Θ θ) = θ := fun θ => by
+    rw [hΘ_eq θ]; exact M.thetaInv_theta h M.fixedGraph_mem θ
+  have hL_ex : ∃ L : ℝ → Normal →L[ℝ] Normal,
+      Continuous L ∧ (∀ θ, L (θ + 2 * Real.pi) = L θ) ∧
+      (∀ θ v, B θ (L θ v) + C θ v = L (Θ θ) (M.normalMat θ v)) := by
+    have hsd_cases : M.stableDim = 2 ∨ M.stableDim = 0 ∨ M.stableDim = 1 := by
+      unfold BoxMap.stableDim; cases M.isStable₁ <;> cases M.isStable₂ <;> simp
+    rcases hsd_cases with h2 | h0 | h1
+    · exact solve_cohom_stable M.hν_pos M.hν_lt hΘ_cd.continuous hΘ_per
+        M.normalMat_continuous M.normalMat_per hB_cont hB_per hBi_cont hBi_per
+        hC_cont hC_per hBBi (hnh.1 h2) hBi_bd
+    · obtain ⟨A_inv, hAic, hAip, _, hAiA, hAi_bd⟩ :=
+        invert_expanding_mat M.normalMat M.normalMat_continuous M.normalMat_per
+          (by linarith [M.hν_pos]) (hnh.2.1 h0)
+      exact solve_cohom_unstable M.hν_pos M.hν_lt hΨ_cont hΨ_per hΨΘ
+        hB_cont hB_per hAic hAip hC_cont hC_per hAiA (fun θ w => (hB_bd θ w).2) hAi_bd
+    · obtain ⟨vs, vu, hcs, hcu, hps, hpu, hdet, hms, hmu⟩ := hnh.2.2 h1
+      exact solve_cohom_mixed M.hν_pos M.hν_lt hΘ_cd.continuous hΘ_per hΨ_cont hΨ_per hΨΘ
+        M.normalMat_continuous M.normalMat_per hB_cont hB_per hBi_cont hBi_per
+        hC_cont hC_per hBBi (fun θ w => (hB_bd θ w).2) hBi_bd
+        hcs hcu hps hpu hdet (fun θ => by rw [hΘ_eq θ]; exact hms θ)
+        (fun θ => by rw [hΘ_eq θ]; exact hmu θ)
+  obtain ⟨L, hL_cont, hL_per, hL_eq⟩ := hL_ex
+  -- Graph-corrected invariant normal bundle `N' θ = N θ + T_clm θ ∘ L θ`
+  let T_clm : ℝ → Normal →L[ℝ] State := fun θ =>
+    (ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight (T_circ θ) +
+    (s_f • ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (T_flow θ)
+  have hT_circ_cont : Continuous T_circ :=
+    hE_cont.clm_apply (hγ_cd.continuous_deriv (by norm_num))
+  have hT_flow_cont : Continuous T_flow := by
+    rw [continuous_iff_continuousAt]; intro θ
+    have hmem : (par, chart.embed (par.1, γ θ)) ∈ sys.dom := by
+      have := (env.hseg (par, γ θ) (hγ_bd θ)).inside 0 ⟨by linarith [cyc.positive], by linarith [cyc.positive]⟩
+      rw [(env.hseg (par, γ θ) (hγ_bd θ)).start] at this; exact this.1
+    have hsp_c : ContinuousAt (fun st : State => sys.speed (par, st)) (chart.embed (par.1, γ θ)) :=
+      ((sys.smoothFast.contDiffAt (sys.opened.mem_nhds hmem)).prodMk
+        (contDiffAt_fst.snd.smul (sys.smoothSlow.contDiffAt (sys.opened.mem_nhds hmem)))).continuousAt.comp_of_eq
+        (continuousAt_const.prodMk continuousAt_id) rfl
+    have hemb_c : ContinuousAt (fun x => chart.embed (par.1, γ x)) θ :=
+      (env.hemb_cd (par, γ θ) (hγ_bd θ)).continuousAt.comp_of_eq hγ_cd.continuous.continuousAt rfl
+    exact hsp_c.comp_of_eq hemb_c rfl
+  have hT_clm_cont : Continuous T_clm :=
+    ((ContinuousLinearMap.smulRightL ℝ Normal State (ContinuousLinearMap.fst ℝ ℝ ℝ)).continuous.comp hT_circ_cont).add
+      ((ContinuousLinearMap.smulRightL ℝ Normal State (s_f • ContinuousLinearMap.snd ℝ ℝ ℝ)).continuous.comp hT_flow_cont)
+  have hT_clm_per : ∀ θ, T_clm (θ + 2 * Real.pi) = T_clm θ := fun θ => by
+    have hdc : deriv γ (θ + 2 * Real.pi) = deriv γ θ := by
+      have h1 : HasDerivAt (fun x => γ (x + 2 * Real.pi)) (deriv γ (θ + 2 * Real.pi)) θ :=
+        (((hγ_cd.differentiable (by norm_num) (θ + 2 * Real.pi)).hasDerivAt).scomp θ
+          ((hasDerivAt_id θ).add_const (2 * Real.pi))).congr_deriv (one_smul _ _)
+      have he : (fun x => γ (x + 2 * Real.pi)) = γ := funext hγ_per
+      rw [he] at h1
+      exact h1.unique (hγ_cd.differentiable (by norm_num) θ).hasDerivAt
+    simp only [T_clm, T_circ, T_flow, hE_per, hdc, hγ_per]
+  have hT_clm_apply : ∀ θ w, T_clm θ w = T_frame θ w := fun θ w => by
+    simp only [T_clm, T_frame, add_apply, ContinuousLinearMap.smulRight_apply,
+      smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+      smul_eq_mul, mul_comm s_f w.2]
+  let N' : ℝ → Normal →L[ℝ] State := fun θ => N θ + (T_clm θ).comp (L θ)
+  have hN'_cont : Continuous N' := hN_cont.add (hT_clm_cont.clm_comp hL_cont)
+  have hN'_per : ∀ θ, N' (θ + 2 * Real.pi) = N' θ := fun θ => by
+    simp only [N', hN_per, hT_clm_per, hL_per]
+  have hN'_trans : ∀ (θ : ℝ) (v w : Normal), N' θ v + T_frame θ w = 0 → v = 0 ∧ w = 0 := by
+    intro θ v w hz
+    have hre : N θ v + (L θ v + w).1 • T_circ θ + ((L θ v + w).2 * s_f) • T_flow θ = 0 := by
+      have : N' θ v + T_frame θ w =
+          N θ v + (L θ v + w).1 • T_circ θ + ((L θ v + w).2 * s_f) • T_flow θ := by
+        simp only [N', add_apply, ContinuousLinearMap.comp_apply,
+          hT_clm_apply, T_frame, Prod.fst_add, Prod.snd_add, add_mul, add_smul]
+        abel
+      rwa [← this]
+    obtain ⟨hv0, h1, h2⟩ := hN_trans θ v (L θ v + w).1 ((L θ v + w).2 * s_f) hre
+    have hLv0 : L θ v = 0 := by rw [hv0, map_zero]
+    rw [hLv0, zero_add] at h1 h2
+    exact ⟨hv0, Prod.ext h1 ((mul_eq_zero.mp h2).resolve_right hs_f_pos.ne')⟩
+  have hN'_ode : ∀ θ v, ∃ V : ℝ → State,
+      V 0 = N' θ v ∧
+      (∀ t ∈ Icc 0 (ret.duration (par, γ θ)),
+        HasDerivAt V (fderiv ℝ (fun st => sys.speed (par, st)) (ret.path (par, γ θ) t) (V t)) t) ∧
+      V (ret.duration (par, γ θ)) = N' (Θ θ) (M.normalMat θ v) := by
+    intro θ v
+    obtain ⟨Vn, hVn0, hVn_ode, hVn_end⟩ := hflow_cocycle θ v
+    obtain ⟨Vt, hVt0, hVt_ode, hVt_end⟩ := hT_ode θ (L θ v)
+    let V : ℝ → State := fun t => Vn t + Vt t
+    refine ⟨V, ?_, ?_, ?_⟩
+    · simp only [V, hVn0, hVt0, N', add_apply, ContinuousLinearMap.comp_apply, hT_clm_apply]
+    · intro t ht
+      exact ((hVn_ode t ht).add (hVt_ode t ht)).congr_deriv (map_add _ _ _).symm
+    · have hC_eq :
+          (fderiv ℝ M.f₁ (θ, h θ) (0, v)) • T_circ (Θ θ) +
+          (-(fderiv ℝ (fun q => ret.duration (par, q)) (γ θ)
+            (fderiv ℝ (wc.chartMap p) (θ, h θ) (0, v)))) • T_flow (Θ θ) =
+          T_frame (Θ θ) (C θ v) := by
+        have hinv : s_f⁻¹ *
+            (-(fderiv ℝ (fun q => ret.duration (par, q)) (γ θ)
+              (fderiv ℝ (wc.chartMap p) (θ, h θ) (0, v)))) * s_f =
+            -(fderiv ℝ (fun q => ret.duration (par, q)) (γ θ)
+              (fderiv ℝ (wc.chartMap p) (θ, h θ) (0, v))) := by
+          field_simp [hs_f_pos.ne']
+        simp only [T_frame, C, c1_clm, c2_clm, ContinuousLinearMap.prod_apply,
+          smul_apply, neg_apply, ContinuousLinearMap.comp_apply,
+          ContinuousLinearMap.inr_apply, smul_eq_mul, hinv]
+      have hVn_end' : Vn (ret.duration (par, γ θ)) =
+          N (Θ θ) (M.normalMat θ v) + T_frame (Θ θ) (C θ v) := by
+        rw [hVn_end, add_assoc, hC_eq]
+      dsimp only [V]
+      rw [hVn_end', hVt_end]
+      simp only [N', add_apply, ContinuousLinearMap.comp_apply, hT_clm_apply]
+      have hT_add : T_frame (Θ θ) (C θ v) + T_frame (Θ θ) (B θ (L θ v)) =
+          T_frame (Θ θ) (B θ (L θ v) + C θ v) := by
+        rw [← hT_clm_apply, ← hT_clm_apply, ← hT_clm_apply, ← map_add, add_comm]
+      rw [add_assoc, hT_add, hL_eq θ v]
+  refine ⟨N', M.normalMat, B, s_f, M.ν, 3 * cyc.period / 4, 5 * cyc.period / 4,
+    hs_f_pos, M.hν_pos, M.hν_lt, by linarith [cyc.positive],
     fun θ => ⟨(env.hdur_bd (par, γ θ) (hγ_bd θ)).1.le, (env.hdur_bd (par, γ θ) (hγ_bd θ)).2.le⟩,
-    hN_cont, hN_per, fun θ v c₁ c₂ hz => hN_trans θ v c₁ c₂ (by simpa [E, par, γ] using hz), hflow_cocycle, hnh.1, hnh.2.1, fun hsd => by
+    hN'_cont, hN'_per, M.normalMat_continuous, M.normalMat_per, hB_cont, hB_per,
+    ⟨hN'_trans, hT_ode, hN'_ode⟩, hB_bd, hnh.1, hnh.2.1, fun hsd => by
       obtain ⟨vs, vu, hcs, hcu, hps, hpu, hdet, hms, hmu⟩ := hnh.2.2 hsd
       exact ⟨vs, vu, hcs, hcu, hps, hpu, hdet,
         fun θ => by change ∃ μ, _ ∧ _ = μ • vs (Θ θ); rw [hΘ_eq θ]; exact hms θ,

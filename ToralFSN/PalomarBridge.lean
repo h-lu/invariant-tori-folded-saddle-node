@@ -822,7 +822,8 @@ theorem canonical_normalization {sys : System} (cyc : Cycle sys) :
       raw₀.coord = canonCoord (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0)) ∧
       raw₀.fromCoord = canonFromCoord (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0)) ∧
       raw₀.slowInverse = Prod.snd ∧ SmoothNear raw₀.integral 0 ∧
-      FastData cyc (canonChart (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0))) raw₀) ∧
+      FastData cyc (canonChart (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0))) raw₀ ∧
+      ObservedAllReturns cyc (canonChart (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0))) raw₀) ∧
     (∀ {chart₀ : Chart} {raw₀ : Raw}, CanonicalFold cyc chart₀ raw₀ →
       ∃ (chart_b : Chart) (raw_b : Raw) (m_b : Sect → ℝ),
         FastData cyc chart_b raw_b ∧ SmoothNear raw_b.integral 0 ∧
@@ -834,6 +835,7 @@ theorem canonical_normalization {sys : System} (cyc : Cycle sys) :
         (∀ᶠ args in 𝓝 (0 : Sect),
           let pt := raw_b.point chart_b (sheet m_b args)
           raw_b.disp pt = 0 ∧ Real.log (1 + raw_b.dr pt) = args.1) ∧
+        (ObservedAllReturns cyc chart₀ raw₀ → ObservedAllReturns cyc chart_b raw_b) ∧
         ((fderiv ℝ (raw_b.drift chart_b m_b) 0 (axis 1)).1 ≠ 0 →
           ∃ (chart_n : Chart) (raw_n : Raw) (m_n : Sect → ℝ) (cf : Coeff),
             FastData cyc chart_n raw_n ∧
@@ -848,16 +850,33 @@ theorem canonical_normalization {sys : System} (cyc : Cycle sys) :
             (∀ vec, fderiv ℝ (raw_n.drift chart_n m_n) 0 vec = driftLinear cf vec) ∧
             HasDerivAt (deriv (fun xx => raw_n.drift chart_n m_n (axis xx)))
               (2 * cf.γ, 2 * cf.η) 0 ∧
+            (let c : ℝ := (fderiv ℝ (raw_b.drift chart_b m_b) 0 (axis 1)).2 /
+               (fderiv ℝ (raw_b.drift chart_b m_b) 0 (axis 1)).1
+             chart_n.test = chart_b.test ∧
+             chart_n.fast = chart_b.fast ∧
+             (∀ ms : ℝ × Plane, chart_n.slow ms =
+               ((chart_b.slow ms).1, (chart_b.slow ms).2 - c * (chart_b.slow ms).1)) ∧
+             (∀ arg : ℝ × Sect, chart_n.embed arg =
+               chart_b.embed (arg.1, (arg.2.1, (arg.2.2.1, arg.2.2.2 + c * arg.2.2.1)))) ∧
+             raw_n.coord = raw_b.coord ∧
+             raw_n.fromCoord = raw_b.fromCoord ∧
+             (∀ arg : ℝ × Plane, raw_n.slowInverse arg =
+               raw_b.slowInverse (arg.1, (arg.2.1, arg.2.2 + c * arg.2.1))) ∧
+             raw_n.disp = raw_b.disp ∧
+             raw_n.integral = raw_b.integral ∧
+             (∀ᶠ args in 𝓝 (0 : Sect),
+               m_n args = m_b (args.1, (args.2.1 + c * m_n args, args.2.2))) ∧
+             (ObservedAllReturns cyc chart_b raw_b → ObservedAllReturns cyc chart_n raw_n)) ∧
             (cf.simple → SimpleII cyc chart_n raw_n m_n cf))) := by
   constructor
-  · obtain ⟨raw₀, hc, hf, hs, hi, hfd⟩ := ToralFSN.Cycle.exists_canonFastData (toIntCycle cyc)
-    exact ⟨ofIntRaw raw₀, hc, hf, hs, hi, ofIntFastData hfd⟩
+  · obtain ⟨raw₀, hc, hf, hs, hi, hfd, hall⟩ := ToralFSN.Cycle.exists_canonFastData (toIntCycle cyc)
+    exact ⟨ofIntRaw raw₀, hc, hf, hs, hi, ofIntFastData hfd, hall⟩
   · intro chart₀ raw₀ hfold
     have hfold_int := toIntCanonicalFold hfold
-    obtain ⟨cb, rb, mb, hfd_b, hi_b, ht_b, hc_b, hfc_b, hd_b, hbi_b, hm_b, hr_b, hbd_b, hsh_b⟩ :=
+    obtain ⟨cb, rb, mb, hfd_b, hi_b, ht_b, hc_b, hfc_b, hd_b, hbi_b, hm_b, hr_b, hbd_b, hsh_b, hall_b⟩ :=
       ToralFSN.normalized_of_fold hfold_int
     refine ⟨ofIntChart cb, ofIntRaw rb, mb, ofIntFastData hfd_b, hi_b, ht_b, hc_b, hfc_b,
-      hd_b, hbi_b, hm_b, hr_b, hbd_b, hsh_b, fun hUx => ?_⟩
+      hd_b, hbi_b, hm_b, hr_b, hbd_b, hsh_b, hall_b, fun hUx => ?_⟩
     have hfold_b : ToralFSN.CanonicalFold (toIntCycle cyc) cb rb :=
       ⟨hfd_b, hi_b,
         by rw [hd_b]; exact hfold_int.disp0,
@@ -866,10 +885,10 @@ theorem canonical_normalization {sys : System} (cyc : Cycle sys) :
            rw [hd_b]; exact hfold_int.drr0,
         by rw [hd_b]; exact hfold_int.transSlow,
         by rw [hbi_b]; exact hfold_int.balanced⟩
-    obtain ⟨cn, rn, mn, cf, hfd_n, hfn, hbal_n, hm_n, hr_n, hbd_n, hsh_n, hlin_n, hq_n⟩ :=
+    obtain ⟨cn, rn, mn, cf, hfd_n, hfn, hbal_n, hm_n, hr_n, hbd_n, hsh_n, hlin_n, hq_n, hshear⟩ :=
       ToralFSN.shear_normalized hfold_b hm_b hr_b hbd_b hsh_b hUx
     exact ⟨ofIntChart cn, ofIntRaw rn, mn, ofIntCoeff cf, ofIntFastData hfd_n, hfn, hbal_n,
-      hm_n, hr_n, hbd_n, hsh_n, hlin_n, hq_n,
+      hm_n, hr_n, hbd_n, hsh_n, hlin_n, hq_n, hshear,
       fun hsimple => ⟨ofIntFastData hfd_n, hfn, hbal_n, hm_n, hr_n, hbd_n, hsh_n, hlin_n, hq_n, hsimple⟩⟩
 
 theorem theorem_2_2 {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}

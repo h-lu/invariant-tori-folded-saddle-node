@@ -28,9 +28,10 @@ project:
     theorem_2_2 proves, around one shared smooth local first return and
     fixed-point branch (shared within this third target), the fast divergence
     identity of eq. (2.2) on the cycle sheet, ordinary-branch asymptotics (2.7),
-    smoothness of S = log det DP (2.10), real-sign (a < 0) three real
+    smoothness of S = log det DP (2.10); for sufficiently small eps > 0
+    with (mu, eps) sufficiently near (0, 0), real-sign (a < 0) three real
     multipliers and unique nonempty compact invariant set in a fixed flow tube,
-    oscillatory-sign (a > 0) unique conjugate-pair crossing (2.11), orbit/period
+    and oscillatory-sign (a > 0) unique conjugate-pair crossing (2.11), orbit/period
     bounds and spectral asymptotics (2.12), first Lyapunov coefficient
     asymptotic (2.13) without assuming L != 0, and for L != 0 both embedded C^2
     invariant two-tori throughout wedge (2.14) with one-return 4D variational

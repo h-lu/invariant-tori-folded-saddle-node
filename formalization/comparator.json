@@ -1,0 +1,10 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ToralFSN.Palomar.fastCycle_div_integral",
+    "ToralFSN.Palomar.canonical_normalization",
+    "ToralFSN.Palomar.theorem_2_2"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

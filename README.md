@@ -1,6 +1,6 @@
 # Invariant Tori at a Folded Saddle-Node of Periodic Orbits
 
-[![Lean formal verification](https://github.com/h-lu/invariant-tori-folded-saddle-node/actions/workflows/lean.yml/badge.svg?branch=lean%2Fmain-theorem-20261223)](https://github.com/h-lu/invariant-tori-folded-saddle-node/actions/workflows/lean.yml?query=branch%3Alean%2Fmain-theorem-20261223)
+[![Lean formal verification](https://github.com/h-lu/invariant-tori-folded-saddle-node/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/h-lu/invariant-tori-folded-saddle-node/actions/workflows/lean.yml?query=branch%3Amain)
 
 **Haibo Lu** · Shanghai Institute of Technology
 
@@ -36,12 +36,12 @@ We construct and analyse the three-dimensional first-return map of the original 
 
 ## Lean 4 formalization
 
-Theorem 2.2 is formalized in Lean 4.36.0 in [`formalization/`](formalization/), with Mathlib pinned to an immutable revision. The proof covers the normalized simple type-II crossing, the real and oscillatory cases, the nondegenerate torus bifurcation, and the stated local uniqueness/count of invariant tori.
+The principal Theorem 2.2 is formalized in Lean 4.36.0, together with the fast divergence identity and coordinate normalization, in [`formalization/`](formalization/). It establishes the existence, bifurcation and local count of invariant tori in the original four-dimensional flow, including the shared return map and fixed-point branch, the nondegenerate wedge, and the exact local uniqueness/exclusion statement.
 
-- [`ToralFSN.theorem_2_2`](formalization/ToralFSN/MainTheorem.lean): unified theorem from normalized crossing data.
-- [`ToralFSN.theorem_2_2_from_cycle`](formalization/ToralFSN/MainTheorem.lean): obtains the normalized hypotheses from a reference fast cycle and proves the unified theorem.
-- The local independent rebuild and Comparator comparison of the complete theorem succeeded. The standalone Mathlib-only Challenge compares three targets: equation (2.2), the coordinate normalization of Section 2.1, and the full Theorem 2.2. All 97 audited declarations use only standard Lean axioms. The complete comparison passed Lean and con-ron (51,841 declarations), and nanoda checked 53,962 declarations. Official Palomar preflight and registration are separate; no independent human mathematical review is claimed.
-- Build and audit instructions, precise scope, and source attribution: [formalization README](formalization/README.md) and [reuse ledger](formalization/REUSE.md). The formalization sources are licensed Apache-2.0; the original paper retains its existing terms.
+- Three independent comparison targets: `ToralFSN.Palomar.fastCycle_div_integral`, `ToralFSN.Palomar.canonical_normalization`, and `ToralFSN.Palomar.theorem_2_2` ([Challenge](formalization/Challenge.lean), [Solution](formalization/Solution.lean), [Comparator configuration](formalization/comparator.json)).
+- The precisely aligned source and submission metadata passed independent semantic and submission-material review, with zero required corrections. The 98 audited declarations use only the standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`. This is the formalization of the principal theorem, not a claim that every result in the paper is formalized. See [scope and build details](formalization/README.md) and [reuse attribution](formalization/REUSE.md).
+- Standalone exact candidate: `9b6395fedb93e55febd0d9527aba720e7e229d36`. Official Palomar mechanical preflight and registration are separate from independent review.
+- Formalization sources: Apache-2.0. The original paper retains CC BY 4.0.
 
 ```sh
 cd formalization

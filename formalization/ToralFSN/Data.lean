@@ -62,7 +62,8 @@ structure FastData (cyc : Cycle sys) (chart : Chart) (raw : Raw) : Prop where
       raw.coord (path pair.2) = pt.2 + raw.disp pt ∧
       (raw.disp pt = 0 → raw.integral pt = integratedSlow sys pair.1.1 (chart.embed pair.1).2 pair.2 path)
 
-/-- (2.1)–(2.6), using the normalized coordinates chosen in §2.1.
+/-- Definition 2.1 (§2.2): §2.1-normalized coordinates (2.1)–(2.4) together with eq. (2.6)
+    (`a e β ≠ 0`, `ρ ≠ 0`); does not formalize (2.5) or (2.8).
     The drift coefficients are specified by derivatives, not by an unspecified remainder. -/
 structure SimpleII (cyc : Cycle sys) (chart : Chart) (raw : Raw) (m : Sect → ℝ) (cf : Coeff) : Prop where
   data : FastData cyc chart raw

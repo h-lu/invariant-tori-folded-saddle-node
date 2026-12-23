@@ -15,7 +15,7 @@ open Set Filter Topology
 open scoped ContDiff
 namespace ToralFSN
 
-/-! ### Section 1: Divergence-integral formula (2.2) along a fast periodic orbit -/
+/-! ### Section 1: First equation of (2.2) (fast divergence-integral formula) along a fast periodic orbit -/
 
 /-- Divergence of the fast vector field `X ↦ f(X, s, μ, 0)` at `X`. -/
 def fastDiv (sys : System) (μ : ℝ) (s : Plane) (X : Plane) : ℝ :=
@@ -72,7 +72,7 @@ private lemma eqOn_periodicize_fast {f : Plane → Plane} {Γ u₀ : ℝ → Pla
     · rw [htT_eq, show u₀ T = u₀ 0 by simpa only [zero_add] using hu_per 0, hΓ0, hclose]
     · exact heq_oo ⟨ht0, htT⟩
 
-/-- Equation (2.2): along a fast periodic orbit of period `T > 0` with transverse scalar section
+/-- First equation of (2.2) (`paper/cycles.tex`, lines 26–35): along a fast periodic orbit of period `T > 0` with transverse scalar section
 `(test, coord, fromCoord)` and scalar displacement `D`, `log (1 + D_r) = ∫₀ᵀ div_X f`. -/
 theorem fastCycle_div_integral {sys : System} {μ : ℝ} {s : Plane} {T r₀ : ℝ}
     {Γ : ℝ → Plane} {test coord : Plane → ℝ} {fromCoord : ℝ → Plane} {D : ℝ → ℝ}
@@ -265,7 +265,7 @@ theorem fastCycle_div_integral {sys : System} {μ : ℝ} {s : Plane} {T r₀ : �
     exact mul_right_cancel₀ hdet_ne (h1.symm.trans (h2.trans (by rw [hliouv])))
   exact ⟨hdet_eq, by rw [hdet_eq, Real.log_exp]⟩
 
-/-- Equation (2.2) instantiated along the normalized cycle surface of a `SimpleII` system. -/
+/-- First equation of (2.2) (fast divergence identity) instantiated along the normalized cycle surface of a `SimpleII` system. -/
 theorem SimpleII.divIntegral {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
     {m : Sect → ℝ} {cf : Coeff} (hyp : SimpleII cyc chart raw m cf) (ret : Return cyc chart) :
     ∀ᶠ args in 𝓝 (0 : Sect),
@@ -612,15 +612,25 @@ private lemma fastPath_eq {sys : System} {μ : ℝ} {s : Plane} {t : ℝ} {p q :
   rw [hu_t] at hu_eq
   exact hu_eq
 
-/-- Existence of a canonical `FastData` package (with smooth `raw.integral`) constructed directly
-from `Return` on the canonical orthogonal section chart of `cyc`. -/
+/-- Agreement of `raw.integral` with the fast-layer trajectory integral `∫₀^T g dt`
+at every nearby fast-layer return near `cyc.period` (not only on the cycle locus `D = 0`). -/
+def ObservedAllReturns {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw) : Prop :=
+  ∀ᶠ pair in 𝓝 ((0 : LayerArg), cyc.period), ∀ path,
+    fastPath sys pair.1.1 (chart.embed pair.1) pair.2 path → chart.test (path pair.2) = 0 →
+      raw.integral (raw.point chart pair.1) =
+        integratedSlow sys pair.1.1 (chart.embed pair.1).2 pair.2 path
+
+/-- Existence of a canonical `FastData` package (with smooth `raw.integral` agreeing with the
+trajectory integral at every nearby fast-layer return) constructed directly from `Return` on the
+canonical orthogonal section chart of `cyc`. -/
 theorem Cycle.exists_canonFastData {sys : System} (cyc : Cycle sys) :
     ∃ raw : Raw,
       raw.coord = canonCoord (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0)) ∧
       raw.fromCoord = canonFromCoord (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0)) ∧
       raw.slowInverse = Prod.snd ∧
       SmoothNear raw.integral 0 ∧
-      FastData cyc (canonChart (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0))) raw := by
+      FastData cyc (canonChart (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0))) raw ∧
+      ObservedAllReturns cyc (canonChart (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0))) raw := by
   set p₀ := cyc.orbit 0
   set v₀ := sys.fast (0, p₀, 0)
   set chart := canonChart p₀ v₀
@@ -641,13 +651,12 @@ theorem Cycle.exists_canonFastData {sys : System} (cyc : Cycle sys) :
     SmoothNear.comp (fn := toInput) (by change SmoothNear ret.K 0; exact ret.smooth) hto_sm
   have hdisp_sm : SmoothNear raw.disp 0 := hK_sm.mono fun _ hp => hp.fst
   have hint_sm : SmoothNear raw.integral 0 := hK_sm.mono fun _ hp => hp.snd
-  refine ⟨raw, rfl, rfl, rfl, hint_sm, hsc, ?_, ?_, ?_, ?_, ?_, hdisp_sm, ?_⟩
-  · change canonCoord p₀ v₀ p₀ = 0; unfold canonCoord; simp
-  · exact Eventually.of_forall fun _ => by unfold raw canonCoord; fun_prop
-  · exact Eventually.of_forall fun _ => by unfold raw canonFromCoord; fun_prop
-  · exact Eventually.of_forall fun X hcut => canon_recover hns_ne hcut
-  · exact Eventually.of_forall fun _ => rfl
-  · have hfr_t : Tendsto (fun pair : LayerArg × ℝ => (frozen pair.1, pair.2))
+  have hobs_all : ∀ᶠ pair in 𝓝 ((0 : LayerArg), cyc.period), ∀ path,
+      fastPath sys pair.1.1 (chart.embed pair.1) pair.2 path → chart.test (path pair.2) = 0 →
+        let pt := raw.point chart pair.1
+        raw.coord (path pair.2) = pt.2 + raw.disp pt ∧
+        raw.integral pt = integratedSlow sys pair.1.1 (chart.embed pair.1).2 pair.2 path := by
+    have hfr_t : Tendsto (fun pair : LayerArg × ℝ => (frozen pair.1, pair.2))
         (𝓝 (0, cyc.period)) (𝓝 (0, cyc.period)) := by
       have hc : Continuous (fun pair : LayerArg × ℝ => (frozen pair.1, pair.2)) := by unfold frozen; fun_prop
       exact hc.tendsto (0, cyc.period)
@@ -692,8 +701,7 @@ theorem Cycle.exists_canonFastData {sys : System} (cyc : Cycle sys) :
       change canonCoord p₀ v₀ (ret.path (frozen pair.1) pair.2).1 = pt.2 + (ret.K (toInput pt)).1
       rw [hto_eq, show pt.2 = pair.1.2.1 by rw [hpt_val]]
       exact h1
-    · intro _
-      change (ret.K (toInput pt)).2 = integratedSlow sys pair.1.1 (chart.embed pair.1).2 pair.2 path
+    · change (ret.K (toInput pt)).2 = integratedSlow sys pair.1.1 (chart.embed pair.1).2 pair.2 path
       rw [hto_eq, hint, hdur]
       change chartIntegral sys chart (pair.1.1, 0) (ret.path (frozen pair.1)) pair.2 = _
       rw [seg.pushIntegral hwin]
@@ -710,13 +718,26 @@ theorem Cycle.exists_canonFastData {sys : System} (cyc : Cycle sys) :
       change sys.slow ((pair.1.1, 0), (ret.path (frozen pair.1) t).1, (chart.embed pair.1).2) =
         sys.slow ((pair.1.1, 0), path t, (chart.embed pair.1).2)
       rw [het]
+  refine ⟨raw, rfl, rfl, rfl, hint_sm, ⟨hsc, ?_, ?_, ?_, ?_, ?_, hdisp_sm, ?_⟩, ?_⟩
+  · change canonCoord p₀ v₀ p₀ = 0; unfold canonCoord; simp
+  · exact Eventually.of_forall fun _ => by unfold raw canonCoord; fun_prop
+  · exact Eventually.of_forall fun _ => by unfold raw canonFromCoord; fun_prop
+  · exact Eventually.of_forall fun X hcut => canon_recover hns_ne hcut
+  · exact Eventually.of_forall fun _ => rfl
+  · exact hobs_all.mono fun _ h path hpath hcut =>
+      let ⟨h1, h2⟩ := h path hpath hcut; ⟨h1, fun _ => h2⟩
+  · exact hobs_all.mono fun _ h path hpath hcut => (h path hpath hcut).2
 
 /-- Deterministic canonical `Raw` data attached to any reference cycle `cyc`. -/
 def canonRaw {sys : System} (cyc : Cycle sys) : Raw := cyc.exists_canonFastData.choose
 
 theorem canonRaw_fastData {sys : System} (cyc : Cycle sys) :
     FastData cyc (canonChart (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0))) (canonRaw cyc) :=
-  cyc.exists_canonFastData.choose_spec.2.2.2.2
+  cyc.exists_canonFastData.choose_spec.2.2.2.2.1
+
+theorem canonRaw_observedAllReturns {sys : System} (cyc : Cycle sys) :
+    ObservedAllReturns cyc (canonChart (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0))) (canonRaw cyc) :=
+  cyc.exists_canonFastData.choose_spec.2.2.2.2.2
 
 theorem canonRaw_smoothIntegral {sys : System} (cyc : Cycle sys) :
     SmoothNear (canonRaw cyc).integral 0 :=
@@ -724,7 +745,7 @@ theorem canonRaw_smoothIntegral {sys : System} (cyc : Cycle sys) :
 
 /-! ### Section 3: Normalization of a simple type II fold into `SimpleII` coordinates -/
 
-/-- Nondegenerate fold & balance hypotheses (2.1)–(2.3) in raw fast-section coordinates. -/
+/-- Nondegenerate fold (2.1), balance `B(0) = 0`, and smooth `raw.integral` hypotheses in raw fast-section coordinates. -/
 structure CanonicalFold {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw) : Prop where
   data : FastData cyc chart raw
   smoothInt : SmoothNear raw.integral 0
@@ -833,7 +854,8 @@ theorem normalized_of_fold {sys : System} {cyc : Cycle sys} {chart : Chart} {raw
       HasDerivAt (deriv (fun xx => m (axis xx))) (-1) 0 ∧
       (∀ᶠ args in 𝓝 (0 : Sect),
         let pt := raw_new.point chart_new (sheet m args)
-        raw_new.disp pt = 0 ∧ Real.log (1 + raw_new.dr pt) = args.1) := by
+        raw_new.disp pt = 0 ∧ Real.log (1 + raw_new.dr pt) = args.1) ∧
+      (ObservedAllReturns cyc chart raw → ObservedAllReturns cyc chart_new raw_new) := by
   set drr₀ := fderiv ℝ raw.dr 0 (0, 1)
   have hdrr₀ : drr₀ ≠ 0 := hf.drr0
   have hdr0_eq : raw.dr ((0, 0), 0) = 0 := hf.dr0
@@ -1492,7 +1514,32 @@ theorem normalized_of_fold {sys : System} {cyc : Cycle sys} {chart : Chart} {raw
       simp only [Raw.point, Raw.label, raw_new, chart_new, sheet, hco.1]
     rw [hpt_eq]
     exact ⟨hms, sub_eq_zero.mp hrs⟩
-  exact ⟨chart_new, raw_new, m, hfast_new, hf.smoothInt, rfl, rfl, rfl, rfl, rfl, hm_sm, hm_rim, hm_curv, honSheet⟩
+  exact ⟨chart_new, raw_new, m, hfast_new, hf.smoothInt, rfl, rfl, rfl, rfl, rfl, hm_sm, hm_rim, hm_curv, honSheet,
+    fun hall => by
+      have hsc_new : SectionChart cyc chart_new := hfast_new.coordinates
+      have hc_emb : ContinuousAt (fun pair : LayerArg × ℝ => (pair.1.1, chart_new.embed pair.1)) (0, cyc.period) :=
+        continuous_fst.fst.continuousAt.prodMk
+          (hsc_new.embed.atBase.continuousAt.comp_of_eq continuous_fst.continuousAt rfl)
+      have hemb_new_t : Tendsto (fun pair : LayerArg × ℝ => (pair.1.1, chart_new.embed pair.1))
+          (𝓝 (0, cyc.period)) (𝓝 ((0 : ℝ), cyc.ref 0)) :=
+        hc_emb.tendsto.trans (by simp [hsc_new.through])
+      have hc_read : ContinuousAt (fun pair : LayerArg × ℝ => chart.read (pair.1.1, chart_new.embed pair.1))
+          (0, cyc.period) :=
+        hf.data.coordinates.smoothRead.atBase.continuousAt.comp_of_eq hc_emb (by simp [hsc_new.through])
+      have harg_old_t : Tendsto (fun pair : LayerArg × ℝ =>
+          ((pair.1.1, chart.read (pair.1.1, chart_new.embed pair.1)), pair.2))
+          (𝓝 (0, cyc.period)) (𝓝 ((0 : LayerArg), cyc.period)) :=
+        ((continuous_fst.fst.continuousAt.prodMk hc_read).prodMk continuous_snd.continuousAt).tendsto.trans
+          (by simp [hsc_new.through, hf.data.coordinates.read_zero])
+      filter_upwards [hemb_new_t.eventually hf.data.coordinates.right,
+        (continuous_fst.tendsto ((0 : LayerArg), cyc.period)).eventually hsc_new.onCut,
+        harg_old_t.eventually hall] with pair hr_old hc_new hall_old path hpath hcut
+      let arg_old : LayerArg := (pair.1.1, chart.read (pair.1.1, chart_new.embed pair.1))
+      have hemb_eq : chart.embed arg_old = chart_new.embed pair.1 := hr_old hc_new
+      have hpt_eq : raw.point chart arg_old = raw_new.point chart_new pair.1 := by
+        simp only [Raw.point, Raw.label, raw_new, hemb_eq]; rfl
+      have h1 := hall_old path (by rwa [hemb_eq]) hcut
+      rwa [hpt_eq, hemb_eq] at h1⟩
 
 /-- §2.1 shear `z' = z - (V_x(0)/U_x(0)) y`: kills `V_x(0)` while preserving (2.1)–(2.3)
 and produces the intrinsic drift coefficients `cf : Coeff` from actual derivatives. -/
@@ -1517,7 +1564,20 @@ theorem shear_normalized {sys : System} {cyc : Cycle sys} {chart₀ : Chart} {ra
         let pt := raw_n.point chart_n (sheet m_n args)
         raw_n.disp pt = 0 ∧ Real.log (1 + raw_n.dr pt) = args.1) ∧
       (∀ vec, fderiv ℝ (raw_n.drift chart_n m_n) 0 vec = driftLinear cf vec) ∧
-      HasDerivAt (deriv (fun xx => raw_n.drift chart_n m_n (axis xx))) (2 * cf.γ, 2 * cf.η) 0 := by
+      HasDerivAt (deriv (fun xx => raw_n.drift chart_n m_n (axis xx))) (2 * cf.γ, 2 * cf.η) 0 ∧
+      let c : ℝ := (fderiv ℝ (raw₀.drift chart₀ m₀) 0 (axis 1)).2 /
+        (fderiv ℝ (raw₀.drift chart₀ m₀) 0 (axis 1)).1
+      chart_n.test = chart₀.test ∧
+      chart_n.fast = chart₀.fast ∧
+      (∀ ms : ℝ × Plane, chart_n.slow ms = ((chart₀.slow ms).1, (chart₀.slow ms).2 - c * (chart₀.slow ms).1)) ∧
+      (∀ arg : ℝ × Sect, chart_n.embed arg = chart₀.embed (arg.1, (arg.2.1, (arg.2.2.1, arg.2.2.2 + c * arg.2.2.1)))) ∧
+      raw_n.coord = raw₀.coord ∧
+      raw_n.fromCoord = raw₀.fromCoord ∧
+      (∀ arg : ℝ × Plane, raw_n.slowInverse arg = raw₀.slowInverse (arg.1, (arg.2.1, arg.2.2 + c * arg.2.1))) ∧
+      raw_n.disp = raw₀.disp ∧
+      raw_n.integral = raw₀.integral ∧
+      (∀ᶠ args in 𝓝 (0 : Sect), m_n args = m₀ (args.1, (args.2.1 + c * m_n args, args.2.2))) ∧
+      (ObservedAllReturns cyc chart₀ raw₀ → ObservedAllReturns cyc chart_n raw_n) := by
   let c : ℝ := (fderiv ℝ (raw₀.drift chart₀ m₀) 0 (axis 1)).2 /
     (fderiv ℝ (raw₀.drift chart₀ m₀) 0 (axis 1)).1
   let M_c : Plane →L[ℝ] Plane :=
@@ -1853,7 +1913,26 @@ theorem shear_normalized {sys : System} {cyc : Cycle sys} {chart₀ : Chart} {ra
     have he : deriv (deriv (fun xx => raw_n.drift chart_n m_n (axis xx))) 0 = (2 * cf.γ, 2 * cf.η) :=
       Prod.ext (by dsimp only [cf, d2]; ring) (by dsimp only [cf, d2]; ring)
     rwa [he] at hd
-  exact ⟨chart_n, raw_n, m_n, cf, hfast_n, hfold_n, hbal_n, hm_n_sm, hm_n_rim, hm_n_bend, hm_n_sheet, hlin, hquad⟩
+  refine ⟨chart_n, raw_n, m_n, cf, hfast_n, hfold_n, hbal_n, hm_n_sm, hm_n_rim, hm_n_bend, hm_n_sheet, hlin, hquad,
+    rfl, rfl,
+    fun ms => Prod.ext rfl (by simp [chart_n, M_c, c]),
+    fun arg => by simp [chart_n, M_ci, c],
+    rfl, rfl,
+    fun arg => by simp [raw_n, M_ci, c],
+    rfl, rfl,
+    hm_g.solves.mono fun _ h => sub_eq_zero.mp h,
+    fun hall => by
+      have hpair_t : Tendsto (fun pair : LayerArg × ℝ =>
+          ((pair.1.1, (pair.1.2.1, M_ci pair.1.2.2)), pair.2)) (𝓝 (0, cyc.period)) (𝓝 (0, cyc.period)) := by
+        have hc : Continuous (fun pair : LayerArg × ℝ =>
+            ((pair.1.1, (pair.1.2.1, M_ci pair.1.2.2)), pair.2)) :=
+          (continuous_fst.fst.prodMk (continuous_fst.snd.fst.prodMk
+            (M_ci.continuous.comp continuous_fst.snd.snd))).prodMk continuous_snd
+        exact (hc.tendsto (0, cyc.period)).trans (by
+          change 𝓝 ((0, (0, M_ci 0)), cyc.period) ≤ 𝓝 (0, cyc.period)
+          rw [map_zero]; rfl)
+      filter_upwards [hpair_t.eventually hall] with pair hall_old path hpath hcut
+      exact hall_old path hpath hcut⟩
 
 /-- Bundle holding the base normalized coordinates `(chart, raw, m)` from `normalized_of_fold`. -/
 structure FoldBase {sys : System} (cyc : Cycle sys) where
@@ -1893,7 +1972,7 @@ def foldBaseNorm {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
     smoothM := hs.2.2.2.2.2.2.2.1
     rim := hs.2.2.2.2.2.2.2.2.1
     bend := hs.2.2.2.2.2.2.2.2.2.1
-    onSheet := hs.2.2.2.2.2.2.2.2.2.2 }
+    onSheet := hs.2.2.2.2.2.2.2.2.2.2.1 }
 
 /-- Bundle holding the fully normalized (base + §2.1 shear) coordinates and intrinsic `cf`. -/
 structure FoldSheared {sys : System} (cyc : Cycle sys) where
@@ -1914,31 +1993,21 @@ structure FoldSheared {sys : System} (cyc : Cycle sys) where
   linear : ∀ vec, fderiv ℝ (raw.drift chart m) 0 vec = driftLinear cf vec
   quadratic : HasDerivAt (deriv (fun xx => raw.drift chart m (axis xx))) (2 * cf.γ, 2 * cf.η) 0
 
+theorem foldSheared_of_base {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
+    (hf : CanonicalFold cyc chart raw)
+    (hUx : (fderiv ℝ ((foldBaseNorm hf).raw.drift (foldBaseNorm hf).chart (foldBaseNorm hf).m)
+      0 (axis 1)).1 ≠ 0) : Nonempty (FoldSheared cyc) := by
+  let b := foldBaseNorm hf
+  obtain ⟨cn, rn, m, cf, hfd, hfn, hbal, hms, hrim, hbend, hsh, hlin, hquad, _⟩ :=
+    shear_normalized b.fold b.smoothM b.rim b.bend b.onSheet hUx
+  exact ⟨⟨cn, rn, m, cf, hfd, hfn, hbal, hms, hrim, hbend, hsh, hlin, hquad⟩⟩
+
 /-- Deterministic sheared normalization of a canonical fold with `U_x(0) ≠ 0`. -/
 def foldShearedNorm {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
     (hf : CanonicalFold cyc chart raw)
     (hUx : (fderiv ℝ ((foldBaseNorm hf).raw.drift (foldBaseNorm hf).chart (foldBaseNorm hf).m)
       0 (axis 1)).1 ≠ 0) : FoldSheared cyc :=
-  let b := foldBaseNorm hf
-  let h := shear_normalized b.fold b.smoothM b.rim b.bend b.onSheet hUx
-  let cn := h.choose
-  let rn := h.choose_spec.choose
-  let m := h.choose_spec.choose_spec.choose
-  let cf := h.choose_spec.choose_spec.choose_spec.choose
-  let hs := h.choose_spec.choose_spec.choose_spec.choose_spec
-  { chart := cn
-    raw := rn
-    m := m
-    cf := cf
-    data := hs.1
-    fold := hs.2.1
-    balanced := hs.2.2.1
-    smoothM := hs.2.2.2.1
-    rim := hs.2.2.2.2.1
-    bend := hs.2.2.2.2.2.1
-    onSheet := hs.2.2.2.2.2.2.1
-    linear := hs.2.2.2.2.2.2.2.1
-    quadratic := hs.2.2.2.2.2.2.2.2 }
+  (foldSheared_of_base hf hUx).some
 
 /-- Non-vacuous Definition 2.1 (simple type II crossing) stated purely for a reference cycle
 `cyc : Cycle sys` using its canonical orthogonal section and the §2.1 coordinate normalization. -/

@@ -15,7 +15,7 @@ namespace ToralFSN
 
 set_option linter.unusedSectionVars false
 
-/-- Scaled parameter curve (4.10): `ε = δ^2`, `μ = μ_*(δ^2) + δ^2 v`. -/
+/-- Scaled parameter curve (4.8): `ε = δ^2`, `μ = μ_*(δ^2) + δ^2 v`. -/
 def scaledPar (crit : ℝ → ℝ) (v δ : ℝ) : Params := (crit (δ ^ 2) + δ ^ 2 * v, δ ^ 2)
 
 /-- Scaled shift into the return input space (5.1). -/
@@ -341,7 +341,7 @@ theorem scaledFx_deriv {K : Input → Sect} {m : Sect → ℝ} {cf : Coeff}
   exact hfin.congr_of_eventuallyEq (Eventually.of_forall fun ε => by
     simp only [modulusSq, sumAt, sigma, prodAt, rem, divided, parEps]; ring)
 
-/-- Expansion (4.11) of `F_x` along the scaled parameter curve. -/
+/-- Expansion (4.9) of `F_x` along the scaled parameter curve. -/
 theorem scaledFx_expansion {K : Input → Sect} {m : Sect → ℝ} {cf : Coeff}
     {branch : Params → Sect} {rate : Params → ℝ} {crit : ℝ → ℝ}
     (red : Reduction K m cf branch rate) (hc : Critical (logPair K branch rate) crit) (v : ℝ) :

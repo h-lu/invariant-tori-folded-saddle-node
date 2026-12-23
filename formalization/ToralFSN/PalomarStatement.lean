@@ -178,7 +178,15 @@ def sheet (m : Sect → ℝ) (args : Sect) : LayerArg := (args.2.2, args.1, m ar
 /-- Embedding `(x, z, μ) ↦ ((μ, 0), (x, m(x, z, μ), z))` into full input space. -/
 def surface (m : Sect → ℝ) (args : Sect) : Input := ((args.2.2, 0), args.1, m args, args.2.1)
 
-/-- Raw scalar coordinate `r`, layer displacement `D(r, s, μ)`, and unaveraged drift `B(r, s, μ)`. -/
+/-- Raw scalar coordinate `r`, layer displacement `D(r, s, μ)`, and candidate unaveraged drift map
+`B(r, s, μ)`. No smoothness is required on `raw.integral` by `Raw` or `FastData` itself: in
+`FastData.observed`, `raw.integral` is required to agree with the trajectory integral `∫₀^T g dt`
+on the cycle locus `D = 0` (`paper/cycles.tex`, lines 26–35 and 51–66; lines 115–117 note that
+eq. (2.9) requires no extension off `M_μ`, and in `SimpleII` on-sheet smoothness follows from
+return matching). Smoothness of `raw.integral` is supplied by `SmoothNear raw₀.integral 0` in the
+canonical existence conjunct of `canonical_normalization`, or assumed via `CanonicalFold.smoothInt`
+for arbitrary normalization inputs; `ObservedAllReturns` strengthens observation to agreement with
+`∫₀^T g dt` at every nearby fast-layer return. -/
 structure Raw where
   coord : Plane → ℝ
   fromCoord : ℝ → Plane
@@ -201,7 +209,10 @@ def Raw.drift (raw : Raw) (chart : Chart) (m : Sect → ℝ) (args : Sect) : Pla
   let pt := raw.point chart (sheet m args)
   chart.push pt.1 (raw.integral pt)
 
-/-- Fast-layer (`ε = 0`) section return data matching `D` and `B` to first hits near `T₀`. -/
+/-- Fast-layer (`ε = 0`) section return data matching `D` to every nearby return near `T₀` and
+encoding the second equation of (2.2) (`B = ∫₀^T g dt`) as an observational condition on the cycle
+locus `D = 0` (`paper/cycles.tex`, lines 26–35 and 115–117), without imposing smoothness or
+off-locus values on `raw.integral` (see `ObservedAllReturns` for all nearby returns). -/
 structure FastData {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw) : Prop where
   coordinates : SectionChart cyc chart
   origin : raw.coord (cyc.orbit 0) = 0
@@ -215,6 +226,14 @@ structure FastData {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw) 
       let pt := raw.point chart pair.1
       raw.coord (path pair.2) = pt.2 + raw.disp pt ∧
       (raw.disp pt = 0 → raw.integral pt = integratedSlow sys pair.1.1 (chart.embed pair.1).2 pair.2 path)
+
+/-- Agreement of `raw.integral` with the fast-layer trajectory integral `∫₀^T g dt`
+at every nearby fast-layer return near `cyc.period` (not only on the cycle locus `D = 0`). -/
+def ObservedAllReturns {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw) : Prop :=
+  ∀ᶠ pair in 𝓝 ((0 : LayerArg), cyc.period), ∀ path,
+    fastPath sys pair.1.1 (chart.embed pair.1) pair.2 path → chart.test (path pair.2) = 0 →
+      raw.integral (raw.point chart pair.1) =
+        integratedSlow sys pair.1.1 (chart.embed pair.1).2 pair.2 path
 
 /-- Nondegenerate fold (2.1) and balance `B(0) = 0` in raw fast-section coordinates. -/
 structure CanonicalFold {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw) : Prop where
@@ -246,7 +265,10 @@ def Coeff.simple (cf : Coeff) : Prop := cf.a * cf.e * cf.β ≠ 0 ∧ cf.rho ≠
 def driftLinear (cf : Coeff) (vec : Sect) : Plane :=
   (-cf.a * vec.1 + cf.e * vec.2.1 + cf.p * vec.2.2, cf.β * vec.2.1 + cf.q * vec.2.2)
 
-/-- Definition 2.1: simple type II crossing data (2.1)–(2.6) in §2.1-normalized coordinates. -/
+/-- Definition 2.1 (§2.2): simple type II crossing hypothesis in §2.1-normalized coordinates
+(eqs. (2.1)–(2.4)) together with the algebraic nondegeneracy criteria of eq. (2.6)
+(`a e β ≠ 0`, `ρ ≠ 0`); does not formalize the desingularized slow flow (2.5) or the
+centre-graph stability exchange (2.8). -/
 structure SimpleII {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw)
     (m : Sect → ℝ) (cf : Coeff) : Prop where
   data : FastData cyc chart raw
@@ -414,35 +436,52 @@ def CountBox (branch : Params → Sect) (r₀ : ℝ) (par : Params) : Set Sect :
   {q : Sect | |(q - branch par).1| < r₀ * Real.sqrt par.2 ∧
     ‖(q - branch par).2‖ < r₀ * par.2}
 
-/-- Normal hyperbolicity of the suspended two-torus along the 4D variational flow, with
-`stableDim` contracting normal directions and `2 - stableDim` expanding normal directions. -/
+/-- One-return 4D variational normal hyperbolicity of the suspended two-torus at a fixed wedge
+parameter: a continuous `2π`-periodic invariant splitting `ℝ⁴ = N(θ) ⊕ T(θ)` in an adapted frame
+along `chart.embed (par.1, γ θ)` into a 2D normal bundle `N` and the 2D torus tangent bundle `T`
+(spanned by `∂_θ (chart.embed (par.1, γ θ))` and `s_f • sys.speed`), transported over each full
+return duration `τ(θ) ∈ [τLo, τHi]` (`0 < τLo`), with two-sided tangent bounds
+`(1 - ν / 4) ‖w‖ ≤ ‖B θ w‖ ≤ (1 + ν / 4) ‖w‖` strictly dominated by normal contraction
+`≤ 1 - ν / 2` (`stableDim` directions) and normal expansion `≥ 1 + ν / 2`
+(`2 - stableDim` directions). Together with compactness of the torus and uniform return-time
+bounds, this implies full-time dominated normal hyperbolicity for each fixed wedge parameter. -/
 def TorusNormalHyperbolicity {sys : System} {cyc : Cycle sys} (chart : Chart)
     (ret : LocalReturn cyc chart) (par : Params) (γ : ℝ → Sect) (Θ : ℝ → ℝ)
     (stableDim : ℕ) : Prop :=
-  ∃ (N : ℝ → Normal →L[ℝ] State) (A : ℝ → Normal →L[ℝ] Normal) (ν τLo τHi : ℝ),
-    0 < ν ∧ ν < 1 / 2 ∧ 0 < τLo ∧
+  ∃ (N : ℝ → Normal →L[ℝ] State) (A B : ℝ → Normal →L[ℝ] Normal) (s_f ν τLo τHi : ℝ),
+    0 < s_f ∧ 0 < ν ∧ ν < 1 / 2 ∧ 0 < τLo ∧
     (∀ θ, τLo ≤ ret.duration (par, γ θ) ∧ ret.duration (par, γ θ) ≤ τHi) ∧
     Continuous N ∧ (∀ θ, N (θ + 2 * Real.pi) = N θ) ∧
-    (∀ (θ : ℝ) (v : Normal) (c₁ c₂ : ℝ),
-      N θ v + c₁ • fderiv ℝ (fun q => chart.embed (par.1, q)) (γ θ) (deriv γ θ) +
-        c₂ • sys.speed (par, chart.embed (par.1, γ θ)) = 0 → v = 0 ∧ c₁ = 0 ∧ c₂ = 0) ∧
-    (∀ θ v, ∃ (V : ℝ → State) (c₁ c₂ : ℝ),
-      V 0 = N θ v ∧
-      (∀ t ∈ Icc 0 (ret.duration (par, γ θ)),
-        HasDerivAt V (fderiv ℝ (fun st => sys.speed (par, st)) (ret.path (par, γ θ) t) (V t)) t) ∧
-      V (ret.duration (par, γ θ)) = N (Θ θ) (A θ v) +
-        c₁ • fderiv ℝ (fun q => chart.embed (par.1, q)) (γ (Θ θ)) (deriv γ (Θ θ)) +
-        c₂ • sys.speed (par, chart.embed (par.1, γ (Θ θ)))) ∧
+    Continuous A ∧ (∀ θ, A (θ + 2 * Real.pi) = A θ) ∧
+    Continuous B ∧ (∀ θ, B (θ + 2 * Real.pi) = B θ) ∧
+    (let T_frame : ℝ → Normal → State := fun θ w =>
+       w.1 • fderiv ℝ (fun q => chart.embed (par.1, q)) (γ θ) (deriv γ θ) +
+       (w.2 * s_f) • sys.speed (par, chart.embed (par.1, γ θ))
+     (∀ (θ : ℝ) (v w : Normal), N θ v + T_frame θ w = 0 → v = 0 ∧ w = 0) ∧
+     (∀ θ w, ∃ V : ℝ → State,
+       V 0 = T_frame θ w ∧
+       (∀ t ∈ Icc 0 (ret.duration (par, γ θ)),
+         HasDerivAt V (fderiv ℝ (fun st => sys.speed (par, st)) (ret.path (par, γ θ) t) (V t)) t) ∧
+       V (ret.duration (par, γ θ)) = T_frame (Θ θ) (B θ w)) ∧
+     (∀ θ v, ∃ V : ℝ → State,
+       V 0 = N θ v ∧
+       (∀ t ∈ Icc 0 (ret.duration (par, γ θ)),
+         HasDerivAt V (fderiv ℝ (fun st => sys.speed (par, st)) (ret.path (par, γ θ) t) (V t)) t) ∧
+       V (ret.duration (par, γ θ)) = N (Θ θ) (A θ v))) ∧
+    (∀ θ w, (1 - ν / 4) * ‖w‖ ≤ ‖B θ w‖ ∧ ‖B θ w‖ ≤ (1 + ν / 4) * ‖w‖) ∧
     (stableDim = 2 → ∀ θ v, ‖A θ v‖ ≤ (1 - ν / 2) * ‖v‖) ∧
     (stableDim = 0 → ∀ θ v, (1 + ν / 2) * ‖v‖ ≤ ‖A θ v‖) ∧
-    (stableDim = 1 → ∃ (vs vu : ℝ → Normal),
-      Continuous vs ∧ Continuous vu ∧
-      (∀ θ, vs (θ + 2 * Real.pi) = vs θ) ∧ (∀ θ, vu (θ + 2 * Real.pi) = vu θ) ∧
-      (∀ θ, 3 / 4 ≤ |(vs θ).1 * (vu θ).2 - (vs θ).2 * (vu θ).1|) ∧
-      (∀ θ, ∃ μ : ℝ, |μ| ≤ 1 - ν / 2 ∧ A θ (vs θ) = μ • vs (Θ θ)) ∧
-      (∀ θ, ∃ μ : ℝ, 1 + ν / 2 ≤ μ ∧ A θ (vu θ) = μ • vu (Θ θ)))
+    (stableDim = 1 →
+      ∃ (vs vu : ℝ → Normal),
+        Continuous vs ∧ Continuous vu ∧
+        (∀ θ, vs (θ + 2 * Real.pi) = vs θ) ∧
+        (∀ θ, vu (θ + 2 * Real.pi) = vu θ) ∧
+        (∀ θ, 3 / 4 ≤ |(vs θ).1 * (vu θ).2 - (vs θ).2 * (vu θ).1|) ∧
+        (∀ θ, ∃ μ : ℝ, |μ| ≤ 1 - ν / 2 ∧ A θ (vs θ) = μ • vs (Θ θ)) ∧
+        (∀ θ, ∃ μ : ℝ, 1 + ν / 2 ≤ μ ∧ A θ (vu θ) = μ • vu (Θ θ)))
 
-/-- Branch, uniqueness, eq. (2.7), eq. (2.2) on the sheet, and smoothness of `S` (2.10). -/
+/-- Branch, uniqueness, ordinary-branch asymptotics (2.7), fast divergence identity of eq. (2.2)
+on the cycle sheet, and smoothness of `S` (2.10). -/
 def BranchConclusion {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw)
     (m : Sect → ℝ) (cf : Coeff) (ret : LocalReturn cyc chart) (branch : Params → Sect) : Prop :=
   (∀ᶠ args in 𝓝 (0 : Sect),
@@ -470,7 +509,11 @@ def RealSignConclusion {sys : System} {chart : Chart} (cyc : Cycle sys)
         (points ⊆ region ∧ IsCompact points ∧ points.Nonempty ∧ Invariant sys par points) ↔
           points = ret.support (par, branch par))
 
-/-- Nondegenerate oscillatory (`a > 0`, `L ≠ 0`) torus existence (2.14) and exact count (2.15). -/
+/-- Nondegenerate oscillatory (`a > 0`, `L ≠ 0`) torus existence (2.14) with one-return 4D
+variational dominated normal hyperbolicity and exact local `C¹` torus count (2.15). Note: extra
+geometric regularity of the circle parametrization `γ`, `Θ` and local section-ball validity
+(`WedgeCircleData`, `WedgeTorusData`) are established internally in `Solution` without adding
+public fields here. -/
 def NondegenerateToriConclusion {sys : System} (cyc : Cycle sys) (chart : Chart) (cf : Coeff)
     (ret : LocalReturn cyc chart) (branch : Params → Sect) (crit : ℝ → ℝ) : Prop :=
   ∃ (region : Set State) (rad ε₀ c₀ r₀ C_sh : ℝ) (torusParam : Params → ℝ × ℝ → State)

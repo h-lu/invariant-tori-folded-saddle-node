@@ -1418,7 +1418,7 @@ theorem firstLyapunov_eq_of_centreParam {F : Sect → Sect} {u₀ : Sect} {lam c
   rw [hc3_eq]; congr 1
   dsimp only [B, C]; ring
 
-/-! ### Part 3: §5.4 Step 1 (`ψ`, `C_*`, eqs. (5.13)–(5.14)) and Steps 2–3 (`κ`, eq. (5.16), (2.13)) -/
+/-! ### Part 3: §5.4 Step 1 (`ψ`, `C_*`, eqs. (5.13)–(5.15)) and Steps 2–3 (`κ`, eq. (5.17), (2.13)) -/
 
 /-- Complete §5.4 Lyapunov coefficient data and equation (2.13). -/
 structure LyapunovData {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
@@ -1557,7 +1557,7 @@ private lemma lyapunov_B1_psi {sys : System} {cyc : Cycle sys} {chart : Chart} {
     rwa [hd_val] at hdψ
   exact ⟨ψ, hψ.contDiff, hψ.solves, hψ_z, hψ_dI⟩
 
-/-- Step 1b of §5.4: compute `C₁` derivatives and `C_*(I, p) = C₁((I, ψ(I, p)), p)` (eq. (5.13)). -/
+/-- Step 1b of §5.4: compute `C₁` derivatives and `C_*(I, p) = C₁((I, ψ(I, p)), p)` (eq. (5.14)). -/
 private lemma lyapunov_C1_Cstar {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
     {m : Sect → ℝ} {cf : Coeff} {branch : Params → Sect} {rate : Params → ℝ} {crit : ℝ → ℝ}
     (hyp : SimpleII cyc chart raw m cf) (ret : Return cyc chart)
@@ -1738,7 +1738,7 @@ private lemma lyapunov_C1_Cstar {sys : System} {cyc : Cycle sys} {chart : Chart}
     rwa [hlin] at hcomp
   exact ⟨hCstar_cd, hCstar_dI⟩
 
-/-- Step 1c of §5.4: eq. (5.14), `C_*(0, (ν, δ)) = ν H(ν, δ²)` with `H(0, 0) = ρ`. -/
+/-- Step 1c of §5.4: eq. (5.15), `C_*(0, (ν, δ)) = ν H(ν, δ²)` with `H(0, 0) = ρ`. -/
 private lemma lyapunov_H_param {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
     {m : Sect → ℝ} {cf : Coeff} {branch : Params → Sect} {rate : Params → ℝ} {crit : ℝ → ℝ}
     (hyp : SimpleII cyc chart raw m cf) (ret : Return cyc chart)
@@ -2296,7 +2296,7 @@ private lemma lyapunov_exactAtDelta_conj {sys : System} {cyc : Cycle sys} {chart
     ((hQt.prodMk_nhds hgsc'_t).eventually hlip_S)).trans hQ_O).congr'
     (hQ_to.mono fun z hz => by dsimp only; rw [← hz]) (Eventually.of_forall fun _ => rfl)
 
-/-- Step 3a of §5.4: exact formula (5.16) and uniqueness of `firstLyapunovVal` at a single `δ ≠ 0`. -/
+/-- Step 3a of §5.4: exact formula (5.17) and uniqueness of `firstLyapunovVal` at a single `δ ≠ 0`. -/
 private lemma lyapunov_exactAtDelta {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
     {m : Sect → ℝ} {cf : Coeff} {branch : Params → Sect} {rate : Params → ℝ} {crit : ℝ → ℝ}
     (hyp : SimpleII cyc chart raw m cf) (ret : Return cyc chart)

@@ -1,5 +1,7 @@
 # Invariant Tori at a Folded Saddle-Node of Periodic Orbits
 
+[![Lean formal verification](https://github.com/h-lu/invariant-tori-folded-saddle-node/actions/workflows/lean.yml/badge.svg?branch=lean%2Fmain-theorem-20261223)](https://github.com/h-lu/invariant-tori-folded-saddle-node/actions/workflows/lean.yml?query=branch%3Alean%2Fmain-theorem-20261223)
+
 **Haibo Lu** · Shanghai Institute of Technology
 
 [Read the paper (PDF, 36 pages)](toral-fsn-g3.pdf) · [Complete source and supplementary materials](toral-fsn-author-source.zip)
@@ -31,6 +33,21 @@ We construct and analyse the three-dimensional first-return map of the original 
 ![Lifting an invariant circle to an invariant torus](figures/circle-lift.png)
 
 *Figure 2 (schematic).* An invariant circle in the three-dimensional return section is transported by the flow through a full fast cycle; identifying the ends gives the two-torus.
+
+## Lean 4 formalization
+
+Theorem 2.2 is formalized in Lean 4.36.0 in [`formalization/`](formalization/), with Mathlib pinned to an immutable revision. The proof covers the normalized simple type-II crossing, the real and oscillatory cases, the nondegenerate torus bifurcation, and the stated local uniqueness/count of invariant tori.
+
+- [`ToralFSN.theorem_2_2`](formalization/ToralFSN/MainTheorem.lean): unified theorem from normalized crossing data.
+- [`ToralFSN.theorem_2_2_from_cycle`](formalization/ToralFSN/MainTheorem.lean): obtains the normalized hypotheses from a reference fast cycle and proves the unified theorem.
+- The local independent rebuild succeeded; 93 audited declarations use only standard Lean axioms. The independent kernel replay accepted 51,797 declarations. The current Comparator challenge independently compares five local return-map statements, **not** the complete theorem statement. No Palomar registration or independent human mathematical review is claimed.
+- Build and audit instructions, precise scope, and source attribution: [formalization README](formalization/README.md) and [reuse ledger](formalization/REUSE.md). The formalization sources are licensed Apache-2.0; the original paper retains its existing terms.
+
+```sh
+cd formalization
+lake exe cache get
+python3 check.py
+```
 
 ## Files and reproducibility
 

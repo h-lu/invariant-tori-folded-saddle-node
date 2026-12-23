@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": ["ToralFSN.foldDet", "ToralFSN.SectionJet.branch", "ToralFSN.Layer.jet", "ToralFSN.Layer.ordinary", "ToralFSN.SectionJet.realIsolation"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

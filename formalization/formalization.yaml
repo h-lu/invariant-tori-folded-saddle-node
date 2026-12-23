@@ -1,0 +1,50 @@
+version: "v0.4"
+project:
+  name: "Invariant Tori at a Folded Saddle-Node of Periodic Orbits"
+  description: >-
+    Lean 4.36.0 formalization of Theorem 2.2 (paper/cycles.tex, lines 132-190):
+    canonical orthogonal section and §2.1 coordinate normalization (CycleSimpleII),
+    divergence-integral formula (2.2), local continuation and (2.7), real-sign
+    compact-invariant-set uniqueness in a fixed flow tube (a < 0), oscillatory
+    spectral crossing and asymptotics (2.10)-(2.12), first Lyapunov coefficient
+    asymptotic (2.13) without assuming L != 0, nondegenerate Neimark-Sacker
+    bifurcating embedded C^2 invariant two-tori throughout the wedge (2.14) with
+    normal hyperbolicity and periodic/Denjoy-dense orbits, and local exact count
+    of embedded invariant C^1 two-tori in the scaled tube box (2.15).
+  authors: ["Haibo Lu"]
+  responsible_maintainers: ["Haibo Lu"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.DS"]
+  msc2020: ["34C45", "34E17", "37G15"]
+sources:
+  - title: "Invariant Tori at a Folded Saddle-Node of Periodic Orbits"
+    authors: ["Haibo Lu"]
+    type: paper
+    id: "https://github.com/h-lu/invariant-tori-folded-saddle-node/blob/987b4318114ffabc9d88e09bac8d8cf6528e9a8b/toral-fsn-g3.pdf"
+    relationship: formalizes
+    note: "Theorem 2.2, p. 6 (paper/cycles.tex lines 132-190). No Palomar registration claimed."
+related_formalizations:
+  - id: h-lu/i41-quadratic-cyclicity
+    relationship: adapts
+    note: "Generic parametric ODE solution, periodic gluing, and planar Liouville proofs, not the quadratic cyclicity conclusion."
+  - id: h-lu/rk-canard-thresholds-public
+    relationship: builds-on
+    note: "Reuse of the upstream PaperLib fiber-contraction module; not the RK results."
+status:
+  scope: "Theorem 2.2 formalized (ToralFSN.theorem_2_2 and ToralFSN.theorem_2_2_from_cycle). See README.md and ToralFSN/MainTheorem.lean; independent Comparator coverage currently comprises five local statements, not the full Theorem 2.2."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4.36.0, pinned Mathlib and local source ports (Breakpoints 01-07)."
+    - method: agent
+      framework: "Antigravity"
+      tool_setup: "Lean 4.36.0, pinned Mathlib and local source ports (Breakpoints 08-13)."
+  notes: "Agent-written formalization of the named author's mathematics at the author's request; not independently human-reviewed."
+review:
+  status: unchecked
+  notes: "No independent human review or Palomar official precheck claimed."

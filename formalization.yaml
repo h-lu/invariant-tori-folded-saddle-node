@@ -7,7 +7,7 @@ project:
     Haibo Lu's paper "Invariant tori at a folded saddle-node of periodic orbits"
     (paper/cycles.tex, lines 10-66, 78-85, 115-117, and 132-190; frozen commit
     987b4318114ffabc9d88e09bac8d8cf6528e9a8b). Only the three independently
-    quantified Comparator targets are registered: (1) fastCycle_div_integral
+    quantified Comparator targets are configured in comparator.json: (1) fastCycle_div_integral
     proves the first equation of (2.2), equating log(1 + D_r) to the integrated
     fast divergence along a fast periodic orbit (the second equation of (2.2),
     B = integral g dt on cycles, is encoded as an observation condition on D = 0
@@ -40,9 +40,13 @@ project:
     two-sided tangent bounds (1 - nu/4) ||w|| <= ||B(theta) w|| <= (1 + nu/4) ||w||
     strictly dominated by normal rates 1 - nu/2 and 1 + nu/2 and exact (L, beta)
     counts, implying full-time dominated normal hyperbolicity for each fixed
-    wedge parameter by compactness) and nearby periodic/dense orbits, plus the
-    exact local count of embedded invariant C^1 two-tori in the scaled tube box
-    (2.15).
+    wedge parameter by compactness) and, for each such eps and arbitrarily close
+    to mu_*(eps) inside the wedge, parameters with a periodic orbit on the torus
+    and other parameters where every orbit on the torus is dense, plus the exact
+    local count of embedded invariant C^1 two-tori in the scaled tube box (2.15)
+    throughout the narrow parameter band 0 < eps < eps_0, |mu - mu_*(eps)| < c_0 eps
+    (exactly one when rho L (mu - mu_*(eps)) < 0 and none when
+    rho L (mu - mu_*(eps)) >= 0, including mu = mu_*(eps)).
   authors: ["Haibo Lu"]
   responsible_maintainers: ["Haibo Lu"]
   license: "Apache-2.0"
@@ -57,20 +61,26 @@ sources:
     location: "https://github.com/h-lu/invariant-tori-folded-saddle-node/blob/987b4318114ffabc9d88e09bac8d8cf6528e9a8b/toral-fsn-g3.pdf"
     relationship: formalizes
     note: >-
-      Registers only the three Comparator targets: the fast divergence identity
+      Configures only the three Comparator targets: the fast divergence identity
       of eq. (2.2) (paper/cycles.tex lines 26-35), Section 2.1 coordinate
       existence and normalization (eqs. (2.1)-(2.4), lines 10-66) with
       conditional Definition 2.1 packaging under eq. (2.6) (lines 78-85), and
       Theorem 2.2 (p. 6, paper/cycles.tex lines 132-190). Excluded from
-      formalization: eq. (2.5) desingularized slow flow, eq. (2.7) separate
-      folded-branch solution, eq. (2.8) centre-graph exchange, eq. (2.9) chart
-      invariance, the L != 0 genericity remark (lines 192-201), parameter-shift
-      reparameterization (lines 203-208), Proposition 3.1 (eqs. (3.1)-(3.7)),
-      eq. (4.4a), Proposition 6.4 (eqs. (6.16)-(6.21)), Corollary 7.1,
-      Proposition 7.2, Proposition 9.1, and Sections 8-9 / Appendices A-B. In
-      internal proof modules, Proposition 6.2 and Lemma 6.3 are specialized to
-      L != 0, and Lemma 5.2 equivariant coefficients A, C_1, B_1 are
-      registered at C^6 regularity.
+      formalization: eq. (2.5) desingularized slow flow, the unnumbered
+      folded-branch expansion preceding eq. (2.7) (paper/cycles.tex line 87;
+      eq. (2.7) itself is the ordinary branch, which is covered in
+      theorem_2_2), eq. (2.8) centre-graph exchange, the general chart-change
+      invariance proof for L and rho across arbitrary normalized slow charts
+      (paper/cycles.tex lines 110-117; formula (2.9) for L is encoded in
+      Coeff.cubic and used in (2.13)), the L != 0 genericity remark (lines
+      192-201), parameter-shift reparameterization (lines 203-208),
+      Proposition 3.1 (and surrounding Section 3 analysis, eqs. (3.1)-(3.7)),
+      eq. (4.4a), Proposition 6.4 (and surrounding Section 6.5 analysis,
+      eqs. (6.16)-(6.21)), Corollary 7.1, Proposition 7.2, Proposition 9.1, and
+      Sections 8-9 / Appendices A-B. In internal proof modules, Proposition 6.2
+      and Lemma 6.3 are specialized to L != 0 (where Lemma 6.3 is used on both
+      sides of the narrow parameter band), and Lemma 5.2 equivariant
+      coefficients A, C_1, B_1 are proved at C^6 regularity.
 related_formalizations:
   - id: h-lu/i41-quadratic-cyclicity
     relationship: adapts
@@ -108,12 +118,21 @@ automation:
     author's request. No AI system is listed in authors or
     responsible_maintainers.
 review:
-  status: "unchecked"
+  status: "agent-reviewed"
+  reviewers: ["OpenAI Codex"]
   notes: >-
-    No independent human mathematical peer review or official protected Palomar
-    precheck or registration is claimed here. See README.md for local
-    reproducibility scripts (check.py, compare.sh) and their verification
-    boundaries.
+    Independent pre-submission agent audits by OpenAI Codex examined parent
+    snapshot 8fa722d77eb29f66bed358c65a92baf0706cb9e8 (full mathematical and
+    materials audit) and snapshot 33f4a3cbec84419b233d636e86c1f7ba943330a7
+    (delta audit). Those audits judged Theorem 2.2 semantics passed and
+    full-paper coverage partial (only the three comparator.json targets are
+    configured), and flagged documentation/metadata issues addressed in this
+    revision prior to re-review. No independent human mathematical peer
+    review is claimed. Previous official mechanical precheck (toralfsn0002)
+    applied only to 8fa722d77eb29f66bed358c65a92baf0706cb9e8; official
+    protected Palomar precheck and registration for this revised tree have
+    not started. See README.md for local reproducibility scripts (check.py,
+    compare.sh) and their verification boundaries.
 alignment:
   statements:
     - source: "Eq. (2.2) (fast divergence identity, paper/cycles.tex lines 26-35)"

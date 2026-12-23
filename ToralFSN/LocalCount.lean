@@ -9,12 +9,13 @@ import Mathlib.Tactic.Positivity
 /-!
 # Local uniqueness and exact count of invariant two-tori (§6.4, eq. (2.15))
 
-Formalizes the `L ≠ 0` specialization of Lemma 6.3 (`lem:extrema`, `paper/counts.tex`) and the exact local count of
+Formalizes the `L ≠ 0` specialization of Lemma 6.3 (`lem:extrema`, `paper/counts.tex`,
+used on both sides of the narrow parameter band below) and the exact local count of
 embedded invariant `C¹` two-tori inside a fixed small flow tube whose entire
-section lies in box (2.15):
-- outside the wedge including the critical curve (`ρ L (μ - μ_*(ε)) ≥ 0`): none;
-- inside wedge (2.14) (`ρ L (μ - μ_*(ε)) < 0`): exactly one, namely the
-  bifurcating `C²` torus constructed in `TorusSuspension.lean`.
+section lies in box (2.15), on the narrow parameter band `0 < ε < ε₁`, `|μ - μ_*(ε)| < c₁ ε`:
+- on the non-wedge side including the critical curve (`ρ L (μ - μ_*(ε)) ≥ 0`): none;
+- inside wedge (2.14) (`0 < |μ - μ_*(ε)| < c₁ ε`, `ρ L (μ - μ_*(ε)) < 0`): exactly one,
+  namely the bifurcating `C²` torus constructed in `TorusSuspension.lean`.
 -/
 
 @[expose] public section
@@ -3143,8 +3144,9 @@ private theorem extrema_step3 {sys : System} {cyc : Cycle sys} {chart : Chart} {
 /-! ### Section 5: Exact local count on box (2.15) -/
 
 /-- Exact local count of embedded `C¹` invariant two-tori in the fixed flow tube whose
-entire section lies in count box (2.15): exactly one inside wedge (2.14) and none outside
-(including along the critical curve `μ = μ_*(ε)`). -/
+entire section lies in count box (2.15), restricted to the narrow parameter band
+`0 < ε < ε₁`, `|μ - μ_*(ε)| < c₁ ε`: exactly one when `ρ L (μ - μ_*(ε)) < 0` (wedge (2.14))
+and none when `ρ L (μ - μ_*(ε)) ≥ 0` (including along the critical curve `μ = μ_*(ε)`). -/
 structure LocalCountData {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
     {m : Sect → ℝ} {cf : Coeff} {branch : Params → Sect} {rate : Params → ℝ} {crit : ℝ → ℝ}
     (hyp : SimpleII cyc chart raw m cf) (ret : Return cyc chart)
@@ -3984,9 +3986,10 @@ private lemma wedge_torus_unique {sys : System} {cyc : Cycle sys} {chart : Chart
     (hhits_eq.trans (wt.torus_section par hw).symm)
 
 /-- **§6.4 / Theorem 2.2 eq. (2.15)**: On a sufficiently small fixed scale `r₀`,
-decreasing `c₁, ε₁` if necessary, there is exactly one embedded invariant `C¹` two-torus
-in the flow tube with section in `CountBox branch r₀ par` inside wedge (2.14), and none
-outside including the critical curve `μ = μ_*(ε)`. -/
+decreasing `c₁, ε₁` if necessary, throughout the narrow parameter band `0 < ε < ε₁`,
+`|μ - μ_*(ε)| < c₁ ε`, there is exactly one embedded invariant `C¹` two-torus in the
+flow tube with section in `CountBox branch r₀ par` when `ρ L (μ - μ_*(ε)) < 0`
+(wedge (2.14)), and none when `ρ L (μ - μ_*(ε)) ≥ 0` (including `μ = μ_*(ε)`). -/
 theorem SimpleII.localCount {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
     {m : Sect → ℝ} {cf : Coeff} {branch : Params → Sect} {rate : Params → ℝ} {crit : ℝ → ℝ}
     {hyp : SimpleII cyc chart raw m cf} {ret : Return cyc chart}

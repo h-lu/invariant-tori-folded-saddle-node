@@ -32,10 +32,26 @@ def verify_sources():
         source = path.read_text()
         assert not path.is_symlink() and len(source.splitlines()) <= 10000, path
         assert re.match(r'\s*(?:/\-.*?\-/\s*)*module\s', source, re.S), path
-        assert not re.search(r'\b(?:sorry|admit|axiom|sorryAx|native_decide|ofReduceBool)\b', source), path
+        assert not re.search(r'\b(?:admit|axiom|sorryAx|native_decide|ofReduceBool)\b', source), path
+        if path != Path('Challenge.lean'):
+            assert not re.search(r'\bsorry\b', source), path
     challenge = Path('Challenge.lean').read_text()
     assert len(challenge.splitlines()) <= 1000 and len(challenge.encode()) <= 102400
     assert all(name.startswith('Mathlib.') for name in re.findall(r'\bimport\s+(\S+)', challenge))
+    stmt = Path('ToralFSN/PalomarStatement.lean').read_text()
+    marker = 'end ToralFSN.Palomar\n'
+    assert stmt.endswith(marker)
+    prefix = stmt[:-len(marker)]
+    assert challenge.startswith(prefix), 'Challenge.lean prefix must match ToralFSN/PalomarStatement.lean verbatim'
+    suffix = challenge[len(prefix):]
+    assert suffix.strip().endswith('end ToralFSN.Palomar')
+    suffix_body = suffix[:suffix.rfind('end ToralFSN.Palomar')]
+    suffix_no_docs = re.sub(r'/--.*?-/', '', suffix_body, flags=re.S)
+    config = json.loads(Path('comparator.json').read_text())
+    expected_thms = {name.removeprefix('ToralFSN.Palomar.') for name in config['theorem_names']}
+    found_thms = set(re.findall(r'^theorem\s+(\S+)\b', suffix_no_docs, re.M))
+    assert found_thms == expected_thms, (found_thms, expected_thms)
+    assert not re.search(r'^\s*(?:def|abbrev|structure|inductive|class|instance|axiom|lemma|example)\b', suffix_no_docs, re.M), suffix_no_docs
 
 
 def audit():

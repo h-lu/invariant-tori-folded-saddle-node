@@ -1,19 +1,24 @@
-# ToralFSN · local Lean project
+# ToralFSN — Lean 4 formalization
 
-This directory contains the Lean 4.36.0 formalization of **Theorem 2.2** of Haibo Lu's paper *"Invariant tori at a folded saddle-node of periodic orbits"* (frozen commit `987b4318114ffabc9d88e09bac8d8cf6528e9a8b`, paper snapshot). The source snapshot is provided for reproduction; it is not a Palomar registration. See the main theorem file for the formal statement and `REUSE.md` for attribution. The Apache-2.0 license in this directory covers the Lean formalization; the previously published paper and ancillary files keep their existing terms.
+This directory contains the Lean 4.36.0 formalization and standalone Mathlib-only Challenge/Solution pair for **Theorem 2.2**, equation (2.2), and §2.1 coordinate normalization of Haibo Lu’s paper *Invariant tori at a folded saddle-node of periodic orbits* ([frozen paper](https://github.com/h-lu/invariant-tori-folded-saddle-node/blob/987b4318114ffabc9d88e09bac8d8cf6528e9a8b/toral-fsn-g3.pdf)). See `REUSE.md` for attribution. Apache-2.0 applies only to the Lean source and its documentation; the paper retains its original terms.
 
-From this directory with Lean 4.36.0 and Python 3, fetch the dependencies pinned by `lake-manifest.json` in a fresh writable checkout using `lake exe cache get`, then run `python3 check.py`. Do not update the pins. Offline, use an existing clean, matching cache with the nine package checkouts and their compiled Mathlib objects, **without pointing at another project's proof objects**:
+## Challenge / Solution layout
+
+- `Challenge.lean` (620 lines, 34,842 bytes; below Palomar's 1,000-line / 100-KiB hard cap, above the non-blocking 300-line / 32-KiB soft warning): standalone Mathlib-only statement file using 11 minimal `public import Mathlib.*` imports. Its entire definitions prefix matches `ToralFSN/PalomarStatement.lean` byte-for-byte with zero placeholder holes, followed only by the three compared theorems (`ToralFSN.Palomar.fastCycle_div_integral`, `ToralFSN.Palomar.canonical_normalization`, `ToralFSN.Palomar.theorem_2_2`).
+- `Solution.lean` imports `ToralFSN.PalomarBridge` and all proved modules (`ToralFSN.*`, `I41.*`, `PaperLib.*`) and proves all three compared theorems (plus `ToralFSN.Palomar.theorem_2_2_from_cycle_bridge` connecting `ToralFSN.CycleSimpleII`) with zero `sorry` placeholders and only `[propext, Classical.choice, Quot.sound]`. `Solution` never imports `Challenge`.
+- `comparator.json` configures the exact three `ToralFSN.Palomar.*` theorem targets and the three permitted standard axioms.
+- `Audit.lean` runs `#print axioms` on all 97 audited declarations (the 93 internal declarations plus the 4 `ToralFSN.Palomar.*` declarations).
+
+## Reproducing checks
+
+From this directory with Lean 4.36.0 and Python 3, in a fresh writable checkout run `lake exe cache get && python3 check.py` without updating `lake-manifest.json`. Offline with a clean matching read-only package cache `$READONLY_PACKAGES`:
 
 ```sh
 mkdir -p .lake
 ln -s "$READONLY_PACKAGES" .lake/packages
 LEAN_NUM_THREADS=2 nice -n 12 python3 check.py --readonly
+LEAN_NUM_THREADS=2 nice -n 12 bash compare.sh
+LEAN_NUM_THREADS=2 nice -n 12 bash compare.sh --audit
 ```
 
-Use an absolute path for `READONLY_PACKAGES`; do not run the link command if `.lake/packages` already exists. The `--readonly` mode checks package revisions, tracked changes and directory writability before compiling. For an independent project rebuild, copy the source without `.lake` or `.work` into a fresh directory and repeat. This is not a from-source build of Mathlib.
-
-`bash compare.sh` produces separate NDJSON exports of the configured declarations in `comparator.json` plus Lean 4.36's built-in targets (`Lake/CLI/Check.lean`), runs `leanchecker --silent --from-export` and `con-ron` on the solution export, then runs `lake comparator` on both exports. On systems where nested bubblewrap namespaces are unavailable, `lake comparator` can fail even after both stand-alone checks succeed; do not disable the sandbox. No local invocation amounts to Palomar's protected build or review.
-
-`Challenge.lean` is a standalone Mathlib-only snapshot covering the 5 local return-map comparison targets in `comparator.json` (`foldDet`, `SectionJet.branch`, `Layer.jet`, `Layer.ordinary`, `SectionJet.realIsolation`). To avoid any placeholder even in the challenge, it includes proofs. `Solution` never imports `Challenge`.
-
-`bash compare.sh --audit` independently exports and replays all 93 declarations named in `Audit.lean` via `leanchecker` and `con-ron`. This mode does not invoke `lake comparator` and cannot by itself certify mathematical equivalence to the paper prose. The main unified entry points in namespace `ToralFSN` are `theorem_2_2` and `theorem_2_2_from_cycle` (built from `CycleSimpleII.exists_simpleII`, `SimpleII.divIntegral`, `SimpleII.continuation`, `SimpleII.realCase`, `SimpleII.oscillatory`, `SimpleII.lyapunov`, `SimpleII.wedgeCircles`, `SimpleII.wedgeTori`, and `SimpleII.localCount`).
+Use an absolute path for `READONLY_PACKAGES`; do not run `ln -s` if `.lake/packages` already exists. `check.py --readonly` checks package pins, tracked changes, read-only permissions, line limits, `module` headers, forbidden tokens, verbatim `PalomarStatement.lean` prefix matching, builds `Challenge` and `Solution`, and verifies all 97 `#print axioms`. `compare.sh` exports NDJSON files for the three `comparator.json` targets, runs `leanchecker --silent --from-export`, `con-ron`, and `lake comparator --challenge-from-export ... --solution-from-export ...`. A standalone official comparison needs materialized `.lake/packages` reachable within the sandbox; symlinks pointing outside the workspace may fail. The local export-based comparison and independent kernel checks passed; official Palomar verification remains separate.

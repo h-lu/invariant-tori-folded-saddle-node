@@ -95,3 +95,7 @@ import Solution
 #print axioms ToralFSN.CycleSimpleII.exists_simpleII
 #print axioms ToralFSN.theorem_2_2
 #print axioms ToralFSN.theorem_2_2_from_cycle
+#print axioms ToralFSN.Palomar.fastCycle_div_integral
+#print axioms ToralFSN.Palomar.canonical_normalization
+#print axioms ToralFSN.Palomar.theorem_2_2
+#print axioms ToralFSN.Palomar.theorem_2_2_from_cycle_bridge

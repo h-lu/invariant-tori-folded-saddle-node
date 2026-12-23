@@ -40,7 +40,7 @@ Theorem 2.2 is formalized in Lean 4.36.0 in [`formalization/`](formalization/), 
 
 - [`ToralFSN.theorem_2_2`](formalization/ToralFSN/MainTheorem.lean): unified theorem from normalized crossing data.
 - [`ToralFSN.theorem_2_2_from_cycle`](formalization/ToralFSN/MainTheorem.lean): obtains the normalized hypotheses from a reference fast cycle and proves the unified theorem.
-- The local independent rebuild succeeded; 93 audited declarations use only standard Lean axioms. The independent kernel replay accepted 51,797 declarations. The current Comparator challenge independently compares five local return-map statements, **not** the complete theorem statement. No Palomar registration or independent human mathematical review is claimed.
+- The local independent rebuild and Comparator comparison of the complete theorem succeeded. The standalone Mathlib-only Challenge compares three targets: equation (2.2), the coordinate normalization of Section 2.1, and the full Theorem 2.2. All 97 audited declarations use only standard Lean axioms. The complete comparison passed Lean and con-ron (51,841 declarations), and nanoda checked 53,962 declarations. Official Palomar preflight and registration are separate; no independent human mathematical review is claimed.
 - Build and audit instructions, precise scope, and source attribution: [formalization README](formalization/README.md) and [reuse ledger](formalization/REUSE.md). The formalization sources are licensed Apache-2.0; the original paper retains its existing terms.
 
 ```sh

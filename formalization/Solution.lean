@@ -16,6 +16,7 @@ public import ToralFSN.TorusSuspension
 public import ToralFSN.LocalCount
 public import ToralFSN.Normalization
 public import ToralFSN.MainTheorem
+public import ToralFSN.PalomarBridge
 
 public section
 namespace ToralFSN

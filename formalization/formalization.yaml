@@ -2,15 +2,25 @@ version: "v0.4"
 project:
   name: "Invariant Tori at a Folded Saddle-Node of Periodic Orbits"
   description: >-
-    Lean 4.36.0 formalization of Theorem 2.2 (paper/cycles.tex, lines 132-190):
-    canonical orthogonal section and §2.1 coordinate normalization (CycleSimpleII),
-    divergence-integral formula (2.2), local continuation and (2.7), real-sign
-    compact-invariant-set uniqueness in a fixed flow tube (a < 0), oscillatory
-    spectral crossing and asymptotics (2.10)-(2.12), first Lyapunov coefficient
-    asymptotic (2.13) without assuming L != 0, nondegenerate Neimark-Sacker
-    bifurcating embedded C^2 invariant two-tori throughout the wedge (2.14) with
-    normal hyperbolicity and periodic/Denjoy-dense orbits, and local exact count
-    of embedded invariant C^1 two-tori in the scaled tube box (2.15).
+    Lean 4.36.0 formalization of Theorem 2.2 (and its Section 2.1 coordinate
+    normalization and equation (2.2) divergence-integral identity) from Haibo Lu's
+    paper "Invariant tori at a folded saddle-node of periodic orbits"
+    (paper/cycles.tex, lines 132-190; frozen commit
+    987b4318114ffabc9d88e09bac8d8cf6528e9a8b). Around one shared smooth local
+    first return and fixed-point branch, the compared Challenge/Solution pair
+    establishes: (1) eq. (2.2) equating log(1 + D_r) to the integrated fast
+    divergence along a fast periodic orbit; (2) Section 2.1 coordinate existence
+    (canonical orthogonal section chart, fold normalization to (2.1)-(2.3) with
+    m_{xx}(0) = -1, and shear normalization to (2.4) and Definition 2.1); and
+    (3) Theorem 2.2 covering local continuation and eq. (2.7), smoothness of
+    S = log det DP (2.10), real-sign (a < 0) three real multipliers and unique
+    nonempty compact invariant set in a fixed flow tube, oscillatory-sign (a > 0)
+    unique conjugate-pair crossing (2.11), orbit/period bounds and spectral
+    asymptotics (2.12), first Lyapunov coefficient asymptotic (2.13) without
+    assuming L != 0, and for L != 0 both embedded C^2 invariant two-tori
+    throughout wedge (2.14) with 4D normal hyperbolicity counts and nearby
+    periodic/dense orbits and the exact local count of embedded invariant C^1
+    two-tori in the scaled tube box (2.15).
   authors: ["Haibo Lu"]
   responsible_maintainers: ["Haibo Lu"]
   license: "Apache-2.0"
@@ -18,21 +28,36 @@ classification:
   arxiv: ["math.DS"]
   msc2020: ["34C45", "34E17", "37G15"]
 sources:
-  - title: "Invariant Tori at a Folded Saddle-Node of Periodic Orbits"
+  - title: "Invariant tori at a folded saddle-node of periodic orbits"
     authors: ["Haibo Lu"]
     type: paper
     id: "https://github.com/h-lu/invariant-tori-folded-saddle-node/blob/987b4318114ffabc9d88e09bac8d8cf6528e9a8b/toral-fsn-g3.pdf"
+    location: "https://github.com/h-lu/invariant-tori-folded-saddle-node/blob/987b4318114ffabc9d88e09bac8d8cf6528e9a8b/toral-fsn-g3.pdf"
     relationship: formalizes
-    note: "Theorem 2.2, p. 6 (paper/cycles.tex lines 132-190). No Palomar registration claimed."
+    note: >-
+      Theorem 2.2, p. 6 (paper/cycles.tex lines 132-190), together with eq. (2.2)
+      and Section 2.1 coordinate normalization (eqs. (2.1)-(2.6), Definition 2.1).
+      Proposition 3.1 (example), Proposition 6.4 (degenerate case), and the
+      genericity remark on L != 0 are outside the formalization scope.
 related_formalizations:
   - id: h-lu/i41-quadratic-cyclicity
     relationship: adapts
-    note: "Generic parametric ODE solution, periodic gluing, and planar Liouville proofs, not the quadratic cyclicity conclusion."
+    note: >-
+      Local port of generic parametric ODE, periodic gluing, and planar Liouville
+      proofs (commit d8b10c3089f21af575d4c0828ca4c202b1353ec8, Apache-2.0); not
+      the quadratic cyclicity conclusion.
   - id: h-lu/rk-canard-thresholds-public
     relationship: builds-on
-    note: "Reuse of the upstream PaperLib fiber-contraction module; not the RK results."
+    note: >-
+      Verbatim reuse of upstream PaperLib fiber-contraction module
+      (commit 96810fe8ca2effe29bcae322b49181e6735d4457, Apache-2.0, originally
+      google-deepmind/formal-papers); not the RK results.
 status:
-  scope: "Theorem 2.2 formalized (ToralFSN.theorem_2_2 and ToralFSN.theorem_2_2_from_cycle). See README.md and ToralFSN/MainTheorem.lean; independent Comparator coverage currently comprises five local statements, not the full Theorem 2.2."
+  scope: >-
+    Full Theorem 2.2, eq. (2.2), and Section 2.1 coordinate normalization exposed
+    as three compared Challenge/Solution declarations. Proved Solution contains
+    zero sorry placeholders and uses only propext, Classical.choice, and
+    Quot.sound; Challenge.lean carries the three standard theorem placeholders.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -43,8 +68,27 @@ automation:
       tool_setup: "Lean 4.36.0, pinned Mathlib and local source ports (Breakpoints 01-07)."
     - method: agent
       framework: "Antigravity"
-      tool_setup: "Lean 4.36.0, pinned Mathlib and local source ports (Breakpoints 08-13)."
-  notes: "Agent-written formalization of the named author's mathematics at the author's request; not independently human-reviewed."
+      tool_setup: "Lean 4.36.0, pinned Mathlib and local source ports (Breakpoints 08-14)."
+  notes: >-
+    Agent-written formalization of the named human author's mathematics at the
+    author's request. No AI system is listed in authors or
+    responsible_maintainers. Prepared for Palomar; no official registration is claimed.
 review:
-  status: unchecked
-  notes: "No independent human review or Palomar official precheck claimed."
+  status: "unchecked"
+  notes: >-
+    No independent human mathematical peer review or Palomar official precheck is
+    claimed. Local complete Comparator, Lean, con-ron, and nanoda check results are described in the accompanying README; official verification remains separate.
+alignment:
+  statements:
+    - source: "Eq. (2.2)"
+      lean: "ToralFSN.Palomar.fastCycle_div_integral"
+      module: "Solution"
+      status: "proved"
+    - source: "Section 2.1, eqs. (2.1)-(2.4), Definition 2.1"
+      lean: "ToralFSN.Palomar.canonical_normalization"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 2.2 (paper/cycles.tex, lines 132-190)"
+      lean: "ToralFSN.Palomar.theorem_2_2"
+      module: "Solution"
+      status: "proved"

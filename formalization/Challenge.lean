@@ -1,565 +1,232 @@
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Deriv
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Analysis.Calculus.ImplicitContDiff
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+/-!
+# Palomar statement interface for Theorem 2.2
+
+Standalone Mathlib-only definitions for Haibo Lu, *"Invariant tori at a folded
+saddle-node of periodic orbits"* (`paper/cycles.tex`, lines 132–190; frozen
+commit `987b4318114ffabc9d88e09bac8d8cf6528e9a8b`). All definitions are pure
+term-mode declarations without placeholder holes, shared verbatim as the prefix
+of `Challenge.lean` and imported by `ToralFSN.PalomarBridge`.
+-/
 
 @[expose] public section
 noncomputable section
 
-section
-namespace ToralFSN
+set_option autoImplicit false
 
-/-- Determinant in (4.3), before solving the three fixed-point equations. -/
-theorem foldDet (a d e j β : ℝ) :
-    (!![0, 1, 0; -a, d, e; 0, j, β]).det = a * β := by
-  simp [Matrix.det_fin_three]
+open Set Filter Topology Asymptotics
+open scoped ContDiff ComplexConjugate Polynomial
 
-end ToralFSN
-end
+namespace ToralFSN.Palomar
 
-section
-open Set Filter Topology
-open scoped ContDiff
-namespace ToralFSN
+/-- Parameter pair `(μ, ε)` (control parameter `μ`, singular parameter `ε`). -/
+abbrev Params := ℝ × ℝ
+/-- Two-dimensional plane (`X` fast variables or `s` slow variables). -/
+abbrev Plane := ℝ × ℝ
+/-- Full four-dimensional state `(X, s)`. -/
+abbrev State := Plane × Plane
+/-- Local three-dimensional return section in normalized coordinates `(x, y, z)`. -/
+abbrev Sect := ℝ × ℝ × ℝ
+/-- Complexification of `Sect`. -/
+abbrev SectC := ℂ × ℂ × ℂ
+/-- Two-dimensional normal bundle fiber coordinates used in normal hyperbolicity. -/
+abbrev Normal := ℝ × ℝ
+/-- Combined parameter and section point `((μ, ε), (x, y, z))`. -/
+abbrev Input := Params × Sect
+/-- Fast-layer parameter and section point `(μ, (x, y, z))`. -/
+abbrev LayerArg := ℝ × Sect
+/-- Raw layer-return coordinates `((μ, s), r)`. -/
+abbrev RawArg := (ℝ × Plane) × ℝ
 
-variable {E V W : Type*}
-  [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup V] [NormedSpace ℝ V]
-  [NormedAddCommGroup W] [NormedSpace ℝ W]
-
-/-- Smoothness throughout one neighborhood, not just germs of each finite order. -/
-def SmoothNear (fn : E → V) (base : E) : Prop :=
+/-- `fn` is `C^∞` on a single open neighborhood of `base`. -/
+def SmoothNear {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup V] [NormedSpace ℝ V] (fn : E → V) (base : E) : Prop :=
   ∀ᶠ pt in 𝓝 base, ContDiffAt ℝ ∞ fn pt
 
-theorem SmoothNear.atBase {fn : E → V} {base : E} (hs : SmoothNear fn base) :
-    ContDiffAt ℝ ∞ fn base := hs.self_of_nhds
+/-- Smooth autonomous four-dimensional fast–slow system (1.1) on an open domain. -/
+structure System where
+  dom : Set (Params × State)
+  fast : Params × State → Plane
+  slow : Params × State → Plane
+  opened : IsOpen dom
+  smoothFast : ContDiffOn ℝ ∞ fast dom
+  smoothSlow : ContDiffOn ℝ ∞ slow dom
 
-theorem SmoothNear.comp {fn : E → V} {gn : V → W} {base : E}
-    (hg : SmoothNear gn (fn base)) (hf : SmoothNear fn base) :
-    SmoothNear (fun pt => gn (fn pt)) base := by
-  filter_upwards [hf, hf.atBase.continuousAt.eventually hg] with pt hp hq
-  exact hq.comp pt hp
+/-- Full vector field `(f, ε g)` of system (1.1) in fast time. -/
+def System.speed (sys : System) (point : Params × State) : State :=
+  (sys.fast point, point.1.2 • sys.slow point)
 
-theorem invertible_of_ker [FiniteDimensional ℝ V] (op : V →L[ℝ] V)
-    (hker : ∀ vec, op vec = 0 → vec = 0) : op.IsInvertible := by
-  have hzero : LinearMap.ker op.toLinearMap = ⊥ := LinearMap.ker_eq_bot'.mpr hker
-  have hfull : LinearMap.range op.toLinearMap = ⊤ :=
-    LinearMap.range_eq_top.mpr (LinearMap.injective_iff_surjective.mp (LinearMap.ker_eq_bot.mp hzero))
-  exact ⟨ContinuousLinearEquiv.ofBijective op hzero hfull, rfl⟩
+/-- Planar divergence `tr D_X f(X, s, μ, 0)` of the frozen fast vector field. -/
+def fastDiv (sys : System) (μ : ℝ) (s : Plane) (X : Plane) : ℝ :=
+  let A := fderiv ℝ (fun Y => sys.fast ((μ, 0), Y, s)) X
+  (A (1, 0)).1 + (A (0, 1)).2
 
-theorem invertible_scalar {op : ℝ →L[ℝ] ℝ} (hn : op 1 ≠ 0) : op.IsInvertible := by
-  apply invertible_of_ker
-  intro val hv
-  have h : val * op 1 = 0 := by
-    rw [← smul_eq_mul, ← map_smul, smul_eq_mul, mul_one, hv]
-  exact (mul_eq_zero.mp h).resolve_right hn
+/-- Nonconstant reference fast periodic orbit at `(μ, s, ε) = (0, 0, 0)` of minimal period `T₀ > 0`. -/
+structure Cycle (sys : System) where
+  orbit : ℝ → Plane
+  period : ℝ
+  positive : 0 < period
+  periodic : Function.Periodic orbit period
+  first : ∀ time ∈ Ioo 0 period, orbit time ≠ orbit 0
+  inside : ∀ time, (0, orbit time, 0) ∈ sys.dom
+  motion : ∀ time, HasDerivAt orbit (sys.fast (0, orbit time, 0)) time
 
-variable [CompleteSpace E] [CompleteSpace V]
+/-- Reference cycle embedded in 4D state space with `s = 0`. -/
+def Cycle.ref {sys : System} (cyc : Cycle sys) (time : ℝ) : State := (cyc.orbit time, 0)
 
-/-- Local zero set, including uniqueness in a joint neighborhood and a smooth selector. -/
-structure ZeroGraph (fn : E × V → V) (base : E × V) (branch : E → V) : Prop where
-  initial : branch base.1 = base.2
-  smooth : SmoothNear branch base.1
-  solves : ∀ᶠ par in 𝓝 base.1, fn (par, branch par) = 0
-  unique : ∀ᶠ pt in 𝓝 base, fn pt = 0 ↔ branch pt.1 = pt.2
+/-- Global two-sided solution `ℝ → State` of (1.1) at parameter `par`. -/
+def SolutionOf (sys : System) (par : Params) (orbit : ℝ → State) : Prop :=
+  ∀ time, (par, orbit time) ∈ sys.dom ∧ HasDerivAt orbit (sys.speed (par, orbit time)) time
 
-theorem implicit_near {fn : E × V → V} {base : E × V}
-    (hs : SmoothNear fn base) (hz : fn base = 0)
-    (hi : (fderiv ℝ fn base ∘L ContinuousLinearMap.inr ℝ E V).IsInvertible) :
-    ∃ branch, ZeroGraph fn base branch := by
-  have hn : (∞ : ℕ∞ω) ≠ 0 := by simp
-  let branch := hs.atBase.implicitFunction hn hi
-  have init : branch base.1 = base.2 := hs.atBase.implicitFunction_apply_self hn hi
-  have sol : ∀ᶠ par in 𝓝 base.1, fn (par, branch par) = 0 := by
-    simpa only [hz] using hs.atBase.eventually_apply_implicitFunction hn hi
-  have unq : ∀ᶠ pt in 𝓝 base, fn pt = 0 ↔ branch pt.1 = pt.2 := by
-    simpa only [hz] using hs.atBase.eventually_apply_eq_iff_implicitFunction hn hi
-  refine ⟨branch, init, ?_, sol, unq⟩
-  have hpair : Tendsto (fun par => (par, branch par)) (𝓝 base.1) (𝓝 base) := by
-    have hc : ContinuousAt branch base.1 := (hs.atBase.contDiffAt_implicitFunction hn hi).continuousAt
-    simpa only [init, id_eq, Prod.mk.eta] using (continuousAt_id.prodMk hc).tendsto
-  have hd : ContinuousAt (fun pt => fderiv ℝ fn pt ∘L ContinuousLinearMap.inr ℝ E V) base :=
-    (hs.atBase.continuousAt_fderiv hn).clm_comp continuousAt_const
-  filter_upwards [sol, hpair.eventually hs, hpair.eventually unq.eventually_nhds,
-    hpair.eventually (hd.eventually hi.eventually_nhds)] with par hp hsp hu hip
-  let loc := hsp.implicitFunction hn hip
-  have hloc : ContDiffAt ℝ ∞ loc par := hsp.contDiffAt_implicitFunction hn hip
-  have hl : loc par = branch par := hsp.implicitFunction_apply_self hn hip
-  have hg : Tendsto (fun val => (val, loc val)) (𝓝 par) (𝓝 (par, branch par)) := by
-    simpa only [hl, id_eq] using (continuousAt_id.prodMk hloc.continuousAt).tendsto
-  apply hloc.congr_of_eventuallyEq
-  filter_upwards [hg.eventually hu, hsp.eventually_apply_implicitFunction hn hip] with val huv hv
-  exact huv.mp (hv.trans hp)
+/-- Periodic orbit through `point` of minimal positive period `period` with image `support`. -/
+def PeriodicAt (sys : System) (par : Params) (point : State) (period : ℝ)
+    (support : Set State) : Prop :=
+  0 < period ∧ ∃ orbit, SolutionOf sys par orbit ∧ orbit 0 = point ∧
+    Function.Periodic orbit period ∧ range orbit = support ∧
+    ∀ time ∈ Ioo 0 period, orbit time ≠ point
 
-end ToralFSN
-end
+/-- Full flow-invariance: every point lies on a global two-sided solution contained in `points`. -/
+def Invariant (sys : System) (par : Params) (points : Set State) : Prop :=
+  ∀ state ∈ points, ∃ orbit, SolutionOf sys par orbit ∧ orbit 0 = state ∧ range orbit ⊆ points
 
-section
-open Set Filter Topology
-open scoped ContDiff
-namespace ToralFSN
+/-- Open flow tube containing the reference cycle `range cyc.ref`. -/
+def Tube {sys : System} (cyc : Cycle sys) (region : Set State) : Prop :=
+  IsOpen region ∧ range cyc.ref ⊆ region
 
-/-- The control parameter and the singular parameter, in that order. -/
-abbrev Params := ℝ × ℝ
+/-- Transverse crossing of `path` through the zero level of `test` at time `base`. -/
+def Crosses {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (path : ℝ → E) (test : E → ℝ) (base : ℝ) : Prop :=
+  SmoothNear test (path base) ∧ test (path base) = 0 ∧
+    deriv (fun time => test (path time)) base ≠ 0
 
-/-- The local return section in normalized coordinates (x,y,z). -/
-abbrev Sect := ℝ × ℝ × ℝ
+/-- Local transverse section chart `(test, fast, slow, embed)` near the reference cycle. -/
+structure Chart where
+  test : Plane → ℝ
+  fast : ℝ × State → ℝ
+  slow : ℝ × Plane → Plane
+  embed : ℝ × Sect → State
 
-/-- The map in (4.1) with the two slow displacements multiplied by ε. -/
-def step (K : Params × Sect → Sect) (par : Params) (pt : Sect) : Sect :=
-  (pt.1 + (K (par, pt)).1, pt.2.1 + par.2 * (K (par, pt)).2.1,
-    pt.2.2 + par.2 * (K (par, pt)).2.2)
+/-- The 4D section defining function induced by `chart.test`. -/
+def Chart.cut (chart : Chart) (state : State) : ℝ := chart.test state.1
 
-theorem fixed_iff {K : Params × Sect → Sect} {par : Params} {pt : Sect} (hp : par.2 ≠ 0) :
-    step K par pt = pt ↔ K (par, pt) = 0 := by
-  simp [step, Prod.ext_iff, hp]
+/-- Coordinate readout `(μ, (X, s)) ↦ (x, y, z)` on the section. -/
+def Chart.read (chart : Chart) (arg : ℝ × State) : Sect :=
+  (chart.fast arg, chart.slow (arg.1, arg.2.2))
 
-/-- Linearization of the divided displacement (4.3), acting on a section vector. -/
-def action (a d e j β : ℝ) (vec : Sect) : Sect :=
-  (vec.2.1, -a * vec.1 + d * vec.2.1 + e * vec.2.2, j * vec.2.1 + β * vec.2.2)
+/-- Pushforward of a slow vector along `D_s chart.slow(μ, s)`. -/
+def Chart.push (chart : Chart) (arg : ℝ × Plane) (vec : Plane) : Plane :=
+  fderiv ℝ chart.slow arg (0, vec)
 
-structure SectionJet (K : Params × Sect → Sect) (a d e j β : ℝ) : Prop where
-  smooth : SmoothNear K 0
-  zero : K 0 = 0
-  linear : ∀ vec, fderiv ℝ K 0 (0, vec) = action a d e j β vec
-  fast : a ≠ 0
-  weak : β ≠ 0
+/-- Regularity and local-inverse compatibility of a transverse section chart around `cyc`. -/
+structure SectionChart {sys : System} (cyc : Cycle sys) (chart : Chart) : Prop where
+  through : chart.embed 0 = cyc.ref 0
+  cut : Crosses cyc.ref chart.cut 0
+  slow : SmoothNear chart.slow 0
+  fast : SmoothNear chart.fast (0, cyc.ref 0)
+  embed : SmoothNear chart.embed 0
+  onCut : ∀ᶠ arg in 𝓝 (0 : ℝ × Sect), chart.cut (chart.embed arg) = 0
+  left : ∀ᶠ arg in 𝓝 (0 : ℝ × Sect), chart.read (arg.1, chart.embed arg) = arg.2
+  right : ∀ᶠ arg in 𝓝 ((0 : ℝ), cyc.ref 0), chart.cut arg.2 = 0 →
+    chart.embed (arg.1, chart.read arg) = arg.2
 
-variable {K : Params × Sect → Sect} {a d e j β : ℝ}
+/-- Defining function of the orthogonal line through `p₀` normal to `v₀`. -/
+def canonTest (p₀ v₀ : Plane) (X : Plane) : ℝ := (X.1 - p₀.1) * v₀.1 + (X.2 - p₀.2) * v₀.2
 
-theorem SectionJet.invertible (jet : SectionJet K a d e j β) :
-    (fderiv ℝ K 0 ∘L ContinuousLinearMap.inr ℝ Params Sect).IsInvertible := by
-  apply invertible_of_ker
-  rintro ⟨xx, yy, zz⟩ heq
-  change fderiv ℝ K 0 (0, (xx, yy, zz)) = 0 at heq
-  rw [jet.linear] at heq
-  simp only [action, Prod.ext_iff, Prod.fst_zero, Prod.snd_zero] at heq
-  obtain ⟨rfl, hx, hz⟩ := heq
-  have hz' : zz = 0 := by simpa [jet.weak] using hz
-  subst zz
-  have hx' : xx = 0 := by simpa [jet.fast] using hx
-  subst xx
-  rfl
+/-- Scalar coordinate along the orthogonal section normal to `v₀`. -/
+def canonCoord (p₀ v₀ : Plane) (X : Plane) : ℝ :=
+  ((X.1 - p₀.1) * (-v₀.2) + (X.2 - p₀.2) * v₀.1) / (v₀.1 ^ 2 + v₀.2 ^ 2)
 
-theorem SectionJet.branch (jet : SectionJet K a d e j β) :
-    ∃ branch, ZeroGraph K 0 branch ∧
-      (∀ᶠ par in 𝓝 (0 : Params), step K par (branch par) = branch par) ∧
-      (∀ᶠ pair in 𝓝 (0 : Params × Sect), 0 < pair.1.2 →
-        (step K pair.1 pair.2 = pair.2 ↔ branch pair.1 = pair.2)) := by
-  obtain ⟨branch, hg⟩ := implicit_near jet.smooth jet.zero jet.invertible
-  refine ⟨branch, hg, ?_, ?_⟩
-  · filter_upwards [hg.solves] with par hp
-    simp [step, hp]
-  · filter_upwards [hg.unique] with pair hp hpos
-    exact (fixed_iff hpos.ne').trans hp
+/-- Parameterization of the orthogonal section by scalar coordinate `r`. -/
+def canonFromCoord (p₀ v₀ : Plane) (r : ℝ) : Plane := (p₀.1 + r * (-v₀.2), p₀.2 + r * v₀.1)
 
-end ToralFSN
-end
+/-- Canonical orthogonal transverse section chart through `p₀` with normal `v₀`. -/
+def canonChart (p₀ v₀ : Plane) : Chart where
+  test := canonTest p₀ v₀
+  fast := fun arg => canonCoord p₀ v₀ arg.2.1
+  slow := Prod.snd
+  embed := fun arg => (canonFromCoord p₀ v₀ arg.2.1, arg.2.2)
 
-section
-open Set
-namespace ToralFSN.Isolation
+/-- Solution of the frozen fast layer ODE (`ε = 0`) on `[0, time]`. -/
+def fastPath (sys : System) (par : ℝ) (initial : State) (time : ℝ) (path : ℝ → Plane) : Prop :=
+  path 0 = initial.1 ∧ ∀ val ∈ Icc 0 time,
+    ((par, 0), path val, initial.2) ∈ sys.dom ∧
+    HasDerivAt path (sys.fast ((par, 0), path val, initial.2)) val
 
-theorem chooseSign (val : ℝ) : ∃ sign : ℝ, |sign| = 1 ∧ sign * val = |val| := by
-  rcases le_total 0 val with hn | hn
-  · exact ⟨1, by simp, by simp [abs_of_nonneg hn]⟩
-  · exact ⟨-1, by simp, by simp [abs_of_nonpos hn]⟩
+/-- Integrated slow drift `B = ∫₀^T g(Γ(t), s, μ, 0) dt` along a fast-layer trajectory. -/
+def integratedSlow (sys : System) (par : ℝ) (start : Plane) (time : ℝ) (path : ℝ → Plane) : Plane :=
+  ∫ val in (0 : ℝ)..time, sys.slow ((par, 0), path val, start)
 
-theorem signed {sign val bound : ℝ} (hs : |sign| = 1) (hv : |val| ≤ bound) :
-    -bound ≤ sign * val ∧ sign * val ≤ bound :=
-  abs_le.mp (by simpa only [abs_mul, hs, one_mul] using hv : |sign * val| ≤ bound)
+/-- Coordinate axis map `x ↦ (x, 0, 0)` in `Sect`. -/
+def axis (xx : ℝ) : Sect := (xx, 0, 0)
 
-variable {Space : Type*} [TopologicalSpace Space] {points : Set Space}
-  {next : Space → Space} {xx yy zz : Space → ℝ}
+/-- Embedding `(x, z, μ) ↦ (μ, (x, m(x, z, μ), z))` into the frozen layer (`ε = 0`). -/
+def sheet (m : Sect → ℝ) (args : Sect) : LayerArg := (args.2.2, args.1, m args, args.2.1)
 
-theorem tilt (hc : IsCompact points) (hne : points.Nonempty) (hf : MapsTo next points points)
-    (hx : ContinuousOn xx points) (hy : ContinuousOn yy points)
-    {size tol : ℝ} (hp : 0 < tol)
-    (hsize : ∀ pt ∈ points, |xx pt| ≤ size)
-    (hfast : ∀ pt ∈ points, |xx (next pt) - xx pt - yy pt| ≤ tol * size)
-    (hslow : ∀ pt ∈ points, |yy (next pt) - yy pt| ≤ tol ^ 2 * size) :
-    ∀ pt ∈ points, |yy pt| ≤ 4 * tol * size := by
-  intro pt hpt
-  obtain ⟨sign, hs, heq⟩ := chooseSign (yy pt)
-  let test := fun val => sign * yy val + tol * (sign * xx val)
-  have htest : ContinuousOn test points :=
-    (continuousOn_const.mul hy).add (continuousOn_const.mul (continuousOn_const.mul hx))
-  obtain ⟨peak, hm, hmax⟩ := hc.exists_isMaxOn hne htest
-  have hstep := isMaxOn_iff.mp hmax (next peak) (hf hm)
-  have hpt' := isMaxOn_iff.mp hmax pt hpt
-  dsimp only [test] at hstep hpt'
-  have hbound : sign * yy peak ≤ 2 * tol * size := by
-    by_contra! hlarge
-    have hd := (signed hs (hfast peak hm)).1
-    have he := (signed hs (hslow peak hm)).1
-    have hinc : tol * size < sign * xx (next peak) - sign * xx peak := by
-      linarith only [hd, hlarge]
-    linarith only [hstep, he, mul_lt_mul_of_pos_left hinc hp]
-  have h1 := mul_le_mul_of_nonneg_left (signed hs (hsize peak hm)).2 hp.le
-  have h2 := mul_le_mul_of_nonneg_left (signed hs (hsize pt hpt)).1 hp.le
-  rw [← heq]
-  linarith only [hpt', hbound, h1, h2]
+/-- Embedding `(x, z, μ) ↦ ((μ, 0), (x, m(x, z, μ), z))` into full input space. -/
+def surface (m : Sect → ℝ) (args : Sect) : Input := ((args.2.2, 0), args.1, m args, args.2.1)
 
-theorem weakBound (hc : IsCompact points) (hne : points.Nonempty)
-    (hf : MapsTo next points points) (hb : SurjOn next points points)
-    (hz : ContinuousOn zz points) {eps β radius : ℝ} (he : 0 < eps)
-    (hn : β ≠ 0) (hs : 0 ≤ 1 + eps * β)
-    (hstep : ∀ pt ∈ points, |zz (next pt) - (1 + eps * β) * zz pt| ≤ eps * |β| * radius) :
-    ∀ pt ∈ points, |zz pt| ≤ radius := by
-  obtain ⟨peak, hpeak, hmax⟩ := hc.exists_isMaxOn hne hz.abs
-  suffices |zz peak| ≤ radius from fun pt hp => (isMaxOn_iff.mp hmax pt hp).trans this
-  have hmod (pt) (hp : pt ∈ points) :
-      abs (|zz (next pt)| - (1 + eps * β) * |zz pt|) ≤ eps * |β| * radius := by
-    simpa only [abs_mul, abs_of_nonneg hs] using
-      (abs_abs_sub_abs_le _ _).trans (hstep pt hp)
-  rcases lt_or_gt_of_ne hn with hneg | hpos
-  · obtain ⟨prev, hprev, eprev⟩ := hb hpeak
-    have hmax' : |zz prev| ≤ |zz peak| := isMaxOn_iff.mp hmax prev hprev
-    have hineq := (abs_le.mp (hmod prev hprev)).2
-    rw [eprev, abs_of_neg hneg] at hineq
-    apply le_of_mul_le_mul_left _ (mul_pos he (neg_pos.mpr hneg))
-    linarith only [hineq, mul_le_mul_of_nonneg_left hmax' hs]
-  · have hmax' : |zz (next peak)| ≤ |zz peak| := isMaxOn_iff.mp hmax _ (hf hpeak)
-    have hineq := (abs_le.mp (hmod peak hpeak)).1
-    rw [abs_of_pos hpos] at hineq
-    apply le_of_mul_le_mul_left _ (mul_pos he hpos)
-    linarith only [hmax', hineq]
+/-- Raw scalar coordinate `r`, layer displacement `D(r, s, μ)`, and unaveraged drift `B(r, s, μ)`. -/
+structure Raw where
+  coord : Plane → ℝ
+  fromCoord : ℝ → Plane
+  slowInverse : ℝ × Plane → Plane
+  disp : RawArg → ℝ
+  integral : RawArg → Plane
 
-omit [TopologicalSpace Space] in
-theorem fastPeak {peak : Space} (hp : peak ∈ points) (hf : MapsTo next points points)
-    (hb : SurjOn next points points) {size tol eps force cost : ℝ}
-    (hsize : ∀ pt ∈ points, |xx pt| ≤ size) (hpeak : |xx peak| = size)
-    (hm : 0 < size) (ht' : 5 * tol < 1 / 2)
-    (he : 0 < eps) (ha : 0 < force) (hc : cost * tol < force / 4)
-    (hsmall : ∀ pt ∈ points, |xx (next pt) - xx pt| ≤ 5 * tol * size)
-    (hdrive : ∀ pt ∈ points, |yy (next pt) - yy pt - eps * (force * xx pt)| ≤
-      eps * (force / 4 * size))
-    (hsecond : ∀ pt ∈ points,
-      |(xx (next (next pt)) - xx (next pt)) - (xx (next pt) - xx pt) -
-        (yy (next pt) - yy pt)| ≤ tol * (|xx (next pt) - xx pt| + eps * cost * size)) : False := by
-  obtain ⟨prev, hprev, hstep⟩ := hb hp
-  obtain ⟨sign, hs, hsign⟩ := chooseSign (xx peak)
-  rw [hpeak] at hsign
-  have hpv := (signed hs (hsize prev hprev)).2
-  have hn := (signed hs (hsize (next peak) (hf hp))).2
-  have hdelta := hsmall prev hprev
-  rw [hstep] at hdelta
-  have hclose : size / 2 < sign * xx prev := by
-    linarith only [hsign, (signed hs hdelta).2, mul_lt_mul_of_pos_right ht' hm]
-  have hslope : |xx peak - xx prev| = sign * (xx peak - xx prev) := by
-    have hnn : 0 ≤ sign * (xx peak - xx prev) := by linarith only [hsign, hpv]
-    exact (show |xx peak - xx prev| = |sign * (xx peak - xx prev)| by rw [abs_mul, hs, one_mul]).trans
-      (abs_of_nonneg hnn)
-  have hfirst := (signed hs (hdrive prev hprev)).1
-  have hlast := (signed hs (hsecond prev hprev)).1
-  rw [hstep] at hfirst
-  rw [hstep, hslope] at hlast
-  have hinc : eps * (force / 4 * size) < sign * (yy peak - yy prev) := by
-    linarith only [hfirst, mul_lt_mul_of_pos_left hclose (mul_pos he ha)]
-  have hnonneg := mul_nonneg (show 0 ≤ 1 - tol by linarith only [ht'])
-    (show 0 ≤ sign * (xx peak - xx prev) by linarith only [hsign, hpv])
-  linarith only [hinc, hnonneg, hlast, hn, hsign, mul_lt_mul_of_pos_left hc (mul_pos he hm)]
+/-- Scalar coordinate `r` corresponding to a section point `arg`. -/
+def Raw.label (raw : Raw) (chart : Chart) (arg : LayerArg) : ℝ := raw.coord (chart.embed arg).1
 
-end ToralFSN.Isolation
-end
+/-- Raw coordinates `((μ, s), r)` corresponding to a section point `arg`. -/
+def Raw.point (raw : Raw) (chart : Chart) (arg : LayerArg) : RawArg :=
+  ((arg.1, (chart.embed arg).2), raw.label chart arg)
 
-section
-open Filter Topology Set
-open scoped ContDiff
-namespace ToralFSN
-namespace Isolation
+/-- Partial derivative `D_r(r, s, μ)` of the layer displacement. -/
+def Raw.dr (raw : Raw) (arg : RawArg) : ℝ := fderiv ℝ raw.disp arg (0, 1)
 
-variable {K : Params × Sect → Sect} {a d e j β cost width tol : ℝ}
+/-- Integrated drift `(U, V) = D_s(y, z) B` restricted to the cycle surface `y = m(x, z, μ)`. -/
+def Raw.drift (raw : Raw) (chart : Chart) (m : Sect → ℝ) (args : Sect) : Plane :=
+  let pt := raw.point chart (sheet m args)
+  chart.push pt.1 (raw.integral pt)
 
-structure Scales (a d e j β cost width tol : ℝ) : Prop where
-  pos : 0 < tol
-  small : 5 * tol < 1 / 2
-  relative : 4 * tol < width
-  narrow : width < 1
-  drive : tol + |d| * (4 * tol) + |e| * width < -a / 4
-  weak : tol + |j| * (4 * tol) < |β| * width
-  second : cost * tol < -a / 4
+/-- Fast-layer (`ε = 0`) section return data matching `D` and `B` to first hits near `T₀`. -/
+structure FastData {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw) : Prop where
+  coordinates : SectionChart cyc chart
+  origin : raw.coord (cyc.orbit 0) = 0
+  regular : SmoothNear raw.coord (cyc.orbit 0)
+  inverse : SmoothNear raw.fromCoord 0
+  recovers : ∀ᶠ pos in 𝓝 (cyc.orbit 0), chart.test pos = 0 → raw.fromCoord (raw.coord pos) = pos
+  slowBack : ∀ᶠ arg in 𝓝 (0 : ℝ × Plane), raw.slowInverse (arg.1, chart.slow arg) = arg.2
+  smooth : SmoothNear raw.disp 0
+  observed : ∀ᶠ pair in 𝓝 ((0 : LayerArg), cyc.period), ∀ path,
+    fastPath sys pair.1.1 (chart.embed pair.1) pair.2 path → chart.test (path pair.2) = 0 →
+      let pt := raw.point chart pair.1
+      raw.coord (path pair.2) = pt.2 + raw.disp pt ∧
+      (raw.disp pt = 0 → raw.integral pt = integratedSlow sys pair.1.1 (chart.embed pair.1).2 pair.2 path)
 
-private theorem thresholds (ha : a < 0) (hb : β ≠ 0) (d e j cost : ℝ) :
-    ∃ width tol, Scales a d e j β cost width tol := by
-  have nearby : ∀ᶠ val in 𝓝[>] (0 : ℝ), val < 1 ∧ |e| * val < -a / 4 := by
-    apply Filter.Eventually.filter_mono nhdsWithin_le_nhds
-    exact (gt_mem_nhds (by norm_num : (0 : ℝ) < 1) : ∀ᶠ val in 𝓝 (0 : ℝ), val < 1).and
-      ((continuousAt_const.mul continuousAt_id).eventually_lt continuousAt_const (by simp; linarith))
-  have hpos : ∀ᶠ val in 𝓝[>] (0 : ℝ), 0 < val := self_mem_nhdsWithin
-  obtain ⟨width, hwpos, hw, hd⟩ := (hpos.and nearby).exists
-  have choose (coeff bound : ℝ) (hp : 0 < bound) :
-      ∀ᶠ val in 𝓝[>] (0 : ℝ), coeff * val < bound :=
-    Filter.Eventually.filter_mono nhdsWithin_le_nhds
-      ((continuousAt_const.mul continuousAt_id).eventually_lt continuousAt_const (by simpa))
-  have hab : 0 < -a / 4 := by linarith
-  obtain ⟨tol, ht, h1, h2, h3, h4, h5⟩ := (hpos.and ((choose 5 (1/2) (by norm_num)).and
-    ((choose 4 width hwpos).and ((choose (1 + 4 * |d|) (-a / 4 - |e| * width) (sub_pos.mpr hd)).and
-    ((choose (1 + 4 * |j|) (|β| * width) (mul_pos (abs_pos.mpr hb) hwpos)).and
-    (choose cost _ hab)))))).exists
-  exact ⟨width, tol, ht, h1, h2, hw, by linarith only [h3], by linarith only [h4], h5⟩
+/-- Nondegenerate fold (2.1) and balance `B(0) = 0` in raw fast-section coordinates. -/
+structure CanonicalFold {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw) : Prop where
+  data : FastData cyc chart raw
+  smoothInt : SmoothNear raw.integral 0
+  disp0 : raw.disp 0 = 0
+  dr0 : raw.dr 0 = 0
+  drr0 : fderiv ℝ raw.dr 0 (0, 1) ≠ 0
+  transSlow : ∃ v : Plane, fderiv ℝ raw.disp 0 ((0, v), 0) ≠ 0
+  balanced : raw.integral 0 = 0
 
-private theorem components {vec : Sect} {bound : ℝ} :
-    ‖vec‖ ≤ bound ↔ |vec.1| ≤ bound ∧ |vec.2.1| ≤ bound ∧ |vec.2.2| ≤ bound := by
-  simp only [Prod.norm_def, Real.norm_eq_abs, max_le_iff]
-
-private theorem isolate (sc : Scales a d e j β cost width tol) (ha : a < 0) (hb : β ≠ 0)
-    {par : Params} (he : 0 < par.2) (he' : par.2 * cost < tol ^ 2)
-    (hweak : 0 ≤ 1 + par.2 * β) {base : Sect} (hz : K (par, base) = 0)
-    {points : Set Sect} (hc : IsCompact points) (hne : points.Nonempty)
-    (hf : MapsTo (step K par) points points) (hr : SurjOn (step K par) points points)
-    (hdata : ∀ pt ∈ points, ∀ other ∈ insert base points,
-      ‖K (par, pt) - K (par, other) - action a d e j β (pt - other)‖ ≤ tol * ‖pt - other‖ ∧
-      ‖K (par, pt) - K (par, other)‖ ≤ cost * ‖pt - other‖)
-    (hcost : 0 < cost) : points = {base} := by
-  let xx := fun (pt : Sect) => pt.1 - base.1
-  let yy := fun (pt : Sect) => pt.2.1 - base.2.1
-  let zz := fun (pt : Sect) => pt.2.2 - base.2.2
-  obtain ⟨peak, hpeak, hmax⟩ := hc.exists_isMaxOn hne
-    (show ContinuousOn (fun pt => ‖pt - base‖) points by fun_prop)
-  let size := ‖peak - base‖
-  have bound : ∀ pt ∈ points, ‖pt - base‖ ≤ size := isMaxOn_iff.mp hmax
-  rcases (norm_nonneg (peak - base)).eq_or_lt with heq | hm
-  · have hall : ∀ pt ∈ points, pt = base := fun pt hp => sub_eq_zero.mp
-      (norm_le_zero_iff.mp ((bound pt hp).trans heq.ge))
-    exact eq_singleton_iff_unique_mem.mpr ⟨(hall peak hpeak) ▸ hpeak, hall⟩
-  change 0 < size at hm
-  have hxx : ∀ pt ∈ points, |xx pt| ≤ size := fun pt hp => (components.mp (bound pt hp)).1
-  have estimates (pt) (hp : pt ∈ points) :
-      |(K (par, pt)).1 - yy pt| ≤ tol * size ∧
-      |(K (par, pt)).2.1 - (-a * xx pt + d * yy pt + e * zz pt)| ≤ tol * size ∧
-      |(K (par, pt)).2.2 - (j * yy pt + β * zz pt)| ≤ tol * size := by
-    have h := (hdata pt hp base (mem_insert _ _)).1
-    rw [hz, sub_zero] at h
-    exact components.mp (h.trans (mul_le_mul_of_nonneg_left (bound pt hp) sc.pos.le))
-  have slow (pt) (hp : pt ∈ points) :
-      |(K (par, pt)).2.1| ≤ cost * size ∧ |(K (par, pt)).2.2| ≤ cost * size := by
-    have h := (hdata pt hp base (mem_insert _ _)).2
-    rw [hz, sub_zero] at h
-    exact (components.mp (h.trans (mul_le_mul_of_nonneg_left (bound pt hp) hcost.le))).2
-  have dx (pt : Sect) : xx (step K par pt) - xx pt = (K (par, pt)).1 := by simp [xx, step]
-  have dy (pt : Sect) : yy (step K par pt) - yy pt = par.2 * (K (par, pt)).2.1 := by simp [yy, step]
-  have dz (pt : Sect) : zz (step K par pt) - zz pt = par.2 * (K (par, pt)).2.2 := by simp [zz, step]
-  have bx : ContinuousOn xx points := by unfold xx; fun_prop
-  have byy : ContinuousOn yy points := by unfold yy; fun_prop
-  have bzz : ContinuousOn zz points := by unfold zz; fun_prop
-  have hy : ∀ pt ∈ points, |yy pt| ≤ 4 * tol * size := by
-    refine tilt hc hne hf bx byy sc.pos hxx ?_ ?_
-    · intro pt hp
-      rw [dx]
-      exact (estimates pt hp).1
-    · intro pt hp
-      rw [dy, abs_mul, abs_of_pos he]
-      calc
-        _ ≤ par.2 * (cost * size) := mul_le_mul_of_nonneg_left (slow pt hp).1 he.le
-        _ ≤ _ := by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right he'.le hm.le
-  have hzz : ∀ pt ∈ points, |zz pt| ≤ width * size := by
-    refine weakBound hc hne hf hr bzz he hb hweak ?_
-    intro pt hp
-    have hid : zz (step K par pt) - (1 + par.2 * β) * zz pt =
-        par.2 * ((K (par, pt)).2.2 - β * zz pt) := by linarith only [dz pt]
-    rw [hid, abs_mul, abs_of_pos he, mul_assoc]
-    apply mul_le_mul_of_nonneg_left _ he.le
-    have hj : |j * yy pt| ≤ |j| * (4 * tol * size) := by
-      rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hy pt hp) (abs_nonneg _)
-    have hh := abs_le.mp (estimates pt hp).2.2
-    have hsum := mul_lt_mul_of_pos_right sc.weak hm
-    exact abs_le.mpr (by constructor <;> linarith only [hh.1, hh.2, (abs_le.mp hj).1, (abs_le.mp hj).2, hsum])
-  have hpk : |xx peak| = size := by
-    apply (hxx peak hpeak).eq_of_not_lt
-    intro hlt
-    have hy' := (hy peak hpeak).trans_lt (mul_lt_mul_of_pos_right (sc.relative.trans sc.narrow) hm)
-    have hz' := (hzz peak hpeak).trans_lt (mul_lt_mul_of_pos_right sc.narrow hm)
-    rw [one_mul] at hy' hz'
-    have hlt' : ‖peak - base‖ < size := by
-      rw [Prod.norm_def, Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs, Real.norm_eq_abs]
-      exact max_lt hlt (max_lt hy' hz')
-    exact (lt_irrefl size) hlt'
-  exfalso
-  refine fastPeak (yy := yy) hpeak hf hr hxx hpk hm sc.small he (neg_pos.mpr ha) sc.second ?_ ?_ ?_
-  · intro pt hp
-    rw [dx]
-    have hf' := abs_le.mp (estimates pt hp).1
-    have hy' := abs_le.mp (hy pt hp)
-    exact abs_le.mpr (by constructor <;> linarith only [hf'.1, hf'.2, hy'.1, hy'.2])
-  · intro pt hp
-    rw [dy, ← mul_sub, abs_mul, abs_of_pos he]
-    apply mul_le_mul_of_nonneg_left _ he.le
-    have hd := mul_le_mul_of_nonneg_left (hy pt hp) (abs_nonneg d)
-    have het := mul_le_mul_of_nonneg_left (hzz pt hp) (abs_nonneg e)
-    rw [← abs_mul] at hd het
-    have hg := abs_le.mp (estimates pt hp).2.1
-    have hsum := mul_lt_mul_of_pos_right sc.drive hm
-    exact abs_le.mpr (by constructor <;> linarith only [hg.1, hg.2, hsum,
-      (abs_le.mp hd).1, (abs_le.mp hd).2, (abs_le.mp het).1, (abs_le.mp het).2])
-  · intro pt hp
-    rw [dx, dx, dy]
-    have h := (components.mp (hdata (step K par pt) (hf hp) pt (mem_insert_of_mem _ hp)).1).1
-    have hchange : (step K par pt - pt).2.1 = par.2 * (K (par, pt)).2.1 := by simp [step]
-    simp only [action, Prod.fst_sub, Prod.snd_sub, Prod.fst_sub, Prod.snd_sub] at h
-    rw [show (step K par pt).2.1 - pt.2.1 = par.2 * (K (par, pt)).2.1 from hchange] at h
-    refine h.trans (mul_le_mul_of_nonneg_left ?_ sc.pos.le)
-    have hnonneg := mul_nonneg (mul_nonneg he.le hcost.le) hm.le
-    rw [components]
-    simp only [step, Prod.fst_sub, Prod.snd_sub, add_sub_cancel_left, abs_mul, abs_of_pos he]
-    have hbound := slow pt hp
-    have h1 := mul_le_mul_of_nonneg_left hbound.1 he.le
-    have h2 := mul_le_mul_of_nonneg_left hbound.2 he.le
-    exact ⟨le_add_of_nonneg_right hnonneg, by linarith only [h1, abs_nonneg (K (par, pt)).1],
-      by linarith only [h2, abs_nonneg (K (par, pt)).1]⟩
-
-theorem uniform {K : Params × Sect → Sect} {a d e j β : ℝ}
-    (jet : SectionJet K a d e j β) (ha : a < 0) :
-    ∃ radius : ℝ, 0 < radius ∧ ∀ᶠ par in 𝓝 (0 : Params), 0 < par.2 →
-      ∀ base : Sect, ‖base‖ < radius → K (par, base) = 0 →
-        ∀ points : Set Sect, IsCompact points → points.Nonempty → (∀ pt ∈ points, ‖pt‖ < radius) →
-          step K par '' points = points → points = {base} := by
-  have hstrict := jet.smooth.atBase.hasStrictFDerivAt_fderiv (by simp)
-  obtain ⟨cost, hcost, hlip⟩ := hstrict.isBigO_sub.exists_pos
-  obtain ⟨width, tol, sc⟩ := thresholds ha jet.weak d e j cost
-  obtain ⟨radius, hr, hbound⟩ := Metric.eventually_nhds_iff.mp
-    ((hstrict.isLittleO.bound sc.pos).and hlip.bound)
-  refine ⟨radius, hr, ?_⟩
-  have hsmall : ∀ᶠ par in 𝓝 (0 : Params), ‖par‖ < radius :=
-    continuousAt_id.norm.eventually_lt continuousAt_const (by simpa)
-  have he : ∀ᶠ par in 𝓝 (0 : Params), par.2 * cost < tol ^ 2 :=
-    (continuousAt_snd.mul continuousAt_const).eventually_lt continuousAt_const
-      (by simpa using sq_pos_of_pos sc.pos)
-  have hb : ∀ᶠ par in 𝓝 (0 : Params), 0 < 1 + par.2 * β :=
-    continuousAt_const.eventually_lt (continuousAt_const.add (continuousAt_snd.mul continuousAt_const))
-      (by simp)
-  filter_upwards [hsmall, he, hb] with par hp he' hb' heps base hbase hz points hc hne hpts hinv
-  have hf : MapsTo (step K par) points points := mapsTo_iff_image_subset.mpr hinv.le
-  refine isolate sc ha jet.weak heps he' hb'.le hz hc hne hf hinv.ge ?_ hcost
-  intro pt hpt other hother
-  have hoth : ‖other‖ < radius := by
-    rcases mem_insert_iff.mp hother with rfl | hm
-    · exact hbase
-    · exact hpts _ hm
-  have hdist : dist ((par, pt), (par, other)) ((0, 0), (0, 0)) < radius := by
-    change dist ((par, pt), (par, other)) 0 < radius
-    rw [dist_zero_right, Prod.norm_mk, Prod.norm_mk, Prod.norm_mk]
-    exact max_lt (max_lt hp (hpts _ hpt)) (max_lt hp hoth)
-  have hpair := hbound hdist
-  change ‖K (par, pt) - K (par, other) - fderiv ℝ K 0 ((par, pt) - (par, other))‖ ≤
-      tol * ‖(par, pt) - (par, other)‖ ∧
-      ‖K (par, pt) - K (par, other)‖ ≤ cost * ‖(par, pt) - (par, other)‖ at hpair
-  have same : (par, pt) - (par, other) = ((0 : Params), pt - other) := by simp
-  rwa [same, jet.linear, Prod.norm_mk (0 : Params) (pt - other), norm_zero,
-    max_eq_right (norm_nonneg _)] at hpair
-
-end Isolation
-
-theorem SectionJet.realIsolation {K : Params × Sect → Sect} {a d e j β : ℝ}
-    (jet : SectionJet K a d e j β) (ha : a < 0) :
-    ∃ branch radius, ZeroGraph K 0 branch ∧ 0 < radius ∧
-      ∀ᶠ par in 𝓝 (0 : Params), 0 < par.2 →
-        ‖branch par‖ < radius ∧
-        ∀ points : Set Sect, IsCompact points → points.Nonempty → (∀ pt ∈ points, ‖pt‖ < radius) →
-          (step K par '' points = points ↔ points = {branch par}) := by
-  obtain ⟨branch, hg, hfix, _⟩ := jet.branch
-  obtain ⟨radius, hr, huni⟩ := Isolation.uniform jet ha
-  refine ⟨branch, radius, hg, hr, ?_⟩
-  have hinit : branch 0 = 0 := hg.initial
-  have hcl : ∀ᶠ par in 𝓝 (0 : Params), ‖branch par‖ < radius :=
-    hg.smooth.atBase.continuousAt.norm.eventually_lt continuousAt_const (by simpa [hinit])
-  filter_upwards [hcl, hg.solves, hfix, huni] with par hp hz hf hu heps
-  refine ⟨hp, fun points hc hn hpts => ⟨hu heps _ hp hz points hc hn hpts, ?_⟩⟩
-  rintro rfl
-  rw [image_singleton, hf]
-
-end ToralFSN
-end
-
-section
-open Set Filter Topology Asymptotics
-open scoped ContDiff
-namespace ToralFSN
-
-variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup V] [NormedSpace ℝ V]
-
-theorem derivFst {fn : ℝ → E × V} {val : ℝ} {vel : E × V} (hd : HasDerivAt fn vel val) :
-    HasDerivAt (fun par => (fn par).1) vel.1 val :=
-  (ContinuousLinearMap.fst ℝ E V).hasFDerivAt.comp_hasDerivAt val hd
-
-theorem derivSnd {fn : ℝ → E × V} {val : ℝ} {vel : E × V} (hd : HasDerivAt fn vel val) :
-    HasDerivAt (fun par => (fn par).2) vel.2 val :=
-  (ContinuousLinearMap.snd ℝ E V).hasFDerivAt.comp_hasDerivAt val hd
-
-theorem ZeroGraph.tangent {fn : E × V → V} {base : E × V} {branch : E → V}
-    (hg : ZeroGraph fn base branch) (hf : DifferentiableAt ℝ fn base) (vec : E) :
-    fderiv ℝ fn base (vec, fderiv ℝ branch base.1 vec) = 0 := by
-  have hb := (hg.smooth.atBase.differentiableAt (by simp)).hasFDerivAt
-  have hpt : (base.1, branch base.1) = base := by rw [hg.initial]
-  have hc : HasFDerivAt fn (fderiv ℝ fn base) (base.1, branch base.1) := hpt.symm ▸ hf.hasFDerivAt
-  have hd := hc.comp base.1 ((hasFDerivAt_id (𝕜 := ℝ) base.1).prodMk hb)
-  have hz : HasFDerivAt (fun pt => fn (pt, branch pt)) (0 : E →L[ℝ] V) base.1 :=
-    (hasFDerivAt_const (0 : V) base.1).congr_of_eventuallyEq hg.solves
-  exact DFunLike.congr_fun (hd.unique hz) vec
-
-theorem SmoothNear.along {fn : E → V} {base : E} (hs : SmoothNear fn base)
-    {curve : ℝ → E} {vel : E} (hzero : curve 0 = base) (hd : HasDerivAt curve vel 0) :
-    HasDerivAt (fun val => fn (curve val)) (fderiv ℝ fn base vel) 0 := by
-  subst base
-  exact (hs.atBase.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt 0 hd
-
-theorem quadratic_error {fn : ℝ → ℝ} {slope : ℝ} (hs : SmoothNear fn 0)
-    (hd : HasDerivAt fn slope 0) :
-    (fun val => fn val - fn 0 - slope * val) =O[𝓝 (0 : ℝ)] fun val => val ^ 2 := by
-  have hderiv : DifferentiableAt ℝ (deriv fn) 0 := by
-    have hf : ContDiffAt ℝ ∞ (fderiv ℝ fn) 0 := hs.atBase.fderiv_right (by simp)
-    exact (hf.clm_apply (contDiffAt_const (c := (1 : ℝ)))).differentiableAt (by simp)
-  obtain ⟨cost, hc, hbound⟩ := hderiv.hasDerivAt.isBigO_sub.exists_pos
-  obtain ⟨rad, hr, hlocal⟩ := Metric.eventually_nhds_iff.mp (hbound.bound.and hs)
-  refine IsBigO.of_bound cost (Metric.eventually_nhds_iff.mpr ⟨rad, hr, ?_⟩)
-  intro val hv
-  let remainder := fun par => fn par - slope * par
-  have hrem (par) (hp : par ∈ Metric.closedBall (0 : ℝ) ‖val‖) :
-      HasDerivAt remainder (deriv fn par - slope) par ∧ ‖deriv fn par - slope‖ ≤ cost * ‖val‖ := by
-    have hn := Metric.mem_closedBall.mp hp
-    rw [dist_zero_right] at hn hv
-    have hpt := hlocal (y := par) (by rw [dist_zero_right]; exact hn.trans_lt hv)
-    constructor
-    · simpa only [remainder, mul_one] using!
-        ((hpt.2.differentiableAt (by simp)).hasDerivAt.sub ((hasDerivAt_id' par).const_mul slope))
-    · have he := hpt.1
-      rw [hd.deriv, sub_zero] at he
-      exact he.trans (mul_le_mul_of_nonneg_left hn hc.le)
-  have he := Convex.norm_image_sub_le_of_norm_deriv_le
-    (fun pt hp => (hrem pt hp).1.differentiableAt)
-    (fun pt hp => by rw [(hrem pt hp).1.deriv]; exact (hrem pt hp).2)
-    (convex_closedBall (0 : ℝ) ‖val‖) (Metric.mem_closedBall_self (norm_nonneg _))
-    (show val ∈ Metric.closedBall (0 : ℝ) ‖val‖ by simp)
-  simpa only [remainder, mul_zero, sub_zero, sub_right_comm (fn val) (slope * val),
-    norm_mul, pow_two, mul_assoc] using he
-
-theorem linear_error {fn : ℝ → V} (hd : DifferentiableAt ℝ fn 0) :
-    (fun val => fn val - fn 0) =O[𝓝 (0 : ℝ)] fun val => val := by
-  simpa using hd.hasDerivAt.isBigO_sub
-
-end ToralFSN
-end
-
-section
-open Set Filter Topology Asymptotics
-open scoped ContDiff
-namespace ToralFSN
-
-/-- Coefficients of the integrated drift in (2.4), in the normalized slow chart. -/
+/-- Integrated-drift coefficients `(a, e, β, p, q, γ, η)` in eq. (2.4). -/
 structure Coeff where
   a : ℝ
   e : ℝ
@@ -569,246 +236,385 @@ structure Coeff where
   γ : ℝ
   η : ℝ
 
+/-- Transversality constant `ρ = (p - e q / β) / a` from eq. (2.6). -/
 def Coeff.rho (cf : Coeff) : ℝ := (cf.p - cf.e * cf.q / cf.β) / cf.a
-
+/-- Limiting first Lyapunov coefficient `L = (γ - 2 e η / β) / (2 a)` from eq. (2.9). -/
 def Coeff.cubic (cf : Coeff) : ℝ := (cf.γ - 2 * cf.e * cf.η / cf.β) / (2 * cf.a)
-
+/-- Simple type II crossing nondegeneracy (2.6): `a e β ≠ 0` and `ρ ≠ 0`. -/
 def Coeff.simple (cf : Coeff) : Prop := cf.a * cf.e * cf.β ≠ 0 ∧ cf.rho ≠ 0
-
-theorem Coeff.fast {cf : Coeff} (hs : cf.simple) : cf.a ≠ 0 :=
-  left_ne_zero_of_mul (left_ne_zero_of_mul hs.1)
-
-theorem Coeff.weak {cf : Coeff} (hs : cf.simple) : cf.β ≠ 0 := right_ne_zero_of_mul hs.1
-
-/-- Embedding of (x,z,μ) into the zero layer of the return chart. -/
-def surface (m : Sect → ℝ) (args : Sect) : Params × Sect :=
-  ((args.2.2, 0), args.1, m args, args.2.1)
-
-def axis (xx : ℝ) : Sect := (xx, 0, 0)
-
-def vertical : Sect := (0, 1, 0)
-
-def driftLinear (cf : Coeff) (vec : Sect) : ℝ × ℝ :=
+/-- Linear part of the integrated drifts `(U, V)` in eq. (2.4). -/
+def driftLinear (cf : Coeff) (vec : Sect) : Plane :=
   (-cf.a * vec.1 + cf.e * vec.2.1 + cf.p * vec.2.2, cf.β * vec.2.1 + cf.q * vec.2.2)
 
-/-- Only the normalized data needed for §4. In particular no continued orbit or spectral root. -/
-structure Layer (K : Params × Sect → Sect) (m : Sect → ℝ) (cf : Coeff) : Prop where
-  smooth : SmoothNear K 0
-  zero : K 0 = 0
-  graph : SmoothNear m 0
-  origin : m 0 = 0
-  flat : ∀ vec, fderiv ℝ m 0 vec = 0
-  curvature : HasDerivAt (deriv (fun xx => m (axis xx))) (-1) 0
-  cycles : ∀ᶠ args in 𝓝 (0 : Sect), (K (surface m args)).1 = 0
-  multiplier : ∀ᶠ args in 𝓝 (0 : Sect),
-    (fderiv ℝ K (surface m args) (0, axis 1)).1 = Real.exp args.1 - 1
-  drift : ∀ vec, fderiv ℝ (fun args => (K (surface m args)).2) 0 vec = driftLinear cf vec
+/-- Definition 2.1: simple type II crossing data (2.1)–(2.6) in §2.1-normalized coordinates. -/
+structure SimpleII {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw)
+    (m : Sect → ℝ) (cf : Coeff) : Prop where
+  data : FastData cyc chart raw
+  fold : raw.disp 0 = 0 ∧ raw.dr 0 = 0 ∧ fderiv ℝ raw.dr 0 (0, 1) ≠ 0 ∧
+    ∃ vec : Plane, fderiv ℝ raw.disp 0 ((0, vec), 0) ≠ 0
+  balanced : raw.integral 0 = 0
+  smooth : SmoothNear m 0
+  rim : ∀ᶠ args in 𝓝 (0 : Plane), m (0, args) = 0 ∧ fderiv ℝ m (0, args) (axis 1) = 0
+  bend : HasDerivAt (deriv (fun xx => m (axis xx))) (-1) 0
+  onSheet : ∀ᶠ args in 𝓝 (0 : Sect),
+    let pt := raw.point chart (sheet m args)
+    raw.disp pt = 0 ∧ Real.log (1 + raw.dr pt) = args.1
+  linear : ∀ vec, fderiv ℝ (raw.drift chart m) 0 vec = driftLinear cf vec
+  quadratic : HasDerivAt (deriv (fun xx => raw.drift chart m (axis xx))) (2 * cf.γ, 2 * cf.η) 0
   simple : cf.simple
 
-variable {K : Params × Sect → Sect} {m : Sect → ℝ} {cf : Coeff}
+/-- Return map `P_{μ, ε}(x, y, z) = (x + K₁, y + ε K₂, z + ε K₃)` in eq. (4.1). -/
+def step (K : Input → Sect) (par : Params) (pt : Sect) : Sect :=
+  (pt.1 + (K (par, pt)).1, pt.2.1 + par.2 * (K (par, pt)).2.1,
+    pt.2.2 + par.2 * (K (par, pt)).2.2)
 
-theorem axis_deriv (xx : ℝ) : HasDerivAt axis (axis 1) xx :=
-  (hasDerivAt_id' xx).prodMk ((hasDerivAt_const xx (0 : ℝ)).prodMk (hasDerivAt_const xx (0 : ℝ)))
+/-- Local smooth first-return map of (1.1) on the section `chart`, smooth down to `ε = 0`. -/
+structure LocalReturn {sys : System} (cyc : Cycle sys) (chart : Chart) where
+  K : Input → Sect
+  path : Input → ℝ → State
+  duration : Input → ℝ
+  radius : ℝ
+  positive : 0 < radius
+  reference : EqOn (path 0) cyc.ref (Icc 0 (cyc.period + cyc.period / 2))
+  smoothPath : ∀ time ∈ Icc 0 (cyc.period + cyc.period / 2),
+    SmoothNear (fun arg : Input × ℝ => path arg.1 arg.2) (0, time)
+  solves : ∀ᶠ pt in 𝓝 (0 : Input),
+    path pt 0 = chart.embed (pt.1.1, pt.2) ∧
+    ∀ time ∈ Icc 0 (cyc.period + cyc.period / 2),
+      (pt.1, path pt time) ∈ sys.dom ∧
+      HasDerivAt (path pt) (sys.speed (pt.1, path pt time)) time
+  timeZero : duration 0 = cyc.period
+  smoothDuration : SmoothNear duration 0
+  firstHit : ∀ᶠ pt in 𝓝 (0 : Input),
+    0 < duration pt ∧
+    chart.cut (path pt (duration pt)) = 0 ∧
+    dist (path pt (duration pt)) (cyc.ref 0) < radius ∧
+    ∀ val ∈ Ioo 0 (duration pt), chart.cut (path pt val) = 0 →
+      radius ≤ dist (path pt val) (cyc.ref 0)
+  smoothK : SmoothNear K 0
+  lands : ∀ᶠ pt in 𝓝 (0 : Input),
+    path pt (duration pt) = chart.embed (pt.1.1, step K pt.1 pt.2)
 
-theorem Layer.surface_zero (lay : Layer K m cf) : surface m 0 = 0 := by
-  simp only [surface, lay.origin]; rfl
+/-- Trajectory image `path pt '' [0, duration pt]` for one return. -/
+def LocalReturn.support {sys : System} {cyc : Cycle sys} {chart : Chart}
+    (ret : LocalReturn cyc chart) (pt : Input) : Set State :=
+  ret.path pt '' Icc 0 (ret.duration pt)
 
-theorem Layer.surface_smooth (lay : Layer K m cf) : SmoothNear (surface m) 0 := by
-  filter_upwards [lay.graph] with args hargs
-  unfold surface
-  fun_prop
+/-- 3×3 Jacobian matrix `DP_{μ, ε}(branch(μ, ε))` in the standard `(x, y, z)` basis. -/
+def jacobian (K : Input → Sect) (branch : Params → Sect) (par : Params) :
+    Matrix (Fin 3) (Fin 3) ℝ :=
+  let op := fderiv ℝ (step K par) (branch par)
+  let c1 := op (1, 0, 0)
+  let c2 := op (0, 1, 0)
+  let c3 := op (0, 0, 1)
+  !![c1.1, c2.1, c3.1; c1.2.1, c2.2.1, c3.2.1; c1.2.2, c2.2.2, c3.2.2]
 
-theorem Layer.tangent (lay : Layer K m cf) (vec : Sect) :
-    fderiv ℝ K 0 ((vec.2.2, 0), vec.1, 0, vec.2.1) = (0, driftLinear cf vec) := by
-  have harg := hasFDerivAt_id (𝕜 := ℝ) (0 : Sect)
-  have hsurf := (harg.snd.snd.prodMk (hasFDerivAt_const (𝕜 := ℝ) (0 : ℝ) (0 : Sect))).prodMk
-    (harg.fst.prodMk (((lay.graph.atBase.differentiableAt (by simp)).hasFDerivAt).prodMk harg.snd.fst))
-  have hk : HasFDerivAt K (fderiv ℝ K 0) (surface m 0) := by
-    rw [lay.surface_zero]; exact (lay.smooth.atBase.differentiableAt (by simp)).hasFDerivAt
-  have hcomp := hk.comp 0 hsurf
-  have hfst : HasFDerivAt (fun args => (K (surface m args)).1) (0 : Sect →L[ℝ] ℝ) 0 :=
-    (hasFDerivAt_const (0 : ℝ) (0 : Sect)).congr_of_eventuallyEq lay.cycles
-  have hsecond := lay.drift vec
-  change fderiv ℝ (fun args => ((K ∘ surface m) args).2) 0 vec = _ at hsecond
-  rw [hcomp.snd.fderiv] at hsecond
-  have hfirst := DFunLike.congr_fun (hcomp.fst.unique hfst) vec
-  change (fderiv ℝ K 0 ((vec.2.2, 0), vec.1, fderiv ℝ m 0 vec, vec.2.1)).1 = 0 at hfirst
-  change (fderiv ℝ K 0 ((vec.2.2, 0), vec.1, fderiv ℝ m 0 vec, vec.2.1)).2 = _ at hsecond
-  rw [lay.flat] at hfirst hsecond
-  exact Prod.ext hfirst hsecond
+/-- Equation (2.10): `S(μ, ε) = log det DP_{μ, ε}(u_*(μ, ε))`. -/
+def detLog (K : Input → Sect) (branch : Params → Sect) (par : Params) : ℝ :=
+  Real.log (jacobian K branch par).det
 
-theorem Layer.normalized (lay : Layer K m cf) : (fderiv ℝ K 0 (0, vertical)).1 = 1 := by
-  let path := fun xx => surface m (axis xx)
-  let height := fun xx => m (axis xx)
-  let slope := fun xx => (fderiv ℝ K (path xx) (0, vertical)).1
-  have h0 : path 0 = 0 := lay.surface_zero
-  have ha : Tendsto axis (𝓝 0) (𝓝 0) := (axis_deriv 0).continuousAt.tendsto
-  have hsurf : ContDiffAt ℝ ∞ (surface m) (axis 0) := lay.surface_smooth.atBase
-  have hc : ContDiffAt ℝ ∞ path 0 :=
-    hsurf.comp 0 (show ContDiffAt ℝ ∞ axis 0 by unfold axis; fun_prop)
-  have hp : Tendsto path (𝓝 0) (𝓝 0) := by simpa only [h0] using hc.continuousAt.tendsto
-  have hm : ∀ᶠ xx in 𝓝 (0 : ℝ), (K (path xx)).1 = 0 := ha.eventually lay.cycles
-  have hid : ∀ᶠ xx in 𝓝 (0 : ℝ), Real.exp xx - 1 + deriv height xx * slope xx = 0 := by
-    filter_upwards [ha.eventually lay.graph, hp.eventually lay.smooth, ha.eventually lay.multiplier,
-      hm.eventually_nhds] with xx hmx hkx hfx hz
-    have hh : HasDerivAt height (deriv height xx) xx :=
-      ((hmx.differentiableAt (by simp)).comp xx (axis_deriv xx).differentiableAt).hasDerivAt
-    have hpath : HasDerivAt path ((0, axis 1) + deriv height xx • ((0, vertical) : Params × Sect)) xx := by
-      have heq : ((0, axis 1) : Params × Sect) + deriv height xx • ((0, vertical) : Params × Sect) =
-          ((0 : Params), (1 : ℝ), deriv height xx, (0 : ℝ)) := by ext <;> simp [vertical, axis]
-      rw [heq]
-      exact (hasDerivAt_const xx (0 : Params)).prodMk
-        ((hasDerivAt_id' xx).prodMk (hh.prodMk (hasDerivAt_const xx (0 : ℝ))))
-    have heq := derivFst ((hkx.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt xx hpath)
-    have hzero : HasDerivAt (fun val => (K (path val)).1) 0 xx :=
-      (hasDerivAt_const xx (0 : ℝ)).congr_of_eventuallyEq hz
-    have hder := heq.unique hzero
-    rw [map_add, map_smul, Prod.fst_add, Prod.smul_fst, smul_eq_mul] at hder
-    change (fderiv ℝ K (path xx) (0, axis 1)).1 = Real.exp xx - 1 at hfx
-    rw [hfx] at hder
-    exact hder
-  have hs : DifferentiableAt ℝ slope 0 := by
-    have hf : ContDiffAt ℝ ∞ (fderiv ℝ K) (path 0) := by
-      rw [h0]; exact lay.smooth.atBase.fderiv_right (by simp)
-    exact (((hf.comp 0 hc).clm_apply (contDiffAt_const (c := ((0, vertical) : Params × Sect)))).fst).differentiableAt (by simp)
-  have hm0 : deriv height 0 = 0 := (lay.graph.along rfl (axis_deriv 0)).deriv.trans (lay.flat _)
-  have hd := ((Real.hasDerivAt_exp 0).sub_const 1).add (lay.curvature.mul hs.hasDerivAt)
-  have hz := hd.unique ((hasDerivAt_const 0 (0 : ℝ)).congr_of_eventuallyEq hid)
-  change Real.exp 0 + (-1 * slope 0 + deriv height 0 * deriv slope 0) = 0 at hz
-  rw [Real.exp_zero, hm0] at hz
-  have heq : slope 0 = 1 := by linarith
-  unfold slope at heq
-  rwa [h0] at heq
+/-- Partial derivative `∂_ε fn(par)` of a scalar function of `(μ, ε)`. -/
+def partialEps (fn : Params → ℝ) (par : Params) : ℝ := fderiv ℝ fn par (0, 1)
 
-def dy (K : Params × Sect → Sect) : ℝ := (fderiv ℝ K 0 (0, vertical)).2.1
+/-- Complexified characteristic polynomial of `DP_{μ, ε}(u_*(μ, ε))`. -/
+def spectrumPoly (K : Input → Sect) (branch : Params → Sect) (par : Params) : ℂ[X] :=
+  (jacobian K branch par).charpoly.map Complex.ofRealHom
 
-def jy (K : Params × Sect → Sect) : ℝ := (fderiv ℝ K 0 (0, vertical)).2.2
+/-- Factorization `poly(λ) = (λ - weak) (λ - left) (λ - right)` over `ℂ`. -/
+def split (poly : ℂ[X]) (weak left right : ℂ) : Prop :=
+  poly = (Polynomial.X - Polynomial.C weak) * (Polynomial.X - Polynomial.C left) *
+    (Polynomial.X - Polynomial.C right)
 
-theorem Layer.total (lay : Layer K m cf) (μ xx yy zz : ℝ) :
-    fderiv ℝ K 0 ((μ, 0), xx, yy, zz) =
-      (yy, -cf.a * xx + dy K * yy + cf.e * zz + cf.p * μ, jy K * yy + cf.β * zz + cf.q * μ) := by
-  have ht : fderiv ℝ K 0 ((μ, 0), xx, 0, zz) = (0, driftLinear cf (xx, zz, μ)) :=
-    lay.tangent (xx, zz, μ)
-  have hv : ((μ, 0), xx, yy, zz) = ((μ, 0), xx, 0, zz) + yy • ((0, vertical) : Params × Sect) := by
-    ext <;> simp [vertical]
-  rw [hv, map_add, map_smul, ht]
-  ext <;> simp [driftLinear, dy, jy, lay.normalized] <;> ring
+/-- Presence of a nonreal root on the unit circle (hence a conjugate unit pair). -/
+def unitPair (poly : ℂ[X]) : Prop :=
+  ∃ val : ℂ, 0 < val.im ∧ ‖val‖ = 1 ∧ poly.IsRoot val
 
-theorem Layer.jet (lay : Layer K m cf) : SectionJet K cf.a (dy K) cf.e (jy K) cf.β := by
-  refine ⟨lay.smooth, lay.zero, ?_, Coeff.fast lay.simple, Coeff.weak lay.simple⟩
-  rintro ⟨xx, yy, zz⟩
-  simpa only [mul_zero, add_zero] using! lay.total 0 xx yy zz
+/-- Embedding of `Sect = ℝ³` into `SectC = ℂ³`. -/
+def ofRealSect (v : Sect) : SectC := (v.1, v.2.1, v.2.2)
+/-- Componentwise complex conjugation on `SectC`. -/
+def conjSect (v : SectC) : SectC := (conj v.1, conj v.2.1, conj v.2.2)
+/-- Real part of a vector in `SectC`. -/
+def reSect (v : SectC) : Sect := (v.1.re, v.2.1.re, v.2.2.re)
+/-- Imaginary part of a vector in `SectC`. -/
+def imSect (v : SectC) : Sect := (v.1.im, v.2.1.im, v.2.2.im)
 
-end ToralFSN
-end
+/-- Second Fréchet derivative `D² fn`. -/
+def second {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup V] [NormedSpace ℝ V] (fn : E → V) := fderiv ℝ (fderiv ℝ fn)
 
-section
-open Set Filter Topology Asymptotics
-open scoped ContDiff
-namespace ToralFSN
+/-- Third Fréchet derivative `D³ fn`. -/
+def thirdDiff {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup V] [NormedSpace ℝ V] (fn : E → V) := fderiv ℝ (second fn)
 
-variable {K : Params × Sect → Sect} {m : Sect → ℝ} {cf : Coeff} {branch : Params → Sect}
+/-- `ℂ`-linear extension of a real linear map `Sect →L[ℝ] Sect`. -/
+def ext1 (A : Sect →L[ℝ] Sect) (v : SectC) : SectC :=
+  ofRealSect (A (reSect v)) + Complex.I • ofRealSect (A (imSect v))
 
-def layerLine (μ : ℝ) : Params := (μ, 0)
+/-- `ℂ`-bilinear extension of a real bilinear map on `Sect`. -/
+def ext2 (B : Sect →L[ℝ] Sect →L[ℝ] Sect) (u v : SectC) : SectC :=
+  (ofRealSect (B (reSect u) (reSect v)) - ofRealSect (B (imSect u) (imSect v))) +
+  Complex.I • (ofRealSect (B (reSect u) (imSect v)) + ofRealSect (B (imSect u) (reSect v)))
 
-def branchArgs (branch : Params → Sect) (μ : ℝ) : Sect :=
-  ((branch (μ, 0)).1, (branch (μ, 0)).2.2, μ)
+/-- `ℂ`-trilinear extension of a real trilinear map on `Sect`. -/
+def ext3 (C : Sect →L[ℝ] Sect →L[ℝ] Sect →L[ℝ] Sect) (u v w : SectC) : SectC :=
+  (ofRealSect (C (reSect u) (reSect v) (reSect w))
+    - ofRealSect (C (reSect u) (imSect v) (imSect w))
+    - ofRealSect (C (imSect u) (reSect v) (imSect w))
+    - ofRealSect (C (imSect u) (imSect v) (reSect w))) +
+  Complex.I • (ofRealSect (C (reSect u) (reSect v) (imSect w))
+    + ofRealSect (C (reSect u) (imSect v) (reSect w))
+    + ofRealSect (C (imSect u) (reSect v) (reSect w))
+    - ofRealSect (C (imSect u) (imSect v) (imSect w)))
 
-theorem layerLine_deriv : HasDerivAt layerLine (1, 0) 0 :=
-  (hasDerivAt_id' (0 : ℝ)).prodMk (hasDerivAt_const 0 (0 : ℝ))
+/-- Normalized eigenpair and homological solutions defining `ℓ(ε)` with `q.1 = 1`, `dual q = 1`. -/
+structure CriticalEigData (F : Sect → Sect) (u₀ : Sect) (lam : ℂ) where
+  q : SectC
+  dual : SectC →ₗ[ℂ] ℂ
+  h11 : SectC
+  h20 : SectC
+  eigR : ext1 (fderiv ℝ F u₀) q = lam • q
+  norm1 : q.1 = 1
+  dual_eig : ∀ v : SectC, dual (ext1 (fderiv ℝ F u₀) v) = lam * dual v
+  dual_norm : dual q = 1
+  eq_h11 : h11 - ext1 (fderiv ℝ F u₀) h11 = ext2 (second F u₀) q (conjSect q)
+  eq_h20 : lam ^ 2 • h20 - ext1 (fderiv ℝ F u₀) h20 = ext2 (second F u₀) q q
 
-theorem ZeroGraph.layerSmooth (hg : ZeroGraph K 0 branch) :
-    SmoothNear (fun μ => branch (μ, 0)) 0 := by
-  have hs : SmoothNear branch (layerLine 0) := hg.smooth
-  exact hs.comp (by unfold SmoothNear layerLine; exact Eventually.of_forall fun μ => by fun_prop)
+/-- First Lyapunov coefficient `Re(λ̄ c₃)` (Kuznetsov formula) for `q.1 = 1`, `dual q = 1`. -/
+def firstLyapunovVal (F : Sect → Sect) (u₀ : Sect) (lam : ℂ) (ed : CriticalEigData F u₀ lam) : ℝ :=
+  ((1 / 2 : ℂ) * conj lam * ed.dual
+    (ext3 (thirdDiff F u₀) ed.q ed.q (conjSect ed.q) +
+     (2 : ℂ) • ext2 (second F u₀) ed.q ed.h11 +
+     ext2 (second F u₀) (conjSect ed.q) ed.h20)).re
 
-theorem ZeroGraph.data (hg : ZeroGraph K 0 branch) : branch 0 = 0 := hg.initial
+/-- Doubly `2π`-periodic `Cᵏ` immersion `ℝ × ℝ → State` injective modulo `(2π ℤ)²`. -/
+structure EmbeddedTorusParam (k : ℕ∞ω) (F : ℝ × ℝ → State) : Prop where
+  contDiff : ContDiff ℝ k F
+  per₁ : ∀ θ s, F (θ + 2 * Real.pi, s) = F (θ, s)
+  per₂ : ∀ θ s, F (θ, s + 2 * Real.pi) = F (θ, s)
+  injMod : ∀ p₁ p₂ : ℝ × ℝ, F p₁ = F p₂ →
+    ∃ m n : ℤ, p₁.1 - p₂.1 = (m : ℝ) * (2 * Real.pi) ∧
+      p₁.2 - p₂.2 = (n : ℝ) * (2 * Real.pi)
+  immersion : ∀ p : ℝ × ℝ, Function.Injective (fderiv ℝ F p)
 
-theorem Layer.branchSlope (lay : Layer K m cf) (hg : ZeroGraph K 0 branch) :
-    HasDerivAt (fun μ => branch (μ, 0)) (cf.rho, 0, -cf.q / cf.β) 0 := by
-  have hd := hg.smooth.along (show layerLine 0 = (0 : Params) by rfl) layerLine_deriv
-  have ht := hg.tangent (lay.smooth.atBase.differentiableAt (by simp)) (1, 0)
-  suffices h : fderiv ℝ branch 0 (1, 0) = (cf.rho, 0, -cf.q / cf.β) by
-    rw [← h]; exact hd
-  change fderiv ℝ K 0 ((1, 0), fderiv ℝ branch 0 (1, 0)) = 0 at ht
-  generalize fderiv ℝ branch 0 (1, 0) = vel at *
-  obtain ⟨xx, yy, zz⟩ := vel
-  rw [lay.total] at ht
-  simp only [Prod.ext_iff, Prod.fst_zero, Prod.snd_zero] at ht
-  obtain ⟨rfl, hx, hz⟩ := ht
-  have ha := Coeff.fast lay.simple
-  have hb := Coeff.weak lay.simple
-  have hzz : zz = -cf.q / cf.β := (eq_div_iff hb).mpr (by linarith)
-  subst zz
-  have hxx : xx = cf.rho := by
-    unfold Coeff.rho
-    rw [eq_div_iff ha]
-    rw [div_eq_mul_inv] at hx ⊢
-    linarith
-  rw [hxx]
+/-- Image of an embedded `Cᵏ` two-torus in `State`. -/
+def IsEmbeddedTorus (k : ℕ∞ω) (T : Set State) : Prop :=
+  ∃ F : ℝ × ℝ → State, EmbeddedTorusParam k F ∧ range F = T
 
-/-- Both quadratic remainders in (2.7) in the two-sided control parameter. -/
-theorem Layer.ordinary (lay : Layer K m cf) (hg : ZeroGraph K 0 branch) :
-    ((fun μ => (branch (μ, 0)).1 - cf.rho * μ) =O[𝓝 (0 : ℝ)] fun μ => μ ^ 2) ∧
-    ((fun μ => (branch (μ, 0)).2.2 - (-cf.q / cf.β) * μ) =O[𝓝 (0 : ℝ)] fun μ => μ ^ 2) := by
-  have hs := lay.branchSlope hg
-  have hx := quadratic_error (hg.layerSmooth.mono fun _ hp => hp.fst) (derivFst hs)
-  have hz := quadratic_error (hg.layerSmooth.mono fun _ hp => hp.snd.snd) (derivSnd (derivSnd hs))
-  have h0 : branch (0, 0) = 0 := hg.initial
-  simpa only [h0, Prod.fst_zero, Prod.snd_zero, sub_zero] using And.intro hx hz
+/-- Intersection of a state set with the section ball `{u : ‖u‖ ≤ rad}`. -/
+def traceSet (chart : Chart) (par : Params) (rad : ℝ) (points : Set State) : Set Sect :=
+  Metric.closedBall 0 rad ∩ (fun pt => chart.embed (par.1, pt)) ⁻¹' points
 
-def atHeight (arg : Sect × ℝ) : Params × Sect :=
-  ((arg.1.2.2, 0), arg.1.1, arg.2, arg.1.2.1)
+/-- Bifurcation wedge (2.14): `0 < ε < ε₀`, `0 < |μ - μ_*(ε)| < c₀ ε`, `ρ L (μ - μ_*(ε)) < 0`. -/
+def InWedge (crit : ℝ → ℝ) (cf : Coeff) (ε₀ c₀ : ℝ) (par : Params) : Prop :=
+  0 < par.2 ∧ par.2 < ε₀ ∧ 0 < |par.1 - crit par.2| ∧
+  |par.1 - crit par.2| < c₀ * par.2 ∧ cf.rho * cf.cubic * (par.1 - crit par.2) < 0
 
-theorem Layer.height (lay : Layer K m cf) :
-    ∀ᶠ arg in 𝓝 (0 : Sect × ℝ), (K (atHeight arg)).1 = 0 ↔ m arg.1 = arg.2 := by
-  let fn := fun arg => (K (atHeight arg)).1
-  have hs : SmoothNear K (atHeight 0) := lay.smooth
-  have hh : SmoothNear atHeight 0 := Eventually.of_forall fun _ => by unfold atHeight; fun_prop
-  have hf : SmoothNear fn 0 := (hs.comp hh).mono fun _ hp => hp.fst
-  have hz : fn 0 = 0 := congrArg Prod.fst lay.zero
-  have hd : HasDerivAt (fun yy => atHeight (0, yy)) (0, vertical) 0 :=
-    (hasDerivAt_const 0 (0 : Params)).prodMk ((hasDerivAt_const 0 (0 : ℝ)).prodMk
-      ((hasDerivAt_id' 0).prodMk (hasDerivAt_const 0 (0 : ℝ))))
-  have hv := derivFst (lay.smooth.along rfl hd)
-  have hu := hf.along rfl ((hasDerivAt_const (0 : ℝ) (0 : Sect)).prodMk (hasDerivAt_id' 0))
-  have hy : fderiv ℝ fn 0 (0, 1) = 1 := (hu.unique hv).trans lay.normalized
-  obtain ⟨sel, hg⟩ := implicit_near hf hz (invertible_scalar (by
-    change fderiv ℝ fn 0 (0, 1) ≠ 0; rw [hy]; exact one_ne_zero))
-  have hpair : Tendsto (fun arg => (arg, m arg)) (𝓝 0) (𝓝 0) := by
-    have ht := lay.graph.atBase.continuousAt.tendsto
-    rw [lay.origin] at ht
-    exact tendsto_id.prodMk_nhds ht
-  have heq : ∀ᶠ arg in 𝓝 (0 : Sect), sel arg = m arg := by
-    filter_upwards [lay.cycles, hpair.eventually hg.unique] with arg harg hsel
-    exact hsel.mp harg
-  filter_upwards [hg.unique, (continuous_fst.tendsto (0 : Sect × ℝ)).eventually heq] with arg hu he
-  rw [← he]; exact hu
+/-- Scaled section counting box (2.15): `|x - x_*| < r₀ √ε`, `|(y - y_*, z - z_*)| < r₀ ε`. -/
+def CountBox (branch : Params → Sect) (r₀ : ℝ) (par : Params) : Set Sect :=
+  {q : Sect | |(q - branch par).1| < r₀ * Real.sqrt par.2 ∧
+    ‖(q - branch par).2‖ < r₀ * par.2}
 
-theorem Layer.branchSurface (lay : Layer K m cf) (hg : ZeroGraph K 0 branch) :
-    ∀ᶠ μ in 𝓝 (0 : ℝ), surface m (branchArgs branch μ) = ((μ, 0), branch (μ, 0)) := by
-  have hb : Tendsto (fun μ => branch (μ, 0)) (𝓝 (0 : ℝ)) (𝓝 0) := by
-    simpa only [show branch (0, 0) = 0 from hg.initial] using hg.layerSmooth.atBase.continuousAt.tendsto
-  have ha : Tendsto (branchArgs branch) (𝓝 0) (𝓝 0) :=
-    hb.fst_nhds.prodMk_nhds (hb.snd_nhds.snd_nhds.prodMk_nhds tendsto_id)
-  have hh := (ha.prodMk_nhds hb.snd_nhds.fst_nhds).eventually lay.height
-  filter_upwards [hh, layerLine_deriv.continuousAt.eventually hg.solves] with μ hμ hs
-  have hy : m (branchArgs branch μ) = (branch (μ, 0)).2.1 := hμ.mp (congrArg Prod.fst hs)
-  unfold surface
-  rw [hy]; rfl
+/-- Normal hyperbolicity of the suspended two-torus along the 4D variational flow, with
+`stableDim` contracting normal directions and `2 - stableDim` expanding normal directions. -/
+def TorusNormalHyperbolicity {sys : System} {cyc : Cycle sys} (chart : Chart)
+    (ret : LocalReturn cyc chart) (par : Params) (γ : ℝ → Sect) (Θ : ℝ → ℝ)
+    (stableDim : ℕ) : Prop :=
+  ∃ (N : ℝ → Normal →L[ℝ] State) (A : ℝ → Normal →L[ℝ] Normal) (ν τLo τHi : ℝ),
+    0 < ν ∧ ν < 1 / 2 ∧ 0 < τLo ∧
+    (∀ θ, τLo ≤ ret.duration (par, γ θ) ∧ ret.duration (par, γ θ) ≤ τHi) ∧
+    Continuous N ∧ (∀ θ, N (θ + 2 * Real.pi) = N θ) ∧
+    (∀ (θ : ℝ) (v : Normal) (c₁ c₂ : ℝ),
+      N θ v + c₁ • fderiv ℝ (fun q => chart.embed (par.1, q)) (γ θ) (deriv γ θ) +
+        c₂ • sys.speed (par, chart.embed (par.1, γ θ)) = 0 → v = 0 ∧ c₁ = 0 ∧ c₂ = 0) ∧
+    (∀ θ v, ∃ (V : ℝ → State) (c₁ c₂ : ℝ),
+      V 0 = N θ v ∧
+      (∀ t ∈ Icc 0 (ret.duration (par, γ θ)),
+        HasDerivAt V (fderiv ℝ (fun st => sys.speed (par, st)) (ret.path (par, γ θ) t) (V t)) t) ∧
+      V (ret.duration (par, γ θ)) = N (Θ θ) (A θ v) +
+        c₁ • fderiv ℝ (fun q => chart.embed (par.1, q)) (γ (Θ θ)) (deriv γ (Θ θ)) +
+        c₂ • sys.speed (par, chart.embed (par.1, γ (Θ θ)))) ∧
+    (stableDim = 2 → ∀ θ v, ‖A θ v‖ ≤ (1 - ν / 2) * ‖v‖) ∧
+    (stableDim = 0 → ∀ θ v, (1 + ν / 2) * ‖v‖ ≤ ‖A θ v‖) ∧
+    (stableDim = 1 → ∃ (vs vu : ℝ → Normal),
+      Continuous vs ∧ Continuous vu ∧
+      (∀ θ, vs (θ + 2 * Real.pi) = vs θ) ∧ (∀ θ, vu (θ + 2 * Real.pi) = vu θ) ∧
+      (∀ θ, 3 / 4 ≤ |(vs θ).1 * (vu θ).2 - (vs θ).2 * (vu θ).1|) ∧
+      (∀ θ, ∃ μ : ℝ, |μ| ≤ 1 - ν / 2 ∧ A θ (vs θ) = μ • vs (Θ θ)) ∧
+      (∀ θ, ∃ μ : ℝ, 1 + ν / 2 ≤ μ ∧ A θ (vu θ) = μ • vu (Θ θ)))
 
-theorem Layer.branchMultiplier (lay : Layer K m cf) (hg : ZeroGraph K 0 branch) :
-    ∀ᶠ μ in 𝓝 (0 : ℝ), (fderiv ℝ K ((μ, 0), branch (μ, 0)) (0, axis 1)).1 =
-      Real.exp (branch (μ, 0)).1 - 1 := by
-  have h0 : branchArgs branch 0 = 0 := by
-    unfold branchArgs; rw [show branch (0, 0) = 0 from hg.initial]; rfl
-  have hc : ContinuousAt (branchArgs branch) 0 := hg.layerSmooth.atBase.continuousAt.fst.prodMk_nhds
-    (hg.layerSmooth.atBase.continuousAt.snd.snd.prodMk_nhds continuousAt_id)
-  have ht := hc.tendsto
-  rw [h0] at ht
-  filter_upwards [lay.branchSurface hg, ht.eventually lay.multiplier] with μ hs hm
-  rw [hs] at hm
-  exact hm
+/-- Branch, uniqueness, eq. (2.7), eq. (2.2) on the sheet, and smoothness of `S` (2.10). -/
+def BranchConclusion {sys : System} (cyc : Cycle sys) (chart : Chart) (raw : Raw)
+    (m : Sect → ℝ) (cf : Coeff) (ret : LocalReturn cyc chart) (branch : Params → Sect) : Prop :=
+  (∀ᶠ args in 𝓝 (0 : Sect),
+    let st := surface m args
+    args.1 = Real.log (1 + raw.dr (raw.point chart (sheet m args))) ∧
+    args.1 = ∫ t in (0 : ℝ)..ret.duration st,
+      fastDiv sys args.2.2 (chart.embed (sheet m args)).2 (ret.path st t).1) ∧
+  branch 0 = 0 ∧ SmoothNear branch 0 ∧
+  (∀ᶠ pair in 𝓝 (0 : Input), 0 < pair.1.2 →
+    (step ret.K pair.1 pair.2 = pair.2 ↔ branch pair.1 = pair.2)) ∧
+  (∀ᶠ par in 𝓝 (0 : Params), step ret.K par (branch par) = branch par) ∧
+  (∀ᶠ par in 𝓝 (0 : Params), PeriodicAt sys par (chart.embed (par.1, branch par))
+    (ret.duration (par, branch par)) (ret.support (par, branch par))) ∧
+  ((fun μ => (branch (μ, 0)).1 - cf.rho * μ) =O[𝓝 (0 : ℝ)] fun μ => μ ^ 2) ∧
+  ((fun μ => (branch (μ, 0)).2.2 - (-cf.q / cf.β) * μ) =O[𝓝 (0 : ℝ)] fun μ => μ ^ 2) ∧
+  SmoothNear (detLog ret.K branch) 0
 
-end ToralFSN
-end
+/-- Real-sign (`a < 0`) part of Theorem 2.2: three real multipliers and unique compact invariant set. -/
+def RealSignConclusion {sys : System} {chart : Chart} (cyc : Cycle sys)
+    (ret : LocalReturn cyc chart) (branch : Params → Sect) : Prop :=
+  ∃ region : Set State, Tube cyc region ∧
+    ∀ᶠ par in 𝓝 (0 : Params), 0 < par.2 →
+      (∃ r₁ r₂ r₃ : ℝ, split (spectrumPoly ret.K branch par) r₁ r₂ r₃) ∧
+      (∀ points : Set State,
+        (points ⊆ region ∧ IsCompact points ∧ points.Nonempty ∧ Invariant sys par points) ↔
+          points = ret.support (par, branch par))
+
+/-- Nondegenerate oscillatory (`a > 0`, `L ≠ 0`) torus existence (2.14) and exact count (2.15). -/
+def NondegenerateToriConclusion {sys : System} (cyc : Cycle sys) (chart : Chart) (cf : Coeff)
+    (ret : LocalReturn cyc chart) (branch : Params → Sect) (crit : ℝ → ℝ) : Prop :=
+  ∃ (region : Set State) (rad ε₀ c₀ r₀ C_sh : ℝ) (torusParam : Params → ℝ × ℝ → State)
+    (torus : Params → Set State) (γ : Params → ℝ → Sect) (Θ : Params → ℝ → ℝ),
+    Tube cyc region ∧ 0 < rad ∧ 0 < ε₀ ∧ 0 < c₀ ∧ 0 < r₀ ∧ 0 < C_sh ∧
+    (∀ par, torus par = range (torusParam par)) ∧
+    (∀ par, InWedge crit cf ε₀ c₀ par →
+      EmbeddedTorusParam 2 (torusParam par) ∧ Invariant sys par (torus par) ∧
+      torus par ⊆ region ∧ ContDiff ℝ 2 (γ par) ∧
+      (∀ θ, γ par (θ + 2 * Real.pi) = γ par θ ∧
+        step ret.K par (γ par θ) = γ par (Θ par θ)) ∧
+      traceSet chart par rad (torus par) = range (γ par) ∧
+      (∀ q ∈ traceSet chart par rad (torus par),
+        |(q - branch par).1| ≤ C_sh * Real.sqrt |par.1 - crit par.2| ∧
+        ‖(q - branch par).2‖ ≤ C_sh * Real.sqrt par.2 * Real.sqrt |par.1 - crit par.2|) ∧
+      TorusNormalHyperbolicity chart ret par (γ par) (Θ par)
+        ((if cf.cubic < 0 then 1 else 0) + (if cf.β < 0 then 1 else 0)) ∧
+      traceSet chart par rad (torus par) ⊆ CountBox branch r₀ par ∧
+      (∀ T : Set State, IsEmbeddedTorus 1 T → Invariant sys par T → T ⊆ region →
+        traceSet chart par rad T ⊆ CountBox branch r₀ par → T = torus par)) ∧
+    (∀ ε η : ℝ, 0 < ε → ε < ε₀ → 0 < η →
+      ∃ μ : ℝ, InWedge crit cf ε₀ c₀ (μ, ε) ∧ |μ - crit ε| < η ∧
+        ∃ state ∈ torus (μ, ε), ∃ T > 0, ∃ sup : Set State,
+          sup ⊆ torus (μ, ε) ∧ PeriodicAt sys (μ, ε) state T sup) ∧
+    (∀ ε η : ℝ, 0 < ε → ε < ε₀ → 0 < η →
+      ∃ μ : ℝ, InWedge crit cf ε₀ c₀ (μ, ε) ∧ |μ - crit ε| < η ∧
+        ∀ state ∈ torus (μ, ε), ∀ orb : ℝ → State,
+          SolutionOf sys (μ, ε) orb → orb 0 = state → torus (μ, ε) ⊆ closure (range orb)) ∧
+    (∀ par, 0 < par.2 → par.2 < ε₀ → |par.1 - crit par.2| < c₀ * par.2 →
+      0 ≤ cf.rho * cf.cubic * (par.1 - crit par.2) →
+      ∀ T : Set State, IsEmbeddedTorus 1 T → Invariant sys par T → T ⊆ region →
+        traceSet chart par rad T ⊆ CountBox branch r₀ par → False)
+
+/-- Oscillatory (`a > 0`) part of Theorem 2.2: (2.11)–(2.13), and for `L ≠ 0`, (2.14)–(2.15). -/
+def OscillatoryConclusion {sys : System} (cyc : Cycle sys) (chart : Chart) (cf : Coeff)
+    (ret : LocalReturn cyc chart) (branch : Params → Sect) : Prop :=
+  ∃ (rate : Params → ℝ) (crit : ℝ → ℝ) (lam : Params → ℂ) (ℓ : ℝ → ℝ),
+    SmoothNear rate 0 ∧
+    (∀ᶠ par in 𝓝 (0 : Params),
+      (spectrumPoly ret.K branch par).IsRoot ((1 + par.2 * rate par : ℝ) : ℂ)) ∧
+    (∀ other : Params → ℂ, ContinuousAt other 0 → ∀ᶠ par in 𝓝 (0 : Params), par.2 ≠ 0 →
+      (spectrumPoly ret.K branch par).IsRoot (1 + (par.2 : ℂ) * other par) →
+        other par = (rate par : ℂ)) ∧
+    SmoothNear crit 0 ∧ crit 0 = 0 ∧
+    (∀ᶠ par in 𝓝 (0 : Params), 0 < par.2 →
+      (unitPair (spectrumPoly ret.K branch par) ↔ crit par.2 = par.1)) ∧
+    ((fun eps => crit eps - (cf.β - partialEps (detLog ret.K branch) 0) / cf.rho * eps)
+      =O[𝓝 (0 : ℝ)] fun eps => eps ^ 2) ∧
+    (∃ cost : ℝ, 0 < cost ∧ ∀ᶠ eps in 𝓝 (0 : ℝ), ∀ phase ∈ Icc (0 : ℝ) 1,
+      let sel := ((crit eps, eps), branch (crit eps, eps))
+      dist (ret.path sel (phase * ret.duration sel)) (cyc.ref (phase * cyc.period)) ≤
+        cost * |eps|) ∧
+    ((fun eps => ret.duration ((crit eps, eps), branch (crit eps, eps)) - cyc.period)
+      =O[𝓝 (0 : ℝ)] fun eps => eps) ∧
+    (∀ᶠ eps in 𝓝[>] (0 : ℝ), ∀ᶠ μ in 𝓝 (crit eps),
+      0 < (lam (μ, eps)).im ∧
+      split (spectrumPoly ret.K branch (μ, eps))
+        ((1 + eps * rate (μ, eps) : ℝ) : ℂ) (lam (μ, eps)) (conj (lam (μ, eps)))) ∧
+    (∀ᶠ eps in 𝓝 (0 : ℝ), 0 < eps →
+      let par := (crit eps, eps)
+      let val := lam par
+      let lam3 : ℂ := ((1 + eps * rate par : ℝ) : ℂ)
+      0 < val.im ∧ ‖val‖ = 1 ∧ val ≠ conj val ∧ val ≠ lam3 ∧ conj val ≠ lam3 ∧
+        split (spectrumPoly ret.K branch par) lam3 val (conj val)) ∧
+    ((fun eps => (lam (crit eps, eps)).arg - Real.sqrt (cf.a * eps))
+      =O[𝓝[>] (0 : ℝ)] fun eps => eps ^ (3 / 2 : ℝ)) ∧
+    ((fun eps => (1 + eps * rate (crit eps, eps)) - (1 + cf.β * eps))
+      =O[𝓝 (0 : ℝ)] fun eps => eps ^ 2) ∧
+    (∀ᶠ eps in 𝓝[>] (0 : ℝ), ∃ slope : ℝ, slope ≠ 0 ∧
+      HasDerivAt (fun μ => Real.log ‖lam (μ, eps)‖) slope (crit eps)) ∧
+    ((fun eps => deriv (fun μ => Real.log ‖lam (μ, eps)‖) (crit eps) - cf.rho / 2)
+      =O[𝓝[>] (0 : ℝ)] fun eps => eps) ∧
+    (∀ᶠ eps in 𝓝[>] (0 : ℝ),
+      let par := (crit eps, eps)
+      Nonempty (CriticalEigData (step ret.K par) (branch par) (lam par)) ∧
+      ∀ ed : CriticalEigData (step ret.K par) (branch par) (lam par),
+        firstLyapunovVal (step ret.K par) (branch par) (lam par) ed = ℓ eps) ∧
+    ((fun eps => ℓ eps - cf.cubic) =O[𝓝[>] (0 : ℝ)] fun eps => eps) ∧
+    (cf.cubic ≠ 0 → NondegenerateToriConclusion cyc chart cf ret branch crit)
+
+/-- Equation (2.2): along a fast periodic orbit of period `T > 0` with transverse scalar section
+`(test, coord, fromCoord)` and displacement `D`, `1 + D_r(r₀) = exp (∫₀ᵀ div_X f)` and
+`log (1 + D_r(r₀)) = ∫₀ᵀ div_X f`. -/
+theorem fastCycle_div_integral {sys : System} {μ : ℝ} {s : Plane} {T r₀ : ℝ}
+    {Γ : ℝ → Plane} {test coord : Plane → ℝ} {fromCoord : ℝ → Plane} {D : ℝ → ℝ}
+    (hT : 0 < T) (hpath : fastPath sys μ (Γ 0, s) T Γ) (hclose : Γ T = Γ 0)
+    (hfrom0 : fromCoord r₀ = Γ 0) (htest_cd : SmoothNear test (Γ 0))
+    (hcoord_cd : SmoothNear coord (Γ 0)) (hfrom_cd : SmoothNear fromCoord r₀)
+    (hD_cd : SmoothNear D r₀) (hD0 : D r₀ = 0)
+    (htest_from : ∀ᶠ r in 𝓝 r₀, test (fromCoord r) = 0)
+    (hcoord_from : ∀ᶠ r in 𝓝 r₀, coord (fromCoord r) = r)
+    (hrec : ∀ᶠ X in 𝓝 (Γ 0), test X = 0 → fromCoord (coord X) = X)
+    (htrans : fderiv ℝ test (Γ 0) (sys.fast ((μ, 0), Γ 0, s)) ≠ 0)
+    (hobs : ∀ᶠ q : ℝ × ℝ in 𝓝 (r₀, T), ∀ p : ℝ → Plane,
+      fastPath sys μ (fromCoord q.1, s) q.2 p → test (p q.2) = 0 →
+        coord (p q.2) = q.1 + D q.1) :
+    1 + deriv D r₀ = Real.exp (∫ t in (0 : ℝ)..T, fastDiv sys μ s (Γ t)) ∧
+    Real.log (1 + deriv D r₀) = ∫ t in (0 : ℝ)..T, fastDiv sys μ s (Γ t) := by sorry
+
+/-- Section 2.1 coordinate existence and normalization: canonical orthogonal `FastData` with
+smooth `B`; base normalization of any `CanonicalFold` to (2.1)–(2.3) with `log(1 + D_r) = x`
+and `m_{xx}(0) = -1`; and shear `z' = z - (V_x(0)/U_x(0)) y` yielding (2.4) and `SimpleII`. -/
+theorem canonical_normalization {sys : System} (cyc : Cycle sys) :
+    (∃ raw₀ : Raw,
+      raw₀.coord = canonCoord (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0)) ∧
+      raw₀.fromCoord = canonFromCoord (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0)) ∧
+      raw₀.slowInverse = Prod.snd ∧ SmoothNear raw₀.integral 0 ∧
+      FastData cyc (canonChart (cyc.orbit 0) (sys.fast (0, cyc.orbit 0, 0))) raw₀) ∧
+    (∀ {chart₀ : Chart} {raw₀ : Raw}, CanonicalFold cyc chart₀ raw₀ →
+      ∃ (chart_b : Chart) (raw_b : Raw) (m_b : Sect → ℝ),
+        FastData cyc chart_b raw_b ∧ SmoothNear raw_b.integral 0 ∧
+        chart_b.test = chart₀.test ∧ raw_b.coord = raw₀.coord ∧
+        raw_b.fromCoord = raw₀.fromCoord ∧ raw_b.disp = raw₀.disp ∧
+        raw_b.integral = raw₀.integral ∧ SmoothNear m_b 0 ∧
+        (∀ᶠ args in 𝓝 (0 : Plane), m_b (0, args) = 0 ∧ fderiv ℝ m_b (0, args) (axis 1) = 0) ∧
+        HasDerivAt (deriv (fun xx => m_b (axis xx))) (-1) 0 ∧
+        (∀ᶠ args in 𝓝 (0 : Sect),
+          let pt := raw_b.point chart_b (sheet m_b args)
+          raw_b.disp pt = 0 ∧ Real.log (1 + raw_b.dr pt) = args.1) ∧
+        ((fderiv ℝ (raw_b.drift chart_b m_b) 0 (axis 1)).1 ≠ 0 →
+          ∃ (chart_n : Chart) (raw_n : Raw) (m_n : Sect → ℝ) (cf : Coeff),
+            FastData cyc chart_n raw_n ∧
+            (raw_n.disp 0 = 0 ∧ raw_n.dr 0 = 0 ∧ fderiv ℝ raw_n.dr 0 (0, 1) ≠ 0 ∧
+              ∃ vec : Plane, fderiv ℝ raw_n.disp 0 ((0, vec), 0) ≠ 0) ∧
+            raw_n.integral 0 = 0 ∧ SmoothNear m_n 0 ∧
+            (∀ᶠ args in 𝓝 (0 : Plane), m_n (0, args) = 0 ∧ fderiv ℝ m_n (0, args) (axis 1) = 0) ∧
+            HasDerivAt (deriv (fun xx => m_n (axis xx))) (-1) 0 ∧
+            (∀ᶠ args in 𝓝 (0 : Sect),
+              let pt := raw_n.point chart_n (sheet m_n args)
+              raw_n.disp pt = 0 ∧ Real.log (1 + raw_n.dr pt) = args.1) ∧
+            (∀ vec, fderiv ℝ (raw_n.drift chart_n m_n) 0 vec = driftLinear cf vec) ∧
+            HasDerivAt (deriv (fun xx => raw_n.drift chart_n m_n (axis xx)))
+              (2 * cf.γ, 2 * cf.η) 0 ∧
+            (cf.simple → SimpleII cyc chart_n raw_n m_n cf))) := by sorry
+
+/-- **Theorem 2.2** (`paper/cycles.tex`, lines 132–190) around one shared local first return
+`ret` and one shared smooth fixed-point branch `branch`, covering eqs. (2.2), (2.7), (2.10),
+the real sign `a < 0`, the oscillatory sign `a > 0` with eqs. (2.11)–(2.13), and for `L ≠ 0`,
+the bifurcating `C²` invariant two-tori (2.14) and exact local `C¹` torus count (2.15). -/
+theorem theorem_2_2 {sys : System} {cyc : Cycle sys} {chart : Chart} {raw : Raw}
+    {m : Sect → ℝ} {cf : Coeff} (hyp : SimpleII cyc chart raw m cf) :
+    ∃ (ret : LocalReturn cyc chart) (branch : Params → Sect),
+      BranchConclusion cyc chart raw m cf ret branch ∧
+      (cf.a < 0 → RealSignConclusion cyc ret branch) ∧
+      (0 < cf.a → OscillatoryConclusion cyc chart cf ret branch) := by sorry
+
+end ToralFSN.Palomar

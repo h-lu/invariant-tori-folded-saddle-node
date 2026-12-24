@@ -4,6 +4,8 @@ This repository contains the standalone Lean 4.36.0 formalization and Palomar-co
 
 The root Apache-2.0 [`LICENSE`](LICENSE) covers this Lean formalization repository; the external paper retains its own terms. Source attribution and dependency pins are recorded in [`REUSE.md`](REUSE.md) and [`lake-manifest.json`](lake-manifest.json); structured submission metadata is in [`formalization.yaml`](formalization.yaml).
 
+[Palomar Registry · PALOMAR-2026-12-24-000030 (v1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000030&version=1) records the successful verification of all three comparison targets, including Theorem 2.2.
+
 ## Compared scope (three independent Comparator targets)
 
 Only the three declarations listed in [`comparator.json`](comparator.json) are configured as Comparator targets. They are quantified independently (the shared local return and fixed-point branch live inside the third target, `ToralFSN.Palomar.theorem_2_2`):

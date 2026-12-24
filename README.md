@@ -40,7 +40,7 @@ The principal Theorem 2.2 is formalized in Lean 4.36.0, together with the fast d
 
 - Three independent comparison targets: `ToralFSN.Palomar.fastCycle_div_integral`, `ToralFSN.Palomar.canonical_normalization`, and `ToralFSN.Palomar.theorem_2_2` ([Challenge](formalization/Challenge.lean), [Solution](formalization/Solution.lean), [Comparator configuration](formalization/comparator.json)).
 - The precisely aligned source and submission metadata passed independent semantic and submission-material review, with zero required corrections. The 98 audited declarations use only the standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`. This is the formalization of the principal theorem, not a claim that every result in the paper is formalized. See [scope and build details](formalization/README.md) and [reuse attribution](formalization/REUSE.md).
-- Standalone exact candidate: `9b6395fedb93e55febd0d9527aba720e7e229d36`. Official Palomar mechanical preflight and registration are separate from independent review.
+- [Palomar Registry · PALOMAR-2026-12-24-000030 (v1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000030&version=1): all three comparison targets are formally registered, including Theorem 2.2. Registered standalone source commit: [`0d3fb9d`](https://github.com/h-lu/invariant-tori-folded-saddle-node/tree/0d3fb9d0929a60e0195254a5728f2e29161c5767).
 - Formalization sources: Apache-2.0. The original paper retains CC BY 4.0.
 
 ```sh
